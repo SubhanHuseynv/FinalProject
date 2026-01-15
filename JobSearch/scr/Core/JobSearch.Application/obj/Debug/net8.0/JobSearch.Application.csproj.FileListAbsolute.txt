@@ -1,0 +1,15 @@
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\bin\Debug\net8.0\JobSearch.Application.deps.json
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\bin\Debug\net8.0\JobSearch.Application.dll
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\bin\Debug\net8.0\JobSearch.Application.pdb
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\bin\Debug\net8.0\JobSearch.Domain.dll
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\bin\Debug\net8.0\JobSearch.Domain.pdb
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\obj\Debug\net8.0\JobSearch.Application.csproj.AssemblyReference.cache
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\obj\Debug\net8.0\JobSearch.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\obj\Debug\net8.0\JobSearch.Application.AssemblyInfoInputs.cache
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\obj\Debug\net8.0\JobSearch.Application.AssemblyInfo.cs
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\obj\Debug\net8.0\JobSearch.Application.csproj.CoreCompileInputs.cache
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\obj\Debug\net8.0\JobSearc.62B7C954.Up2Date
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\obj\Debug\net8.0\JobSearch.Application.dll
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\obj\Debug\net8.0\refint\JobSearch.Application.dll
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\obj\Debug\net8.0\JobSearch.Application.pdb
+C:\Users\TTS\Desktop\JobSearch\scr\Core\JobSearch.Application\obj\Debug\net8.0\ref\JobSearch.Application.dll

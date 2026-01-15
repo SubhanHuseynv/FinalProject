@@ -1,0 +1,428 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\TTS\\Desktop\\JobSearch\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{FDBC0E5D-9931-41CE-964E-444E7C555CD8}|scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\infrastructure\\jobsearch.presentation\\implementations\\services\\productservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FDBC0E5D-9931-41CE-964E-444E7C555CD8}|scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj|solutionrelative:scr\\infrastructure\\jobsearch.presentation\\implementations\\services\\productservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.domain\\enums\\salaryrange.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|solutionrelative:scr\\core\\jobsearch.domain\\enums\\salaryrange.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F8A19914-BDD2-4006-B389-278D5A309B89}|scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.application\\dtos\\getjobitemdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F8A19914-BDD2-4006-B389-278D5A309B89}|scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj|solutionrelative:scr\\core\\jobsearch.application\\dtos\\getjobitemdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FDBC0E5D-9931-41CE-964E-444E7C555CD8}|scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\infrastructure\\jobsearch.presentation\\implementations\\repository\\productrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FDBC0E5D-9931-41CE-964E-444E7C555CD8}|scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj|solutionrelative:scr\\infrastructure\\jobsearch.presentation\\implementations\\repository\\productrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8881CCBC-763C-4EF4-861C-82A33D80D05F}|Presentation\\JobSearch.API\\JobSearch.API.csproj|c:\\users\\tts\\desktop\\jobsearch\\presentation\\jobsearch.api\\controllers\\jobscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8881CCBC-763C-4EF4-861C-82A33D80D05F}|Presentation\\JobSearch.API\\JobSearch.API.csproj|solutionrelative:presentation\\jobsearch.api\\controllers\\jobscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FDBC0E5D-9931-41CE-964E-444E7C555CD8}|scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\infrastructure\\jobsearch.presentation\\serviceregistration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FDBC0E5D-9931-41CE-964E-444E7C555CD8}|scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj|solutionrelative:scr\\infrastructure\\jobsearch.presentation\\serviceregistration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8881CCBC-763C-4EF4-861C-82A33D80D05F}|Presentation\\JobSearch.API\\JobSearch.API.csproj|c:\\users\\tts\\desktop\\jobsearch\\presentation\\jobsearch.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8881CCBC-763C-4EF4-861C-82A33D80D05F}|Presentation\\JobSearch.API\\JobSearch.API.csproj|solutionrelative:presentation\\jobsearch.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F8A19914-BDD2-4006-B389-278D5A309B89}|scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.application\\interfaces\\services\\iproductservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F8A19914-BDD2-4006-B389-278D5A309B89}|scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj|solutionrelative:scr\\core\\jobsearch.application\\interfaces\\services\\iproductservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F8A19914-BDD2-4006-B389-278D5A309B89}|scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.application\\dtos\\getcategoryinproduct.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F8A19914-BDD2-4006-B389-278D5A309B89}|scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj|solutionrelative:scr\\core\\jobsearch.application\\dtos\\getcategoryinproduct.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F8A19914-BDD2-4006-B389-278D5A309B89}|scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.application\\interfaces\\repositories\\iproductrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F8A19914-BDD2-4006-B389-278D5A309B89}|scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj|solutionrelative:scr\\core\\jobsearch.application\\interfaces\\repositories\\iproductrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FDBC0E5D-9931-41CE-964E-444E7C555CD8}|scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\infrastructure\\jobsearch.presentation\\contexts\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FDBC0E5D-9931-41CE-964E-444E7C555CD8}|scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj|solutionrelative:scr\\infrastructure\\jobsearch.presentation\\contexts\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.domain\\entities\\job.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|solutionrelative:scr\\core\\jobsearch.domain\\entities\\job.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.domain\\enums\\expertise.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|solutionrelative:scr\\core\\jobsearch.domain\\enums\\expertise.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8881CCBC-763C-4EF4-861C-82A33D80D05F}|Presentation\\JobSearch.API\\JobSearch.API.csproj|c:\\users\\tts\\desktop\\jobsearch\\presentation\\jobsearch.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{8881CCBC-763C-4EF4-861C-82A33D80D05F}|Presentation\\JobSearch.API\\JobSearch.API.csproj|solutionrelative:presentation\\jobsearch.api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{FDBC0E5D-9931-41CE-964E-444E7C555CD8}|scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\infrastructure\\jobsearch.presentation\\configurations\\jobconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{FDBC0E5D-9931-41CE-964E-444E7C555CD8}|scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj|solutionrelative:scr\\infrastructure\\jobsearch.presentation\\configurations\\jobconfiguration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8881CCBC-763C-4EF4-861C-82A33D80D05F}|Presentation\\JobSearch.API\\JobSearch.API.csproj|c:\\users\\tts\\desktop\\jobsearch\\presentation\\jobsearch.api\\jobsearch.api.http||{5703B403-55E7-4C63-8C88-A8F52C7A45C5}",
+      "RelativeMoniker": "D:0:0:{8881CCBC-763C-4EF4-861C-82A33D80D05F}|Presentation\\JobSearch.API\\JobSearch.API.csproj|solutionrelative:presentation\\jobsearch.api\\jobsearch.api.http||{5703B403-55E7-4C63-8C88-A8F52C7A45C5}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.domain\\entities\\category.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|solutionrelative:scr\\core\\jobsearch.domain\\entities\\category.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.domain\\entities\\industry.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|solutionrelative:scr\\core\\jobsearch.domain\\entities\\industry.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.domain\\entities\\common\\baseentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|solutionrelative:scr\\core\\jobsearch.domain\\entities\\common\\baseentity.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.domain\\entities\\skill.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|solutionrelative:scr\\core\\jobsearch.domain\\entities\\skill.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.domain\\enums\\jobtype.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|solutionrelative:scr\\core\\jobsearch.domain\\enums\\jobtype.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.domain\\enums\\englishfluency.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|solutionrelative:scr\\core\\jobsearch.domain\\enums\\englishfluency.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.domain\\entities\\common\\baseaccountable.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|solutionrelative:scr\\core\\jobsearch.domain\\entities\\common\\baseaccountable.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|c:\\users\\tts\\desktop\\jobsearch\\scr\\core\\jobsearch.domain\\entities\\common\\basenameable.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{95C93690-B66B-446B-B1AC-F8C0C66480C8}|scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj|solutionrelative:scr\\core\\jobsearch.domain\\entities\\common\\basenameable.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ProductService.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\Implementations\\Services\\ProductService.cs",
+              "RelativeDocumentMoniker": "scr\\Infrastructure\\JobSearch.Presentation\\Implementations\\Services\\ProductService.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\Implementations\\Services\\ProductService.cs",
+              "RelativeToolTip": "scr\\Infrastructure\\JobSearch.Presentation\\Implementations\\Services\\ProductService.cs",
+              "ViewState": "AgIAABIAAAAAAAAAAAAAwCIAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-15T13:19:54.225Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "GetJobItemDto.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Application\\DTOs\\GetJobItemDto.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Application\\DTOs\\GetJobItemDto.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Application\\DTOs\\GetJobItemDto.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Application\\DTOs\\GetJobItemDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T19:43:41.375Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "JobsController.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\Presentation\\JobSearch.API\\Controllers\\JobsController.cs",
+              "RelativeDocumentMoniker": "Presentation\\JobSearch.API\\Controllers\\JobsController.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\Presentation\\JobSearch.API\\Controllers\\JobsController.cs",
+              "RelativeToolTip": "Presentation\\JobSearch.API\\Controllers\\JobsController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAAQAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T18:09:37.419Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\Presentation\\JobSearch.API\\Program.cs",
+              "RelativeDocumentMoniker": "Presentation\\JobSearch.API\\Program.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\Presentation\\JobSearch.API\\Program.cs",
+              "RelativeToolTip": "Presentation\\JobSearch.API\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAA/AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T15:55:19.187Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "ServiceRegistration.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\ServiceRegistration.cs",
+              "RelativeDocumentMoniker": "scr\\Infrastructure\\JobSearch.Presentation\\ServiceRegistration.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\ServiceRegistration.cs",
+              "RelativeToolTip": "scr\\Infrastructure\\JobSearch.Presentation\\ServiceRegistration.cs",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAAABoAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T18:34:57.254Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "SalaryRange.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Enums\\SalaryRange.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Domain\\Enums\\SalaryRange.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Enums\\SalaryRange.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Domain\\Enums\\SalaryRange.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAuwAgAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T16:38:36.911Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "IProductService.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Application\\Interfaces\\Services\\IProductService.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Application\\Interfaces\\Services\\IProductService.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Application\\Interfaces\\Services\\IProductService.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Application\\Interfaces\\Services\\IProductService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-15T13:43:12.556Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "ProductRepository.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\Implementations\\Repository\\ProductRepository.cs",
+              "RelativeDocumentMoniker": "scr\\Infrastructure\\JobSearch.Presentation\\Implementations\\Repository\\ProductRepository.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\Implementations\\Repository\\ProductRepository.cs",
+              "RelativeToolTip": "scr\\Infrastructure\\JobSearch.Presentation\\Implementations\\Repository\\ProductRepository.cs",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAAAA0AAAA3AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-15T13:10:35.512Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "GetCategoryInProduct.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Application\\DTOs\\GetCategoryInProduct.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Application\\DTOs\\GetCategoryInProduct.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Application\\DTOs\\GetCategoryInProduct.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Application\\DTOs\\GetCategoryInProduct.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAA7AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-15T13:01:59.243Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "IProductRepository.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Application\\Interfaces\\Repositories\\IProductRepository.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Application\\Interfaces\\Repositories\\IProductRepository.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Application\\Interfaces\\Repositories\\IProductRepository.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Application\\Interfaces\\Repositories\\IProductRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAuwBAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-15T13:17:54.852Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "JobSearch.API.http",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\Presentation\\JobSearch.API\\JobSearch.API.http",
+              "RelativeDocumentMoniker": "Presentation\\JobSearch.API\\JobSearch.API.http",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\Presentation\\JobSearch.API\\JobSearch.API.http",
+              "RelativeToolTip": "Presentation\\JobSearch.API\\JobSearch.API.http",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003502|",
+              "WhenOpened": "2026-01-14T18:31:37.884Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "JobConfiguration.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\Configurations\\JobConfiguration.cs",
+              "RelativeDocumentMoniker": "scr\\Infrastructure\\JobSearch.Presentation\\Configurations\\JobConfiguration.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\Configurations\\JobConfiguration.cs",
+              "RelativeToolTip": "scr\\Infrastructure\\JobSearch.Presentation\\Configurations\\JobConfiguration.cs",
+              "ViewState": "AgIAAAQAAAAAAAAAAEBVwBUAAAATAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T18:11:39.224Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\Contexts\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "scr\\Infrastructure\\JobSearch.Presentation\\Contexts\\AppDbContext.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\Contexts\\AppDbContext.cs",
+              "RelativeToolTip": "scr\\Infrastructure\\JobSearch.Presentation\\Contexts\\AppDbContext.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAABEAAABKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T17:07:14.761Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "Job.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\Job.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Domain\\Entities\\Job.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\Job.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Domain\\Entities\\Job.cs",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAAABIAAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T16:18:34.257Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "Expertise.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Enums\\Expertise.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Domain\\Enums\\Expertise.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Enums\\Expertise.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Domain\\Enums\\Expertise.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T16:32:20.753Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\Presentation\\JobSearch.API\\appsettings.json",
+              "RelativeDocumentMoniker": "Presentation\\JobSearch.API\\appsettings.json",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\Presentation\\JobSearch.API\\appsettings.json",
+              "RelativeToolTip": "Presentation\\JobSearch.API\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-01-14T18:38:21.486Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "Industry.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\Industry.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Domain\\Entities\\Industry.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\Industry.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Domain\\Entities\\Industry.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAsAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T16:40:49.184Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "Category.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\Category.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Domain\\Entities\\Category.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\Category.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Domain\\Entities\\Category.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAABIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T16:31:15.449Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "Skill.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\Skill.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Domain\\Entities\\Skill.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\Skill.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Domain\\Entities\\Skill.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T16:42:50.062Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "JobType.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Enums\\JobType.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Domain\\Enums\\JobType.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Enums\\JobType.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Domain\\Enums\\JobType.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T16:35:45.484Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "EnglishFluency.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Enums\\EnglishFluency.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Domain\\Enums\\EnglishFluency.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Enums\\EnglishFluency.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Domain\\Enums\\EnglishFluency.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAOAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T16:34:15.929Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "BaseEntity.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseEntity.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseEntity.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseEntity.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseEntity.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAaAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T15:56:24.854Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "BaseNameable.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseNameable.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseNameable.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseNameable.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseNameable.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T15:58:27.885Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "BaseAccountable.cs",
+              "DocumentMoniker": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseAccountable.cs",
+              "RelativeDocumentMoniker": "scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseAccountable.cs",
+              "ToolTip": "C:\\Users\\TTS\\Desktop\\JobSearch\\scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseAccountable.cs",
+              "RelativeToolTip": "scr\\Core\\JobSearch.Domain\\Entities\\common\\BaseAccountable.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAuwA8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-14T15:57:11.205Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

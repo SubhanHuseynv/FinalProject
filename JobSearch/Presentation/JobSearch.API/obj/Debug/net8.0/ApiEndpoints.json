@@ -1,0 +1,12 @@
+[
+  {
+    "ContainingType": "JobSearch.API.Controllers.JobsController",
+    "Method": "Get",
+    "RelativePath": "Jobs",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  }
+]
