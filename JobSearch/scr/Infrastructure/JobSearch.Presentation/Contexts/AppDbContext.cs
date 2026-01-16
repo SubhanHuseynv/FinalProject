@@ -1,4 +1,5 @@
 ﻿using JobSearch.Domain.Entities;
+using JobSearch.Domain.Entities.common;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -11,10 +12,47 @@ namespace JobSearch.Persistence.Contexts
 {
     internal class AppDbContext:DbContext
     {
-        public AppDbContext(DbContextOptions<AppDbContext> opt):base(opt)
+        public AppDbContext(DbContextOptions<AppDbContext> opt):base(opt){ }
+
+
+        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-           
+          var trackers=  ChangeTracker.Entries<BaseAccountable>();
+            foreach(var tracker in trackers)
+            {
+                switch (tracker.State)
+                {
+                     case EntityState.Added:
+                        tracker.Entity.CreatedAt = DateTime.UtcNow;
+                            break;
+                      case EntityState.Modified:
+                        var result = tracker.OriginalValues.GetValue<bool>(nameof(Category.IsDeleted)) != tracker.CurrentValues.GetValue<bool>(nameof(Category.IsDeleted));
+                        if (!result)
+                            tracker.Entity.ModifiedAt = DateTime.UtcNow;
+                        break;
+
+
+
+                }
+
+
+            }
+
+
+
+
+
+
+
+
+
+
+
+
+            return base.SaveChangesAsync(cancellationToken);
         }
+
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
@@ -23,8 +61,8 @@ namespace JobSearch.Persistence.Contexts
         
 
         public DbSet<Job> Jobs { get; set; }
-        public DbSet<Industry> Industries { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Skill> Skills { get; set; }
+        public DbSet<CategorySkill>  CategorySkills { get; set; }
     }
 }

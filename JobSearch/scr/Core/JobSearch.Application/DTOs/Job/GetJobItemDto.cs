@@ -5,14 +5,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JobSearch.Application.DTOs
+namespace JobSearch.Application.DTOs.Job
 {
     public class GetJobItemDto(long Id,
         string Name,
         int MinSalary,
         int MaxSalary,
-        int Expertise,
-        int Range,
+        string Expertise,
+        string Range,
         string CategoryName);
    
 }

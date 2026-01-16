@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace JobSearch.Persistence.Contexts.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260115130709_AddJobAndCategoryAndRelationTables")]
-    partial class AddJobAndCategoryAndRelationTables
+    [Migration("20260115230020_AddJobAndCategoryAndSkillTables")]
+    partial class AddJobAndCategoryAndSkillTables
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -33,7 +33,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<DateTime>("CreatAt")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("CreatedBy")
@@ -48,41 +48,29 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("JobSearch.Domain.Entities.Industry", b =>
+            modelBuilder.Entity("JobSearch.Domain.Entities.CategorySkill", b =>
                 {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
+                    b.Property<long>("SkillId")
                         .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    b.Property<long>("CategoryId")
+                        .HasColumnType("bigint");
 
-                    b.Property<DateTime>("CreatAt")
-                        .HasColumnType("datetime2");
+                    b.HasKey("SkillId", "CategoryId");
 
-                    b.Property<string>("CreatedBy")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.HasIndex("CategoryId");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("ModifiedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Industries");
+                    b.ToTable("CategorySkills");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Job", b =>
@@ -93,14 +81,10 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<string>("Address")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<long>("CategoryId")
                         .HasColumnType("bigint");
 
-                    b.Property<DateTime>("CreatAt")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("CreatedBy")
@@ -114,14 +98,11 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Property<int>("English")
                         .HasColumnType("int");
 
-                    b.Property<int>("Experience")
-                        .HasColumnType("int");
+                    b.Property<byte>("Experience")
+                        .HasColumnType("tinyint");
 
                     b.Property<int>("Expertise")
                         .HasColumnType("int");
-
-                    b.Property<long>("IndustryId")
-                        .HasColumnType("bigint");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -149,8 +130,6 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("IndustryId");
-
                     b.HasIndex("Name")
                         .IsUnique();
 
@@ -165,7 +144,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<DateTime>("CreatAt")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("CreatedBy")
@@ -174,9 +153,6 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
-
-                    b.Property<long?>("JobId")
-                        .HasColumnType("bigint");
 
                     b.Property<DateTime?>("ModifiedAt")
                         .HasColumnType("datetime2");
@@ -187,45 +163,49 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("JobId");
-
                     b.ToTable("Skills");
                 });
 
-            modelBuilder.Entity("JobSearch.Domain.Entities.Job", b =>
+            modelBuilder.Entity("JobSearch.Domain.Entities.CategorySkill", b =>
                 {
                     b.HasOne("JobSearch.Domain.Entities.Category", "Category")
-                        .WithMany()
+                        .WithMany("CategorySkill")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("JobSearch.Domain.Entities.Industry", "Industry")
-                        .WithMany("Jobs")
-                        .HasForeignKey("IndustryId")
+                    b.HasOne("JobSearch.Domain.Entities.Skill", "Skill")
+                        .WithMany("CategorySkill")
+                        .HasForeignKey("SkillId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Category");
 
-                    b.Navigation("Industry");
-                });
-
-            modelBuilder.Entity("JobSearch.Domain.Entities.Skill", b =>
-                {
-                    b.HasOne("JobSearch.Domain.Entities.Job", null)
-                        .WithMany("Skills")
-                        .HasForeignKey("JobId");
-                });
-
-            modelBuilder.Entity("JobSearch.Domain.Entities.Industry", b =>
-                {
-                    b.Navigation("Jobs");
+                    b.Navigation("Skill");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Job", b =>
                 {
-                    b.Navigation("Skills");
+                    b.HasOne("JobSearch.Domain.Entities.Category", "Category")
+                        .WithMany("Jobs")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("JobSearch.Domain.Entities.Category", b =>
+                {
+                    b.Navigation("CategorySkill");
+
+                    b.Navigation("Jobs");
+                });
+
+            modelBuilder.Entity("JobSearch.Domain.Entities.Skill", b =>
+                {
+                    b.Navigation("CategorySkill");
                 });
 #pragma warning restore 612, 618
         }

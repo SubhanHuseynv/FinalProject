@@ -7,10 +7,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.Interfaces.Repositories
 {
-    public interface IProductRepository
-    {
-          Task<IReadOnlyList<Job>> GetAllAsync();
-          Task<Job> GetByIdAsync(int id);
-       
+    public interface IJobRepository:IRepository<Job>
+    {  
     }
 }

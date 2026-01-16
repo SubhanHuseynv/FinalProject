@@ -8,7 +8,7 @@ namespace JobSearch.Domain.Entities.common
 {
     public abstract class BaseAccountable:BaseEntity
     {
-        public DateTime CreatAt { get; set; }
+        public DateTime CreatedAt { get; set; }
         public DateTime? ModifiedAt { get; set; }
         public string CreatedBy { get; set; } = "Admin";
     }

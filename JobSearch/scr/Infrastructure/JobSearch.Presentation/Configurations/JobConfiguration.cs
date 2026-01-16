@@ -1,4 +1,5 @@
 ﻿using JobSearch.Domain.Entities;
+using JobSearch.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
@@ -23,15 +24,28 @@ namespace JobSearch.Persistence.Configurations
                 .HasIndex(j => j.Name)
                 .IsUnique();
 
-            
 
-            //esasen configurasiyasinda bele deyek daha cox sql e data yazdirdiqda da bu problemleri aradan 
-            //qaldirmaq yeni bele deyeyki, sql deki datani da filter den kecirir.
-            /*
-             * biz joblarin name lerin de esasen limit qoya bilerik.teleb ede bilr
-             * 1.job da description a min vere bilerem meselen 
-             * 2.
-             * */
+            builder
+                .Property(j => j.Description)
+                .IsRequired();
+
+            builder
+                .Property(j => j.MinSalary)
+                .IsRequired()
+                .HasColumnType("int");
+
+            builder
+            .Property(j => j.MaxSalary)
+            .IsRequired()
+            .HasColumnType("int");
+
+
+            builder
+            .Property(j => j.Experience)
+            .IsRequired()
+            .HasColumnType("tinyint");
+
+
         }
     }
 }

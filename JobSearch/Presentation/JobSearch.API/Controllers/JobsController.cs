@@ -11,9 +11,9 @@ namespace JobSearch.API.Controllers
     [ApiController]
     public class JobsController : ControllerBase
     {
-        private readonly IProductService _service;
+        private readonly IJobService _service;
 
-        public JobsController(IProductService service)
+        public JobsController(IJobService service)
         {
             _service = service;
         }
@@ -21,6 +21,15 @@ namespace JobSearch.API.Controllers
         public async Task<IActionResult> Get()
         {
           return Ok(await _service.GetAllAsync());
+        }
+       [HttpGet("{id}")]
+       public async Task<IActionResult> GetById(long? id)
+        {
+            if(id is null || id < 1)
+            {
+                return BadRequest();
+            }
+           return Ok(await _service.GetByIdAsync(id.Value));
         }
     }
 }

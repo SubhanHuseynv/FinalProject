@@ -1,6 +1,7 @@
 ﻿using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Persistence.Contexts;
+using JobSearch.Persistence.Implementations.Repositories;
 using JobSearch.Persistence.Implementations.Repository;
 using JobSearch.Persistence.Implementations.Services;
 using Microsoft.EntityFrameworkCore;
@@ -16,12 +17,21 @@ namespace JobSearch.Persistence
 {
     public static class ServiceRegistration
     {
-        public static void AddPersistenceServices(this IServiceCollection services,IConfiguration config)
+        public static IServiceCollection AddPersistenceServices(this IServiceCollection services,IConfiguration config)
         {
             services.AddDbContext<AppDbContext>(opt=>opt.UseSqlServer(config.GetConnectionString("default")));
 
-            services.AddScoped<IProductService, ProductService>();
-            services.AddScoped<IProductRepository, ProductRepository>();
+            services.AddScoped<IJobService, JobService>();
+            services.AddScoped<IJobRepository, JobRepository>();
+
+
+            services.AddScoped<ICategoryRepository, CategoryRepository>();
+            services.AddScoped<ICategoryService, CategoryService>();
+
+            services.AddScoped<ISkillRepository,  SkillRepository>();
+            services.AddScoped<ISkillService, SkillService>();
+
+           return services;
 
         }
         

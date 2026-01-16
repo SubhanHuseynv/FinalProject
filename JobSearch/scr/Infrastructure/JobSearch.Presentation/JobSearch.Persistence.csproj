@@ -19,8 +19,4 @@
     <ProjectReference Include="..\..\Core\JobSearch.Application\JobSearch.Application.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Implementations\Repository\Generic\" />
-  </ItemGroup>
-
 </Project>

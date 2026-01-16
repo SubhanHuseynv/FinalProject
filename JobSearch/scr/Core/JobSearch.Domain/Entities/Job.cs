@@ -13,7 +13,6 @@ namespace JobSearch.Domain.Entities
         public string Description { get; set; }
         public int MinSalary { get; set; }
         public int MaxSalary { get; set; }
-        public string Address { get; set; }
         public EnglishFluency English { get; set; }
         public int Experience { get; set; }
         public Expertise Expertise { get; set; }
@@ -21,11 +20,8 @@ namespace JobSearch.Domain.Entities
         public SalaryRange Range { get; set; }
 
         //relations
-        public List<Skill> Skills { get; set; }
         public long CategoryId { get; set; }
         public Category Category { get; set; }
-        public long IndustryId { get; set; }
-        public Industry Industry { get; set; }
 
 
     }

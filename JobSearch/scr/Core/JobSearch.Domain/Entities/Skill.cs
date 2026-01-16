@@ -9,5 +9,6 @@ namespace JobSearch.Domain.Entities
 {
     public class Skill:BaseNameable
     {
+        public ICollection<CategorySkill> CategorySkill { get; set; }
     }
 }

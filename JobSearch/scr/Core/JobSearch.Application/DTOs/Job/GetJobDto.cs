@@ -1,0 +1,21 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JobSearch.Application.DTOs.Job
+{
+    public record GetJobDto(long Id,
+        string Name,
+        string Description,
+        string Range,
+        int minSalary,
+        int maxSalary,
+        string Expertise,
+        string JobType,
+        int ExperienceDemand,
+        DateTime Date);
+    
+    
+}

@@ -9,3 +9,15 @@ C:\Users\TTS\Desktop\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\D
 C:\Users\TTS\Desktop\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\refint\JobSearch.Infrastructure.dll
 C:\Users\TTS\Desktop\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\JobSearch.Infrastructure.pdb
 C:\Users\TTS\Desktop\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\ref\JobSearch.Infrastructure.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\bin\Debug\net8.0\JobSearch.Infrastructure.deps.json
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\bin\Debug\net8.0\JobSearch.Infrastructure.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\bin\Debug\net8.0\JobSearch.Infrastructure.pdb
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\JobSearch.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\JobSearch.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\JobSearch.Infrastructure.AssemblyInfo.cs
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\JobSearch.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\JobSearch.Infrastructure.sourcelink.json
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\JobSearch.Infrastructure.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\refint\JobSearch.Infrastructure.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\JobSearch.Infrastructure.pdb
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\ref\JobSearch.Infrastructure.dll

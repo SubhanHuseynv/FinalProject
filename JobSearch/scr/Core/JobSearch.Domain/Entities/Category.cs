@@ -10,8 +10,8 @@ namespace JobSearch.Domain.Entities
     public class Category:BaseNameable
     {
         //relations
-        List<Job>? Jobs {  get; set; }
-        List<Skill>? Skills { get; set; }
+        public ICollection<Job> Jobs {  get; set; }
+        public ICollection<CategorySkill> CategorySkill { get; set; }
 
         //Categoryde joblarin islerin sayinin teyininde lazim ola biler.
 

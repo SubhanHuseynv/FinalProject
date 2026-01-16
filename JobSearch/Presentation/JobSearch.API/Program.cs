@@ -1,4 +1,4 @@
-using JobSearch.Application.Interfaces.Services;
+using JobSearch.Application;
 using JobSearch.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,7 +10,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddPersistenceServices(builder.Configuration);
+builder.Services.AddApplicationServices().AddPersistenceServices(builder.Configuration);
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
