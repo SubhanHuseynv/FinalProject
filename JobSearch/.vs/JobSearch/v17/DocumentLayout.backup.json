@@ -210,8 +210,7 @@
               "RelativeToolTip": "scr\\Core\\JobSearch.Application\\ServiceRegistration.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAABFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-16T15:32:49.683Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-16T15:32:49.683Z"
             },
             {
               "$type": "Document",
@@ -223,8 +222,7 @@
               "RelativeToolTip": "scr\\Core\\JobSearch.Application\\Validators\\PutCategoryDtoValidator.cs",
               "ViewState": "AgIAAAMAAAAAAAAAAAAAABgAAAAgAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-16T15:27:40.904Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-16T15:27:40.904Z"
             },
             {
               "$type": "Document",
@@ -236,8 +234,7 @@
               "RelativeToolTip": "scr\\Infrastructure\\JobSearch.Presentation\\Configurations\\CategoryConfiguration.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-16T15:22:03.143Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-16T15:22:03.143Z"
             },
             {
               "$type": "Document",
@@ -249,8 +246,7 @@
               "RelativeToolTip": "scr\\Core\\JobSearch.Application\\Validators\\PostCategoryDtoValidator.cs",
               "ViewState": "AgIAAAMAAAAAAAAAAAAAABUAAAAbAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-16T15:19:33.695Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-16T15:19:33.695Z"
             },
             {
               "$type": "Document",
@@ -262,8 +258,7 @@
               "RelativeToolTip": "scr\\Infrastructure\\JobSearch.Presentation\\ServiceRegistration.cs",
               "ViewState": "AgIAAAMAAAAAAAAAAAAAACEAAAAbAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-14T18:34:57.254Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-14T18:34:57.254Z"
             },
             {
               "$type": "Document",
