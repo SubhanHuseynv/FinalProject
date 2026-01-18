@@ -34,6 +34,9 @@ namespace JobSearch.Persistence.Configurations
                 .IsRequired()
                 .HasColumnType("int");
 
+            
+                
+
             builder
             .Property(j => j.MaxSalary)
             .IsRequired()

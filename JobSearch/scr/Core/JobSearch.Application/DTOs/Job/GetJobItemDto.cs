@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Job
 {
-    public class GetJobItemDto(long Id,
+    public record GetJobItemDto(long Id,
         string Name,
         int MinSalary,
         int MaxSalary,

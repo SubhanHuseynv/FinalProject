@@ -133,6 +133,21 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.ToTable("Jobs");
                 });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.JobSkill", b =>
+                {
+                    b.Property<long>("JobId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SkillId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("JobId", "SkillId");
+
+                    b.HasIndex("SkillId");
+
+                    b.ToTable("JobSkills");
+                });
+
             modelBuilder.Entity("JobSearch.Domain.Entities.Skill", b =>
                 {
                     b.Property<long>("Id")
@@ -156,9 +171,12 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("Skills");
                 });
@@ -193,6 +211,25 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.JobSkill", b =>
+                {
+                    b.HasOne("JobSearch.Domain.Entities.Job", "Job")
+                        .WithMany("JobSkill")
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JobSearch.Domain.Entities.Skill", "Skill")
+                        .WithMany("JobSkill")
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Job");
+
+                    b.Navigation("Skill");
+                });
+
             modelBuilder.Entity("JobSearch.Domain.Entities.Category", b =>
                 {
                     b.Navigation("CategorySkill");
@@ -200,9 +237,16 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Navigation("Jobs");
                 });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.Job", b =>
+                {
+                    b.Navigation("JobSkill");
+                });
+
             modelBuilder.Entity("JobSearch.Domain.Entities.Skill", b =>
                 {
                     b.Navigation("CategorySkill");
+
+                    b.Navigation("JobSkill");
                 });
 #pragma warning restore 612, 618
         }

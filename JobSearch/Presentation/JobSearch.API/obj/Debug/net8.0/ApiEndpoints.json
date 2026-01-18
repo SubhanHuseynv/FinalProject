@@ -106,6 +106,22 @@
   },
   {
     "ContainingType": "JobSearch.API.Controllers.JobsController",
+    "Method": "Post",
+    "RelativePath": "Jobs",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "jobDto",
+        "Type": "JobSearch.Application.DTOs.Job.PostJobDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.JobsController",
     "Method": "GetById",
     "RelativePath": "Jobs/{id}",
     "HttpMethod": "GET",

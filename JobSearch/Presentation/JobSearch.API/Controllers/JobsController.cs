@@ -1,4 +1,5 @@
 ﻿using JobSearch.Application.DTOs;
+using JobSearch.Application.DTOs.Job;
 using JobSearch.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -30,6 +31,12 @@ namespace JobSearch.API.Controllers
                 return BadRequest();
             }
            return Ok(await _service.GetByIdAsync(id.Value));
+        }
+        [HttpPost]
+        public async Task<IActionResult> Post([FromBody]PostJobDto jobDto)
+        {
+           await _service.CreateAsync(jobDto);
+            return NoContent();
         }
     }
 }

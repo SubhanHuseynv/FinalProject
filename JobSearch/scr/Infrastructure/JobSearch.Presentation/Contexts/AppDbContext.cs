@@ -64,5 +64,6 @@ namespace JobSearch.Persistence.Contexts
         public DbSet<Category> Categories { get; set; }
         public DbSet<Skill> Skills { get; set; }
         public DbSet<CategorySkill>  CategorySkills { get; set; }
+        public DbSet<JobSkill> JobSkills { get; set; }
     }
 }

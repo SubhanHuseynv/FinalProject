@@ -15,7 +15,10 @@ namespace JobSearch.Application.DTOs.Job
         string Expertise,
         string JobType,
         int ExperienceDemand,
-        DateTime Date);
+        string Category,
+        ICollection<GetSkillInCategoryDto> getSkills
+
+        );
     
     
 }

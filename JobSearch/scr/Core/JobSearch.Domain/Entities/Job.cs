@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Domain.Entities
 {
-    public class Job:BaseNameable
+    public class Job : BaseNameable
     {
         public string Description { get; set; }
         public int MinSalary { get; set; }
@@ -22,6 +22,7 @@ namespace JobSearch.Domain.Entities
         //relations
         public long CategoryId { get; set; }
         public Category Category { get; set; }
+        public ICollection<JobSkill> JobSkill { get; set; }
 
 
     }

@@ -168,6 +168,35 @@
             "description": "OK"
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Jobs"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostJobDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostJobDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostJobDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
       }
     },
     "/Jobs/{id}": {
@@ -196,6 +225,56 @@
   },
   "components": {
     "schemas": {
+      "PostJobDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "range": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minSalary": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxSalary": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expertise": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "jobType": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "experience": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "categoryId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "skillIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "PutCategoryDto": {
         "type": "object",
         "properties": {
