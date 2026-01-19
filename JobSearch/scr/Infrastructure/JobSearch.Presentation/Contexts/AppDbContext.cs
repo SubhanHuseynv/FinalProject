@@ -1,5 +1,6 @@
 ﻿using JobSearch.Domain.Entities;
 using JobSearch.Domain.Entities.common;
+using JobSearch.Persistence.Contexts.Common;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -38,23 +39,13 @@ namespace JobSearch.Persistence.Contexts
 
             }
 
-
-
-
-
-
-
-
-
-
-
-
             return base.SaveChangesAsync(cancellationToken);
         }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.ApplyAllFilter();
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
             base.OnModelCreating(modelBuilder);
         }
@@ -63,7 +54,8 @@ namespace JobSearch.Persistence.Contexts
         public DbSet<Job> Jobs { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Skill> Skills { get; set; }
-        public DbSet<CategorySkill>  CategorySkills { get; set; }
         public DbSet<JobSkill> JobSkills { get; set; }
+        public DbSet<Country> Countries { get; set; }
+        public DbSet<City> Cities { get; set; }
     }
 }

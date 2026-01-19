@@ -7,8 +7,6 @@ using System.Threading.Tasks;
 namespace JobSearch.Application.DTOs.Category
 {
     public record PutCategoryDto
-        (string Name,
-        ICollection<long> SkillIds
-        );
+        (string Name);
     
 }

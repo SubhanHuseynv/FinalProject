@@ -1,9 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "/42wginohNA=",
+  "dgSpecHash": "14hd5da25/k=",
   "success": true,
   "projectFilePath": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj",
   "expectedPackageFiles": [
+    "C:\\Users\\TTS\\.nuget\\packages\\automapper\\14.0.0\\automapper.14.0.0.nupkg.sha512",
     "C:\\Users\\TTS\\.nuget\\packages\\azure.core\\1.38.0\\azure.core.1.38.0.nupkg.sha512",
     "C:\\Users\\TTS\\.nuget\\packages\\azure.identity\\1.11.4\\azure.identity.1.11.4.nupkg.sha512",
     "C:\\Users\\TTS\\.nuget\\packages\\fluentvalidation\\12.1.1\\fluentvalidation.12.1.1.nupkg.sha512",

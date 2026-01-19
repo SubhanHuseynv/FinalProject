@@ -16,15 +16,6 @@ namespace JobSearch.Application.Validators.CategoryValidators
                 .NotEmpty()
                 .MinimumLength(2)
                 .MaximumLength(100);
-
-
-           RuleFor(c=>c.SkillIds)
-                .NotEmpty()
-                .Must(si=>si.Count>0);
-
-            RuleForEach(c => c.SkillIds)
-                .GreaterThan(0);
-            
         }
     }
 }

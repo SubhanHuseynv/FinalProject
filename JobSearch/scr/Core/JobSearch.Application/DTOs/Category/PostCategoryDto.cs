@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Category
 {
-    public record PostCategoryDto(string Name,ICollection<long> SkillIds);
+    public record PostCategoryDto(string Name);
     
     
 }

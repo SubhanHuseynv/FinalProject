@@ -11,7 +11,6 @@ namespace JobSearch.Domain.Entities
     {
         //relations
         public ICollection<Job> Jobs {  get; set; }
-        public ICollection<CategorySkill> CategorySkill { get; set; }
 
         //Categoryde joblarin islerin sayinin teyininde lazim ola biler.
 

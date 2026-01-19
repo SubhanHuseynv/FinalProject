@@ -32,11 +32,6 @@
         "Name": "Name",
         "Type": "System.String",
         "IsRequired": false
-      },
-      {
-        "Name": "SkillIds",
-        "Type": "System.Collections.Generic.ICollection\u00601[[System.Int64, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
       }
     ],
     "ReturnTypes": []

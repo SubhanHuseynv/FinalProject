@@ -46,9 +46,13 @@ namespace JobSearch.Application.Validators.JobValidators
                 .NotEmpty()
                 .GreaterThan(0);
 
-           
+            RuleFor(j => j.CountryId)
+                .NotEmpty()
+                ;
 
-
+            RuleFor(j => j.CityId)
+                .NotEmpty()
+               ;
 
 
         }

@@ -18,12 +18,19 @@ namespace JobSearch.Domain.Entities
         public Expertise Expertise { get; set; }
         public JobType Type { get; set; }
         public SalaryRange Range { get; set; }
+        public string? Address { get; set; }
+        public string? MapAddress { get; set; }
 
         //relations
         public long CategoryId { get; set; }
         public Category Category { get; set; }
         public ICollection<JobSkill> JobSkill { get; set; }
 
+        public long CountryId { get; set; }
+        public Country Country { get; set; }
+
+        public long CityId { get; set; }
+        public City City { get; set; }
 
     }
 }

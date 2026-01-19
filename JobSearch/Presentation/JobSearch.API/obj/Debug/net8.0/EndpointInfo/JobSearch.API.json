@@ -46,21 +46,11 @@
                 "properties": {
                   "Name": {
                     "type": "string"
-                  },
-                  "SkillIds": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer",
-                      "format": "int64"
-                    }
                   }
                 }
               },
               "encoding": {
                 "Name": {
-                  "style": "form"
-                },
-                "SkillIds": {
                   "style": "form"
                 }
               }
@@ -264,6 +254,22 @@
             "type": "integer",
             "format": "int64"
           },
+          "countryId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cityId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "mapAddress": {
+            "type": "string",
+            "nullable": true
+          },
           "skillIds": {
             "type": "array",
             "items": {
@@ -280,14 +286,6 @@
         "properties": {
           "name": {
             "type": "string",
-            "nullable": true
-          },
-          "skillIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
             "nullable": true
           }
         },

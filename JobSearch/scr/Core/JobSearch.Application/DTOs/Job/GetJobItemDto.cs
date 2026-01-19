@@ -13,7 +13,9 @@ namespace JobSearch.Application.DTOs.Job
         int MaxSalary,
         string Expertise,
         string Range,
-        string CategoryName);
+        string CategoryName,
+        string Country,
+        string City);
    
 }
 

@@ -55,19 +55,70 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("JobSearch.Domain.Entities.CategorySkill", b =>
+            modelBuilder.Entity("JobSearch.Domain.Entities.City", b =>
                 {
-                    b.Property<long>("SkillId")
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    b.Property<long>("CategoryId")
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Cities");
+                });
+
+            modelBuilder.Entity("JobSearch.Domain.Entities.Country", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    b.HasKey("SkillId", "CategoryId");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.HasIndex("CategoryId");
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
-                    b.ToTable("CategorySkills");
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Countries");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Job", b =>
@@ -78,7 +129,16 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long>("CategoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CityId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CountryId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreatedAt")
@@ -104,6 +164,9 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<string>("MapAddress")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("MaxSalary")
                         .HasColumnType("int");
 
@@ -127,8 +190,9 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("Name")
-                        .IsUnique();
+                    b.HasIndex("CityId");
+
+                    b.HasIndex("CountryId");
 
                     b.ToTable("Jobs");
                 });
@@ -181,25 +245,6 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.ToTable("Skills");
                 });
 
-            modelBuilder.Entity("JobSearch.Domain.Entities.CategorySkill", b =>
-                {
-                    b.HasOne("JobSearch.Domain.Entities.Category", "Category")
-                        .WithMany("CategorySkill")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("JobSearch.Domain.Entities.Skill", "Skill")
-                        .WithMany("CategorySkill")
-                        .HasForeignKey("SkillId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Category");
-
-                    b.Navigation("Skill");
-                });
-
             modelBuilder.Entity("JobSearch.Domain.Entities.Job", b =>
                 {
                     b.HasOne("JobSearch.Domain.Entities.Category", "Category")
@@ -208,7 +253,23 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("JobSearch.Domain.Entities.City", "City")
+                        .WithMany("Jobs")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JobSearch.Domain.Entities.Country", "Country")
+                        .WithMany("Jobs")
+                        .HasForeignKey("CountryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Category");
+
+                    b.Navigation("City");
+
+                    b.Navigation("Country");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.JobSkill", b =>
@@ -232,8 +293,16 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Category", b =>
                 {
-                    b.Navigation("CategorySkill");
+                    b.Navigation("Jobs");
+                });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.City", b =>
+                {
+                    b.Navigation("Jobs");
+                });
+
+            modelBuilder.Entity("JobSearch.Domain.Entities.Country", b =>
+                {
                     b.Navigation("Jobs");
                 });
 
@@ -244,8 +313,6 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Skill", b =>
                 {
-                    b.Navigation("CategorySkill");
-
                     b.Navigation("JobSkill");
                 });
 #pragma warning restore 612, 618

@@ -7,10 +7,10 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Category
 {
-    public record GetCategoryDto(long Id,
+    public record GetCategoryDto(
+        long Id,
         string Name,
-        ICollection<GetJobInCategoryDto> GetProducts,
-        ICollection<GetSkillInCategoryDto> GetSkills
+        ICollection<GetJobInCategoryDto> GetJobs
         );
    
 }

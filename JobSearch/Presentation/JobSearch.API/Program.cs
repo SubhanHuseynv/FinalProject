@@ -10,7 +10,8 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddApplicationServices().AddPersistenceServices(builder.Configuration);
+builder.Services.AddPersistenceServices(builder.Configuration)
+    .AddApplicationServices();
 
 var allowedOrigins = builder.Configuration.GetSection("allowedOrigins").Get<string[]>()!;
 

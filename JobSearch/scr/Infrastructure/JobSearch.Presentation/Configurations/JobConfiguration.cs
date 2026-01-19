@@ -20,10 +20,6 @@ namespace JobSearch.Persistence.Configurations
                  .IsRequired()
                  .HasColumnType("varchar(150)");
 
-            builder
-                .HasIndex(j => j.Name)
-                .IsUnique();
-
 
             builder
                 .Property(j => j.Description)
@@ -47,6 +43,7 @@ namespace JobSearch.Persistence.Configurations
             .Property(j => j.Experience)
             .IsRequired()
             .HasColumnType("tinyint");
+
 
 
         }

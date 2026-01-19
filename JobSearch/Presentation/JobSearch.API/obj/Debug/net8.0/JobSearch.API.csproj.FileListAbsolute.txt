@@ -305,3 +305,4 @@ C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\obj\Debug
 C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\FluentValidation.dll
 C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\FluentValidation.AspNetCore.dll
 C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\FluentValidation.DependencyInjectionExtensions.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\AutoMapper.dll

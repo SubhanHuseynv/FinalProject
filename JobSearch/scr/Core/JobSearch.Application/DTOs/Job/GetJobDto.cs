@@ -16,7 +16,11 @@ namespace JobSearch.Application.DTOs.Job
         string JobType,
         int ExperienceDemand,
         string Category,
-        ICollection<GetSkillInCategoryDto> getSkills
+        string Country,
+        string City,
+        string? Address,
+        string? MapAddress,
+        ICollection<GetSkillInJobDto> getSkills
 
         );
     
