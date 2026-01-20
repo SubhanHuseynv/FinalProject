@@ -16,7 +16,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace JobSearch.Persistence.Implementations.Services
 {
-    internal class JobService:IJobService
+    internal class JobService : IJobService
     {
         private readonly IMapper _mapper;
         private readonly IJobRepository _repository;
@@ -42,46 +42,24 @@ namespace JobSearch.Persistence.Implementations.Services
         }
         public async Task<IReadOnlyList<GetJobItemDto>> GetAllAsync()
         {
-            IReadOnlyList<Job> jobs=await _repository
-                .GetAllAsync(includes:[nameof(Job.Category),nameof(Job.Country),nameof(Job.City)]);
-            
+            IReadOnlyList<Job> jobs = await _repository
+                .GetAllAsync(includes: [nameof(Job.Category), nameof(Job.Country), nameof(Job.City)]);
+
             return _mapper.Map<IReadOnlyList<GetJobItemDto>>(jobs);
         }
 
         public async Task<GetJobDto> GetByIdAsync(long id)
         {
-            Job job = await _repository.GetByIdAsync(id,includes:["JobSkill.Skill",nameof(job.Category),nameof(Job.Country),nameof(Job.City)]);
-            if(job is null)
+            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), nameof(Job.Country), nameof(Job.City)]);
+            if (job is null)
             {
                 throw new Exception("This entity does not exists");
             }
-            //GetJobDto jobDto= new(
-            //    job.Id,
-            //    job.Name,
-            //    job.Description,
-            //    job.Range.ToString(),
-            //    job.MinSalary,
-            //    job.MaxSalary,
-            //    job.Expertise.ToString(),
-            //    job.Type.ToString(),
-            //    job.Experience,
-            //    job.Category.Name,
-            //    job.City.Name,
-            //    job.Country.Name,
-            //    job.Address,
-            //    job.MapAddress,
-            //    job.JobSkill.Select(js=>new GetSkillInJobDto
-            //    (
-            //        Id:js.Skill.Id,
-            //        Name:js.Skill.Name
-            //    )).ToList()
-            //    );
 
-       GetJobDto jobDto=_mapper.Map<GetJobDto>(job);
-            return jobDto;
+            return _mapper.Map<GetJobDto>(job);
         }
 
-public async Task CreateAsync(PostJobDto jobDto)
+        public async Task CreateAsync(PostJobDto jobDto)
         {
 
             if (!Enum.IsDefined(typeof(SalaryRange), jobDto.Range))
@@ -94,63 +72,75 @@ public async Task CreateAsync(PostJobDto jobDto)
                 throw new Exception("This JobType not found");
 
 
-            
 
             var resultCategory = await _categoryRepository.AnyAsync(c => c.Id == jobDto.CategoryId);
             if (!resultCategory)
                 throw new Exception("This Category not found");
 
-            IReadOnlyList<Skill> existingSkills =await _skillRepository.GetAllAsync(s => jobDto.SkillIds.Contains(s.Id));
+            IReadOnlyList<Skill> existingSkills = await _skillRepository.GetAllAsync(s => jobDto.SkillIds.Contains(s.Id));
             if (existingSkills.Count != jobDto.SkillIds.Count)
                 throw new Exception("Skill Ids does not exists");
 
-            bool resultCountry=await _countryRepository.AnyAsync(j=>j.Id==jobDto.CountryId);
+            bool resultCountry = await _countryRepository.AnyAsync(j => j.Id == jobDto.CountryId);
             if (!resultCountry)
                 throw new Exception("This Country not found");
 
-            bool resultCity=await _cityRepository.AnyAsync(j=>j.Id==jobDto.CityId);
+            bool resultCity = await _cityRepository.AnyAsync(j => j.Id == jobDto.CityId);
             if (!resultCity)
                 throw new Exception("This city does not exists");
 
-
-
-            Job job = new()
-            {
-                Name = jobDto.Name,
-                Description = jobDto.Description,
-                Range = (SalaryRange)jobDto.Range,
-                MinSalary = jobDto.minSalary,
-                MaxSalary = jobDto.maxSalary,
-                Expertise = (Expertise)jobDto.Expertise,
-                Type = (JobType)jobDto.JobType,
-                Experience = jobDto.Experience,
-                CategoryId=jobDto.CategoryId,
-                CountryId=jobDto.CountryId,
-                CityId=jobDto.CityId,
-                Address = jobDto.Address,
-                MapAddress = jobDto.MapAddress,
-                JobSkill = jobDto.SkillIds.Select(si => new JobSkill
-                {
-                    SkillId = si
-                }).ToList()
-
-            };
-
-            _repository.Create(job);
+            _repository.Create(_mapper.Map<Job>(jobDto));
             await _repository.SaveChangesAsync();
         }
 
 
-        public async Task UpdateAsync(long id,PutJobDto jobDto)
+        public async Task UpdateAsync(long id, PutJobDto jobDto)
         {
-            Job job = await _repository.GetByIdAsync(id);
-            if (job == null) 
+            Job job = await _repository.GetByIdAsync(id,nameof(Job.JobSkill));
+            if (job == null)
                 throw new Exception("This job not found");
 
 
-            job.Name = jobDto.Name;
-            job.Description = jobDto.Description;
-            
+            if (!Enum.IsDefined(typeof(SalaryRange), jobDto.Range))
+                throw new Exception("This RangeType  not found");
+
+            if (!Enum.IsDefined(typeof(Expertise), jobDto.Expertise))
+                throw new Exception("This ExpertiseType not found");
+
+            if (!Enum.IsDefined(typeof(JobType), jobDto.JobType))
+                throw new Exception("This JobType not found");
+
+            var resultCategory = await _categoryRepository.AnyAsync(c => c.Id == jobDto.CategoryId);
+            if (!resultCategory)
+                throw new Exception("This Category not found");
+
+            IReadOnlyList<Skill> existingSkills = await _skillRepository.GetAllAsync(s => jobDto.SkillIds.Contains(s.Id));
+            if (existingSkills.Count != jobDto.SkillIds.Count)
+                throw new Exception("Skill Ids does not exists");
+
+            bool resultCountry = await _countryRepository.AnyAsync(j => j.Id == jobDto.CountryId);
+            if (!resultCountry)
+                throw new Exception("This Country not found");
+
+            bool resultCity = await _cityRepository.AnyAsync(j => j.Id == jobDto.CityId);
+            if (!resultCity)
+                throw new Exception("This city does not exists");
+
+
+            _repository.Update(_mapper.Map(jobDto,job));
+            await _repository.SaveChangesAsync();
+
+        }
+        public async Task DeleteAsync(long id)
+        {
+            Job existed=await _repository.GetByIdAsync(id);
+            if(existed is null)
+            {
+                throw new Exception("This entity not found");
+            }
+
+            _repository.Delete(existed);
+            await _repository.SaveChangesAsync();
         }
     }
 

@@ -32,7 +32,7 @@ namespace JobSearch.Persistence
             services.AddScoped<ISkillService, SkillService>();
 
             services.AddScoped<ICityRepository, CityRepository>();
-
+            services.AddScoped<ICityService, CityService>();
 
             services.AddScoped<ICountryRepository, CountryRepository>();
 

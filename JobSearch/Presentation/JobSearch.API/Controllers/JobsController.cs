@@ -36,6 +36,20 @@ namespace JobSearch.API.Controllers
         public async Task<IActionResult> Post([FromBody]PostJobDto jobDto)
         {
            await _service.CreateAsync(jobDto);
+            return Created();
+        }
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Put(long id,[FromBody]PutJobDto jobDto)
+        {
+            await _service.UpdateAsync(id, jobDto);
+            return NoContent();
+        }
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(long? id)
+        {
+            if (id < 1 || id is null)
+                return BadRequest();
+            await _service.DeleteAsync(id.Value);
             return NoContent();
         }
     }

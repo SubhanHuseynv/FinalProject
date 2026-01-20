@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Skill
 {
-    internal class GetSkillItemDto
-    {
-    }
+    public record GetSkillItemDto(long Id,string Name);
+    
+    
 }

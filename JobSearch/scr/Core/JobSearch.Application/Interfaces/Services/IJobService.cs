@@ -12,5 +12,7 @@ namespace JobSearch.Application.Interfaces.Services
         Task<IReadOnlyList<GetJobItemDto>> GetAllAsync();
         Task<GetJobDto> GetByIdAsync(long id);
         Task CreateAsync(PostJobDto jobDto);
+        Task UpdateAsync(long id, PutJobDto jobDto);
+        Task DeleteAsync(long id);
     }
 }
