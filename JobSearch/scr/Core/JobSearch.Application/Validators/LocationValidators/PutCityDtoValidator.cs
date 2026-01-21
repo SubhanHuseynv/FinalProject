@@ -1,0 +1,26 @@
+﻿using FluentValidation;
+using JobSearch.Application.DTOs.Location.City;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JobSearch.Application.Validators.LocationValidators
+{
+    public class PutCityDtoValidator:AbstractValidator<PutCityDto>
+    {
+        public PutCityDtoValidator()
+        {
+            RuleFor(c => c.Name)
+                .NotEmpty()
+                .Matches("^[A-Za-z]*$")
+                .WithMessage("City name must contain signs")
+                .MaximumLength(100);
+
+            RuleFor(c => c.CountryId)
+                .NotEmpty()
+                .GreaterThan(0);
+        }
+    }
+}

@@ -10,6 +10,6 @@ namespace JobSearch.Domain.Entities
     public class Country:BaseNameable
     {
         //relations
-        public ICollection<Job> Jobs { get; set; }
+        public ICollection<City> Cities { get; set; }
     }
 }

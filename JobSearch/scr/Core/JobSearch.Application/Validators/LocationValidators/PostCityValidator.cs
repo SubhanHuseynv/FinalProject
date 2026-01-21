@@ -17,6 +17,11 @@ namespace JobSearch.Application.Validators.LocationValidators
                 .Matches("^[A-Za-z]*$")
                 .WithMessage("City name must contain signs")
                 .MaximumLength(100);
+
+            RuleFor(c => c.CountryId)
+                .NotEmpty()
+                .GreaterThan(0);
+               
         }
     }
 }

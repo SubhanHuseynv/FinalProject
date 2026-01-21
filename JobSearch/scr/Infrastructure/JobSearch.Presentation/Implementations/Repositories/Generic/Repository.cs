@@ -36,7 +36,7 @@ namespace JobSearch.Persistence.Implementations.Repository
             IQueryable<T> query = _dbset.AsNoTracking();
             if(filter is not null)
             {
-                query = query.Where(filter);
+                query=query.Where(filter);
             }
             if(sort is not null)
             {
@@ -109,5 +109,6 @@ namespace JobSearch.Persistence.Implementations.Repository
             }
             return query;
         }
+        
     }
 }

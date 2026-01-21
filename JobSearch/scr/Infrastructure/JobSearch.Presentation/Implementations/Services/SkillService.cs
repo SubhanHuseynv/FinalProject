@@ -1,14 +1,9 @@
 ﻿using AutoMapper;
-using JobSearch.Application.DTOs.Job;
 using JobSearch.Application.DTOs.Skill;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace JobSearch.Persistence.Implementations.Services
 {

@@ -6,6 +6,6 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Location.City
 {
-    public record PostCityDto(string Name);
+    public record PostCityDto(string Name,long CountryId);
     
 }

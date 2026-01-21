@@ -9,7 +9,7 @@ namespace JobSearch.Application.Interfaces.Services
 {
     public interface IJobService
     {
-        Task<IReadOnlyList<GetJobItemDto>> GetAllAsync();
+        Task<IReadOnlyList<GetJobItemDto>> GetAllAsync(int page=0,int take=0);
         Task<GetJobDto> GetByIdAsync(long id);
         Task CreateAsync(PostJobDto jobDto);
         Task UpdateAsync(long id, PutJobDto jobDto);

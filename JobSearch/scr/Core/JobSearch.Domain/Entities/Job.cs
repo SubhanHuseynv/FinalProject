@@ -26,9 +26,6 @@ namespace JobSearch.Domain.Entities
         public Category Category { get; set; }
         public ICollection<JobSkill> JobSkill { get; set; }
 
-        public long CountryId { get; set; }
-        public Country Country { get; set; }
-
         public long CityId { get; set; }
         public City City { get; set; }
 

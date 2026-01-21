@@ -10,7 +10,7 @@ namespace JobSearch.Application.Interfaces.Repositories
     public interface IRepository<T>
     {
         Task<IReadOnlyList<T>> GetAllAsync(
-            Expression<Func<T, bool>>? filter=null,
+          Expression<Func<T, bool>>? filter=null,
             Expression<Func<T, object>>? sort=null,
              int page=0,
             int take=0,

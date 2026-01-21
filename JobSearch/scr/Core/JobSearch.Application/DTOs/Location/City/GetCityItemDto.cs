@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Location.City
 {
-    public record GetCityItemDto(long id,string Name);
+    public record GetCityItemDto(long id,string Name,string CountryName);
     
     
 }

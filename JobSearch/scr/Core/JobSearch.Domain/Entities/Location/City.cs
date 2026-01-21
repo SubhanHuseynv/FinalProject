@@ -11,5 +11,7 @@ namespace JobSearch.Domain.Entities
     {
         //relations
         public ICollection<Job> Jobs { get; set; }
+        public Country Country { get; set; }
+        public long CountryId { get; set; }
     }
 }

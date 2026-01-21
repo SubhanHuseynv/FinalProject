@@ -19,9 +19,9 @@ namespace JobSearch.API.Controllers
             _service = service;
         }
         [HttpGet]
-        public async Task<IActionResult> Get()
+        public async Task<IActionResult> Get(int page,int take)
         {
-          return Ok(await _service.GetAllAsync());
+          return Ok(await _service.GetAllAsync(page,take));
         }
        [HttpGet("{id}")]
        public async Task<IActionResult> GetById(long? id)

@@ -22,7 +22,6 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly IJobRepository _repository;
         private readonly ISkillRepository _skillRepository;
         private readonly ICategoryRepository _categoryRepository;
-        private readonly ICountryRepository _countryRepository;
         private readonly ICityRepository _cityRepository;
 
         public JobService(
@@ -30,27 +29,30 @@ namespace JobSearch.Persistence.Implementations.Services
             IJobRepository repository,
             ISkillRepository skillRepository,
             ICategoryRepository categoryRepository,
-            ICountryRepository countryRepository,
             ICityRepository cityRepository)
         {
             _mapper = mapper;
             _repository = repository;
             _skillRepository = skillRepository;
             _categoryRepository = categoryRepository;
-            _countryRepository = countryRepository;
             _cityRepository = cityRepository;
         }
-        public async Task<IReadOnlyList<GetJobItemDto>> GetAllAsync()
+        public async Task<IReadOnlyList<GetJobItemDto>> GetAllAsync(int page,int take)
         {
             IReadOnlyList<Job> jobs = await _repository
-                .GetAllAsync(includes: [nameof(Job.Category), nameof(Job.Country), nameof(Job.City)]);
+                .GetAllAsync(
+                take:take,
+                isDesc:true,
+                page:page,
+                includes: [nameof(Job.Category), nameof(Job.City), "City.Country"],
+                sort:c=>c.CreatedAt);
 
             return _mapper.Map<IReadOnlyList<GetJobItemDto>>(jobs);
         }
 
         public async Task<GetJobDto> GetByIdAsync(long id)
         {
-            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), nameof(Job.Country), nameof(Job.City)]);
+            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), nameof(Job.City), "City.Country"]);
             if (job is null)
             {
                 throw new Exception("This entity does not exists");
@@ -77,13 +79,10 @@ namespace JobSearch.Persistence.Implementations.Services
             if (!resultCategory)
                 throw new Exception("This Category not found");
 
-            IReadOnlyList<Skill> existingSkills = await _skillRepository.GetAllAsync(s => jobDto.SkillIds.Contains(s.Id));
+            IReadOnlyList<Skill> existingSkills = await _skillRepository.GetAllAsync(filter:s => jobDto.SkillIds.Contains(s.Id));
             if (existingSkills.Count != jobDto.SkillIds.Count)
                 throw new Exception("Skill Ids does not exists");
 
-            bool resultCountry = await _countryRepository.AnyAsync(j => j.Id == jobDto.CountryId);
-            if (!resultCountry)
-                throw new Exception("This Country not found");
 
             bool resultCity = await _cityRepository.AnyAsync(j => j.Id == jobDto.CityId);
             if (!resultCity)
@@ -96,7 +95,7 @@ namespace JobSearch.Persistence.Implementations.Services
 
         public async Task UpdateAsync(long id, PutJobDto jobDto)
         {
-            Job job = await _repository.GetByIdAsync(id,nameof(Job.JobSkill));
+            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), nameof(Job.City), "City.Country"]);
             if (job == null)
                 throw new Exception("This job not found");
 
@@ -118,9 +117,6 @@ namespace JobSearch.Persistence.Implementations.Services
             if (existingSkills.Count != jobDto.SkillIds.Count)
                 throw new Exception("Skill Ids does not exists");
 
-            bool resultCountry = await _countryRepository.AnyAsync(j => j.Id == jobDto.CountryId);
-            if (!resultCountry)
-                throw new Exception("This Country not found");
 
             bool resultCity = await _cityRepository.AnyAsync(j => j.Id == jobDto.CityId);
             if (!resultCity)

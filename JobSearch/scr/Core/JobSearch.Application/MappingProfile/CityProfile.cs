@@ -10,11 +10,17 @@ namespace JobSearch.Application.MappingProfile
         public CityProfile()
         {
 
-            CreateMap<City, GetCityItemDto>();
-            CreateMap<City, GetCityDto>();
+            CreateMap<City, GetCityItemDto>()
+                .ForCtorParam(nameof(GetCityItemDto.CountryName),opt=>opt.MapFrom(c=>c.Country.Name));
+            CreateMap<City, GetCityDto>()
+                .ForCtorParam(nameof(GetCityDto.country),opt=>opt.MapFrom(c=>c.Country));
 
-            CreateMap<PostCityDto, City>();
-            CreateMap<PutCityDto, City>();
+            CreateMap<PostCityDto, City>()
+                .ForMember(nameof(City.CountryId),opt=>opt.MapFrom(c=>c.CountryId));
+            CreateMap<PutCityDto, City>()
+                .ForMember(nameof(City.CountryId),opt=>opt.MapFrom(c=>c.CountryId));
+
+            CreateMap<City, GetCityInCountry>();
         }
     }
 }

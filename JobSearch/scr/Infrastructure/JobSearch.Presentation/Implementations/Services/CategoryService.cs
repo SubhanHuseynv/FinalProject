@@ -63,7 +63,7 @@ namespace JobSearch.Persistence.Implementations.Services
         public async Task UpdateAsync(PutCategoryDto categoryDto,long id)
         {
            
-            Category existed=await _repository.GetByIdAsync(id);
+            Category existed=await _repository.GetByIdAsync(id, nameof(Category.Jobs));
             if (existed == null)
             {
                 throw new Exception("This entity does not exists");

@@ -17,7 +17,7 @@ namespace JobSearch.Persistence.Contexts.Common
             builder.ApplyFilter<Category>();
             builder.ApplyFilter<Skill>();
             builder.ApplyFilter<City>();
-            builder.ApplyFilter<Category>();
+            builder.ApplyFilter<Country>();
         }
 
         public static void ApplyFilter<T>(this ModelBuilder builder)where T:BaseEntity,new()

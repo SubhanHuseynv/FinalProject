@@ -15,23 +15,27 @@ namespace JobSearch.Persistence.Implementations.Services
     internal class CityService:ICityService
     {
         private readonly ICityRepository _repository;
+        private readonly ICountryRepository _countryRepository;
         private readonly IMapper _mapper;
 
-        public CityService(ICityRepository repository, IMapper mapper)
+        public CityService(ICityRepository repository 
+            ,ICountryRepository countryRepository 
+            ,IMapper mapper)
         {
             _repository = repository;
+            _countryRepository = countryRepository;
             _mapper = mapper;
         }
 
 
         public async Task<IReadOnlyList<GetCityItemDto>> GetAllAsync()
         {
-            IReadOnlyList<City> cities = await _repository.GetAllAsync();
+            IReadOnlyList<City> cities = await _repository.GetAllAsync(includes:nameof(City.Country));
             return _mapper.Map<IReadOnlyList<GetCityItemDto>>(cities);
         }
         public async Task<GetCityDto> GetByIdAsync(long id)
         {
-            City city = await _repository.GetByIdAsync(id);
+            City city = await _repository.GetByIdAsync(id,includes:nameof(City.Country));
             if (city == null)
                 throw new Exception("This entity not found");
             return _mapper.Map<GetCityDto>(city);
@@ -43,13 +47,15 @@ namespace JobSearch.Persistence.Implementations.Services
             {
                 throw new Exception("This entity name already exists");
             }
+            if (await _countryRepository.GetByIdAsync(cityDto.CountryId) is null)
+                throw new Exception("This country does not exists");
 
             _repository.Create(_mapper.Map<City>(cityDto));
             await _repository.SaveChangesAsync();
         }
         public async Task UpdateAsync(long Id, PutCityDto cityDto)
         {
-            City city = await _repository.GetByIdAsync(Id);
+            City city = await _repository.GetByIdAsync(Id,includes: nameof(City.Country));
             if (city is null)
                 throw new Exception($"This entity do not exists");
 
@@ -58,6 +64,8 @@ namespace JobSearch.Persistence.Implementations.Services
             {
                 throw new Exception("This entity name already exists");
             }
+            if (await _countryRepository.GetByIdAsync(cityDto.CountryId) is null)
+                throw new Exception("This country does not exists");
 
             _repository.Update(_mapper.Map(cityDto, city));
             await _repository.SaveChangesAsync();
