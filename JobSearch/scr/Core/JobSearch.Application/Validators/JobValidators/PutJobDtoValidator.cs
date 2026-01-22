@@ -42,13 +42,26 @@ namespace JobSearch.Application.Validators.JobValidators
                     .NotEmpty()
                     .GreaterThan(0);
 
+            RuleFor(j => j.Responsibilities)
+                .NotEmpty();
+            RuleFor(j => j.Benefits)
+                .NotEmpty();
+            RuleFor(j => j.RequiredSkills)
+                .NotEmpty();
+
+            RuleForEach(j => j.Responsibilities)
+           .NotEmpty();
+            RuleForEach(j => j.RequiredSkills)
+                 .NotEmpty();
+            RuleForEach(j => j.Benefits)
+                .NotEmpty();
+
+            RuleFor(j => j.CityId)
+                    .NotEmpty();
+
             RuleForEach(j => j.SkillIds)
                     .NotEmpty()
                     .GreaterThan(0);
-
-            RuleFor(j => j.CityId)
-                    .NotEmpty()
-                   ;
         }
     }
 }

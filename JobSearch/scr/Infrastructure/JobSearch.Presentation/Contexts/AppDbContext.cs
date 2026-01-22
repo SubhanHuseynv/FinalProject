@@ -1,4 +1,5 @@
 ﻿using JobSearch.Domain.Entities;
+using A = JobSearch.Domain.Entities.BlogPage;
 using JobSearch.Domain.Entities.common;
 using JobSearch.Persistence.Contexts.Common;
 using Microsoft.EntityFrameworkCore;
@@ -6,8 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace JobSearch.Persistence.Contexts
 {
@@ -55,7 +55,15 @@ namespace JobSearch.Persistence.Contexts
         public DbSet<Category> Categories { get; set; }
         public DbSet<Skill> Skills { get; set; }
         public DbSet<JobSkill> JobSkills { get; set; }
+        //Location
         public DbSet<Country> Countries { get; set; }
         public DbSet<City> Cities { get; set; }
+        //BlogPage
+        public DbSet<A.Blog> Blogs { get; set; }
+        public DbSet<A.Category> BlogCategories { get; set; }
+        public DbSet<A.Tag> Tags { get; set; }
+        public DbSet<A.BlogTag> BlogTags { get; set; }
+
+
     }
 }

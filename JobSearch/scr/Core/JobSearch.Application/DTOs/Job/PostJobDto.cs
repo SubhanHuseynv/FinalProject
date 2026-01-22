@@ -17,6 +17,9 @@ namespace JobSearch.Application.DTOs.Job
         int Experience,
         long CategoryId,
         long CityId,
+        List<string> Benefits,
+        List<string> RequiredSkills,
+        List<string> Responsibilities,
         string? Address,
         string? MapAddress,
         ICollection<long> SkillIds

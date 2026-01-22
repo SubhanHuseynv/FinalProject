@@ -19,6 +19,9 @@ namespace JobSearch.Application.DTOs.Job
         string Category,
         string Country,
         string City,
+        List<string> Benefits,
+        List<string> RequiredSkills,
+        List<string> Responsibilities,
         string? Address,
         string? MapAddress,
         ICollection<GetSkillInJobDto> getSkills

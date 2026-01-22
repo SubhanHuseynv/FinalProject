@@ -18,6 +18,9 @@ namespace JobSearch.Domain.Entities
         public Expertise Expertise { get; set; }
         public JobType Type { get; set; }
         public SalaryRange Range { get; set; }
+        public List<string> Responsibilities { get; set; }
+        public List<string> RequiredSkills { get; set; }
+        public List<string> Benefits { get; set; }
         public string? Address { get; set; }
         public string? MapAddress { get; set; }
 

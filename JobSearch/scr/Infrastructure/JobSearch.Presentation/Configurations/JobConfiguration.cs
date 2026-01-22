@@ -25,13 +25,15 @@ namespace JobSearch.Persistence.Configurations
                 .Property(j => j.Description)
                 .IsRequired();
 
+
+            builder.Property(j => j.Responsibilities)
+                .IsRequired();
+
             builder
                 .Property(j => j.MinSalary)
                 .IsRequired()
                 .HasColumnType("int");
 
-            
-                
 
             builder
             .Property(j => j.MaxSalary)
