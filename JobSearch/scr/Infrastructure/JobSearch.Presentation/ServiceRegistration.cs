@@ -1,9 +1,13 @@
 ﻿using JobSearch.Application.Interfaces.Repositories;
+using JobSearch.Application.Interfaces.Repositories.BlogPage;
 using JobSearch.Application.Interfaces.Services;
+using JobSearch.Application.Interfaces.Services.BlogPage;
 using JobSearch.Persistence.Contexts;
 using JobSearch.Persistence.Implementations.Repositories;
+using JobSearch.Persistence.Implementations.Repositories.BlogPage;
 using JobSearch.Persistence.Implementations.Repository;
 using JobSearch.Persistence.Implementations.Services;
+using JobSearch.Persistence.Implementations.Services.BlogPage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,6 +40,10 @@ namespace JobSearch.Persistence
 
             services.AddScoped<ICountryRepository, CountryRepository>();
             services.AddScoped<ICountryService, CountryService>();
+
+
+            services.AddScoped<ITagRepository, TagRepository>();
+            services.AddScoped<ITagService, TagService>();
 
             return services;
 
