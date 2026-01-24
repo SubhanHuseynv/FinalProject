@@ -21,3 +21,4 @@ C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Core\JobSearch.Domain\obj\Debug\
 C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Core\JobSearch.Domain\obj\Debug\net8.0\JobSearch.Domain.pdb
 C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Core\JobSearch.Domain\obj\Debug\net8.0\ref\JobSearch.Domain.dll
 C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Core\JobSearch.Domain\obj\Debug\net8.0\JobSearch.Domain.sourcelink.json
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Core\JobSearch.Domain\obj\Debug\net8.0\JobSearch.Domain.csproj.AssemblyReference.cache

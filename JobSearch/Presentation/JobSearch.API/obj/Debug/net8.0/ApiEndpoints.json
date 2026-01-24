@@ -1,5 +1,21 @@
 [
   {
+    "ContainingType": "JobSearch.API.Controllers.AccountsController",
+    "Method": "Register",
+    "RelativePath": "Accounts",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "registerDto",
+        "Type": "JobSearch.Application.DTOs.AppUser.RegisterDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "JobSearch.API.Controllers.CategoriesController",
     "Method": "GetAll",
     "RelativePath": "Categories",

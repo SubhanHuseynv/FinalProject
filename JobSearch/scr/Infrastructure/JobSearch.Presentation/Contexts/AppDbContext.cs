@@ -3,15 +3,14 @@ using A = JobSearch.Domain.Entities.BlogPage;
 using JobSearch.Domain.Entities.common;
 using JobSearch.Persistence.Contexts.Common;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 
 namespace JobSearch.Persistence.Contexts
 {
-    internal class AppDbContext:DbContext
+    internal class AppDbContext:IdentityDbContext<AppUser>
     {
         public AppDbContext(DbContextOptions<AppDbContext> opt):base(opt){ }
 
