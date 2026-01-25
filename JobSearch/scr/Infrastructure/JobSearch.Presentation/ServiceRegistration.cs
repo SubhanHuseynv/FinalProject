@@ -1,18 +1,18 @@
 ﻿using JobSearch.Application.Interfaces.Repositories;
-using AA = JobSearch.Application.Interfaces.Repositories.BlogPage;
 using JobSearch.Application.Interfaces.Services;
-using BB = JobSearch.Application.Interfaces.Services.BlogPage;
 using JobSearch.Domain.Entities;
 using JobSearch.Persistence.Contexts;
 using JobSearch.Persistence.Implementations.Repositories;
-using A =  JobSearch.Persistence.Implementations.Repositories.BlogPage;
 using JobSearch.Persistence.Implementations.Repository;
 using JobSearch.Persistence.Implementations.Services;
-using B = JobSearch.Persistence.Implementations.Services.BlogPage;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using A =  JobSearch.Persistence.Implementations.Repositories.BlogPage;
+using AA = JobSearch.Application.Interfaces.Repositories.BlogPage;
+using B = JobSearch.Persistence.Implementations.Services.BlogPage;
+using BB = JobSearch.Application.Interfaces.Services.BlogPage;
 
 
 namespace JobSearch.Persistence
@@ -55,6 +55,10 @@ namespace JobSearch.Persistence
 
             services.AddScoped<AA.ICategoryRepository, A.CategoryRepository>();
             services.AddScoped<BB.ICategoryService, B.CategoryService>();
+
+
+            services.AddScoped<AA.IBlogRepository, A.BlogRepository>();
+            services.AddScoped<BB.IBlogService, B.BlogService>();
 
 
             services.AddScoped<IAccountService, AccountService>();

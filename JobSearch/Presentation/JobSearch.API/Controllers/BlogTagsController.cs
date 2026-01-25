@@ -5,15 +5,15 @@ using JobSearch.Application.Interfaces.Services.BlogPage;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace JobSearch.API.Controllers.BlogPage
+namespace JobSearch.API.Controllers
 {
     [Route("[controller]/blog")]
     [ApiController]
-    public class TagsController : ControllerBase
+    public class BlogTagsController : ControllerBase
     {
          private readonly ITagService _service;
 
-        public TagsController(ITagService service)
+        public BlogTagsController(ITagService service)
         {
             _service = service;
         }

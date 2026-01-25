@@ -1,0 +1,18 @@
+﻿using JobSearch.Application.DTOs.BlogPage.Category;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JobSearch.Application.DTOs.BlogPage.Blog
+{
+    public record GetBlogItemDto(long Id,
+        string Name,
+        string Image,
+        string MainContent,
+        GetCategoryInBlogDto GetCategory,
+        DateTime CreatedAt);
+      
+    
+}

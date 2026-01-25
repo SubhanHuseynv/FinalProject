@@ -18,6 +18,8 @@ namespace JobSearch.Application.MappingProfile
 
             CreateMap<PostTagDto, Tag>();
             CreateMap<PutTagDto, Tag>();
+
+            CreateMap<Tag, GetTagInBlog>();
         }
     }
 }

@@ -19,7 +19,7 @@ namespace JobSearch.Persistence.Configurations.BlogPage
 
             builder.Property(b=>b.CategoryId)
                 .IsRequired();
-            builder.Property(b=>b.Image).IsRequired();  
+            //builder.Property(b=>b.Image).IsRequired();  
         }
     }
 }

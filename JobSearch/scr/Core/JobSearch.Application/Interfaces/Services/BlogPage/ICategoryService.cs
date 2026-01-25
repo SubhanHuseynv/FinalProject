@@ -16,7 +16,7 @@ namespace JobSearch.Application.Interfaces.Services.BlogPage
         
         Task<GetCategoryDto> GetByIdAsync(long Id);
         
-        Task CreatAsync(PostCategoryDto postCategory);
+        Task CreateAsync(PostCategoryDto postCategory);
         
         Task UpdateAsync(long Id, PutCategoryDto putCategory);
        

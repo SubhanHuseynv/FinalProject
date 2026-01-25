@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JobSearch.Application.DTOs.BlogPage.Blog;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;

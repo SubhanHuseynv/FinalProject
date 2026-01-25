@@ -22,6 +22,8 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             IReadOnlyList<Category> categories = await _repository.GetAllAsync();
             return _mapper.Map<IReadOnlyList<GetCategoryItemDto>>(categories);
         }
+
+
         public async Task<GetCategoryDto> GetByIdAsync(long Id)
         {
             Category category=await _repository.GetByIdAsync(Id);
@@ -29,13 +31,19 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
                 throw new Exception("This entity not found");
             return _mapper.Map<GetCategoryDto>(category);
         }
-        public async Task CreatAsync(PostCategoryDto postCategory)
+
+
+        public async Task CreateAsync(PostCategoryDto postCategory)
         {
             if (await _repository.AnyAsync(c => c.Name == postCategory.Name))
                 throw new Exception("This name already exists");
 
             _repository.Create(_mapper.Map<Category>(postCategory));
+            await _repository.SaveChangesAsync();
         }
+
+
+
         public async Task UpdateAsync(long Id,PutCategoryDto putCategory)
         {
             Category category= await _repository.GetByIdAsync(Id);
@@ -48,6 +56,8 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             _repository.Update(_mapper.Map(putCategory, category));
             await _repository.SaveChangesAsync();
         }
+
+
         public async Task DeleteAsync(long Id)
         {
             Category category = await _repository.GetByIdAsync(Id);
@@ -57,6 +67,7 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             _repository.Delete(category);
             await _repository.SaveChangesAsync();
         }
+
 
     }
 }

@@ -7,10 +7,11 @@ namespace JobSearch.Domain.Entities.BlogPage
     {
         public string Content { get; set; }
         public string MainContent { get; set; }
-        public string Image { get; set; }
-        public int ViewerCount { get; set; }
         //relations
         public Category Category { get; set; }
         public long CategoryId { get; set; }
+        public ICollection<BlogTag> BlogTags { get; set; }
+        public ICollection<BlogImage> BlogImages { get; set; }
+        public ICollection<BlogShare> BlogShares { get; set; }
     }
 }

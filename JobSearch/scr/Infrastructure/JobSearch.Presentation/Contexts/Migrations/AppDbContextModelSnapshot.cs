@@ -117,10 +117,6 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Image")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -135,14 +131,70 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("ViewerCount")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
 
                     b.ToTable("Blogs");
+                });
+
+            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogImage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("BlogId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ImageName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BlogId");
+
+                    b.ToTable("BlogImage");
+                });
+
+            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogShare", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("BlogId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("BlogImageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("URL")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BlogId");
+
+                    b.HasIndex("BlogImageId")
+                        .IsUnique();
+
+                    b.ToTable("BlogShare");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogTag", b =>
@@ -605,6 +657,32 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogImage", b =>
+                {
+                    b.HasOne("JobSearch.Domain.Entities.BlogPage.Blog", "Blog")
+                        .WithMany("BlogImages")
+                        .HasForeignKey("BlogId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Blog");
+                });
+
+            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogShare", b =>
+                {
+                    b.HasOne("JobSearch.Domain.Entities.BlogPage.Blog", null)
+                        .WithMany("BlogShares")
+                        .HasForeignKey("BlogId");
+
+                    b.HasOne("JobSearch.Domain.Entities.BlogPage.BlogImage", "BlogImage")
+                        .WithOne("BlogShare")
+                        .HasForeignKey("JobSearch.Domain.Entities.BlogPage.BlogShare", "BlogImageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BlogImage");
+                });
+
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogTag", b =>
                 {
                     b.HasOne("JobSearch.Domain.Entities.BlogPage.Blog", "Blog")
@@ -721,6 +799,19 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.Blog", b =>
+                {
+                    b.Navigation("BlogImages");
+
+                    b.Navigation("BlogShares");
+                });
+
+            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogImage", b =>
+                {
+                    b.Navigation("BlogShare")
                         .IsRequired();
                 });
 

@@ -13,18 +13,18 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddPersistenceServices(builder.Configuration)
     .AddApplicationServices();
 
-var allowedOrigins = builder.Configuration.GetSection("allowedOrigins").Get<string[]>()!;
+//var allowedOrigins = builder.Configuration.GetSection("allowedOrigins").Get<string[]>()!;
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowReact", policy =>
-    {
-        policy
-            .WithOrigins("http://localhost:5174") // <- s?nin React origin
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-});
+//builder.Services.AddCors(options =>
+//{
+//    options.AddPolicy("AllowReact", policy =>
+//    {
+//        policy
+//            .WithOrigins("http://localhost:5174") // <- s?nin React origin
+//            .AllowAnyHeader()
+//            .AllowAnyMethod();
+//    });
+//});
 
 var app = builder.Build();
 

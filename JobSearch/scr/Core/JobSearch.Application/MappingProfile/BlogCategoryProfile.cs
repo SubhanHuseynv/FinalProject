@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using JobSearch.Application.DTOs.BlogPage;
 using JobSearch.Application.DTOs.BlogPage.Category;
 using JobSearch.Domain.Entities.BlogPage;
 
@@ -19,7 +18,8 @@ namespace JobSearch.Application.MappingProfile
             CreateMap<PutCategoryDto, Category>();
 
 
-            CreateMap<Blog, GetBlogInCategoryDto>();
+           
+            CreateMap<Category, GetCategoryInBlogDto>();
         }
     }
 }
