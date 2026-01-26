@@ -1,4 +1,5 @@
 ﻿using JobSearch.Application.DTOs.BlogPage.Category;
+using JobSearch.Application.DTOs.BlogPage.Tag;
 using JobSearch.Domain.Entities.BlogPage;
 using Microsoft.AspNetCore.Http;
 using System;
@@ -11,14 +12,13 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
 {
     public record PostBlogDto(
         string Name,
-        string Content,
         string MainContent,
-        GetCategoryInBlogDto Category,
+        long Category,
+        ICollection<long>GetTags,   
         string CreatedBy,
         DateTime CreatedAt,
         IFormFile MainPhoto,
-        List<IFormFile>? Additional,
-        ICollection<GetSharesInBlog> Shares
+        List<IFormFile>? Additional
         );
 }
-
+//yoxlanmali olanlari ilk once name yox, photos shares in photos u yoxlana biler,

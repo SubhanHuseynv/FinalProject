@@ -13,9 +13,8 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
         string CreatedBy,
         DateTime CreatedAt,
         ICollection<string> Images,
-        string Content,
-        ICollection<GetTagInBlog> GetTags,
-        ICollection<GetSharesInBlog> GetShares
+        string MainContent,
+        ICollection<GetTagInBlog> GetTags
         );
     
 }

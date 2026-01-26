@@ -26,5 +26,17 @@ namespace JobSearch.API.Controllers
         {
             return Ok(await (_service.GetByIdAsync(id)));
         }
+        [HttpPost]
+        public async Task<IActionResult> Post([FromForm]PostBlogDto blogDto)
+        {
+            await _service.CreateAsync(blogDto);
+            return Created();
+        }
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Put(long id,[FromForm]PutBlogDto blogDto)
+        {
+            await _service.UpdateAsync(id,blogDto);
+            return NoContent();
+        }
     }
 }

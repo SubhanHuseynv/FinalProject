@@ -3,29 +3,43 @@ using JobSearch.Application.DTOs.BlogPage.Blog;
 using JobSearch.Application.Interfaces.Repositories.BlogPage;
 using JobSearch.Application.Interfaces.Services.BlogPage;
 using JobSearch.Domain.Entities.BlogPage;
+using JobSearch.Persistence.Utilities.Enums;
+using JobSearch.Persistence.Utilities.Extensions;
+using Microsoft.AspNetCore.Hosting;
+using System.Net.NetworkInformation;
 
 
 namespace JobSearch.Persistence.Implementations.Services.BlogPage
 {
-    internal class BlogService:IBlogService
+    internal class BlogService : IBlogService
     {
         private readonly IBlogRepository _repository;
+        private readonly ICategoryRepository _categoryRepository;
+        private readonly ITagRepository _tagRepository;
         private readonly IMapper _mapper;
+        private readonly IWebHostEnvironment _webHost;
 
-        public BlogService(IBlogRepository repository,IMapper mapper)
+        public BlogService(IBlogRepository repository,
+            ICategoryRepository categoryRepository,
+            ITagRepository tagRepository,
+            IMapper mapper,
+            IWebHostEnvironment webHost)
         {
             _repository = repository;
+            _categoryRepository = categoryRepository;
+            _tagRepository = tagRepository;
             _mapper = mapper;
+          _webHost = webHost;
         }
         public async Task<IReadOnlyList<GetBlogItemDto>> GetAllAsync()
         {
-            IReadOnlyList<Blog>blogs=await _repository.GetAllAsync(
-                includes: [nameof(Blog.Category),nameof(Blog.BlogImages)]);
+            IReadOnlyList<Blog> blogs = await _repository.GetAllAsync(
+                includes: [nameof(Blog.Category), nameof(Blog.BlogImages)]);
             return _mapper.Map<IReadOnlyList<GetBlogItemDto>>(blogs);
         }
         public async Task<GetBlogDto> GetByIdAsync(long id)
         {
-            Blog blog=await _repository.GetByIdAsync(id, includes: [nameof(Blog.BlogImages),"BlogTags.Tag",nameof(Blog.BlogShares)]);
+            Blog blog = await _repository.GetByIdAsync(id, includes: [nameof(Blog.BlogImages), "BlogTags.Tag"]);
             if (blog is null)
                 throw new Exception("This entity does not exists");
 
@@ -33,17 +47,167 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
         }
         public async Task CreateAsync(PostBlogDto blogDto)
         {
-            Blog blog = new()
+            if (!blogDto.MainPhoto.FileValidateType("image/"))
             {
-                BlogImages = new BlogImage
+                throw new Exception("This file is invalid");
+            }
+            if (!blogDto.MainPhoto.FileValidateSize(3, FileSize.MB))
+            {
+                throw new Exception("This file is more bigger");
+            }
+            if (blogDto.Additional is not null)
+            {
+                for (int i = 0; i > blogDto.Additional.Count; i++)
                 {
-                    BlogId = blogDto.Id,
-                    BlogShare = new BlogShare
+                    if (!blogDto.Additional[i].FileValidateType("image/"))
                     {
-                        URL = blogDto.Shares.Select(s => s.URL).FirstOrDefault()
+                        throw new Exception("This file is invalid");
+                    }
+                    if (!blogDto.Additional[i].FileValidateSize(3, FileSize.MB))
+                    {
+                        throw new Exception("This file is more bigger");
                     }
                 }
+            }
+
+            bool resultCategory = await _categoryRepository.AnyAsync(c => c.Id == blogDto.Category);
+            if (!resultCategory)
+                throw new Exception("This Blog Category does not exists");
+
+
+            var tags = await _tagRepository.GetAllAsync(t => blogDto.GetTags.Contains(t.Id));
+            if(tags.Count!=blogDto.GetTags.Count)
+            {
+                throw new Exception("Tags does not exists");    
+            }
+
+
+
+            Blog blog = new()
+            {
+                Name= blogDto.Name,
+                MainContent = blogDto.MainContent,
+                CategoryId = blogDto.Category,
+                BlogTags = blogDto.GetTags.Select(gt => new BlogTag
+                {
+                    TagId = gt
+                }).ToList(),
+                BlogImages=new List<BlogImage>
+                {
+                    new BlogImage
+                    {
+                        IsPrimary = true,
+                        ImageName=await blogDto.MainPhoto.CreateFileAsync(_webHost.WebRootPath,"assets","images","blog")
+                    }
+                }
+
             };
+            if(blogDto.Additional is not null)
+            {
+            foreach(var item in blogDto.Additional)
+                {
+                    blog.BlogImages.Add(new BlogImage
+                    {
+                        IsPrimary = false,
+                        ImageName=await item.CreateFileAsync(_webHost.WebRootPath, "assets", "images", "blog"),
+                    });
+                }
+            }
+
+        _repository.Create(blog);
+            await _repository.SaveChangesAsync();
         }
+
+        public async Task UpdateAsync(long id,PutBlogDto blogDto)
+        {
+            if (blogDto.MainPhoto is not null)
+            {
+                if (!blogDto.MainPhoto.FileValidateType("image"))
+                {
+                    throw new Exception("This File is invalid");
+                }
+                if (!blogDto.MainPhoto.FileValidateSize(3, FileSize.MB))
+                {
+                    throw new Exception("This File is invalid");
+                }
+            }
+
+            if (blogDto.Additional is not null)
+            {
+                for (int i = 0; i < blogDto.Additional.Count; i++)
+                {
+                    if (!blogDto.Additional[i].FileValidateType("image"))
+                    {
+                        throw new Exception($"File {blogDto.Additional[i]} is invalid");
+                    }
+                    if (!blogDto.Additional[i].FileValidateSize(3, FileSize.MB))
+                    {
+                        throw new Exception($"File {blogDto.Additional[i]} is invalid");
+                    }
+                }
+            }
+
+
+            Blog blog=await _repository.GetByIdAsync(id, includes:nameof(Blog.BlogImages));
+            if (blog is null)
+                throw new Exception("This entity not found");
+
+             bool resultCategory=await _categoryRepository.AnyAsync(c=>c.Id==blogDto.CategoryId);
+            if (!resultCategory)
+            {
+                throw new Exception("This Category does not exists");
+            }
+
+            var tags = await _tagRepository.GetAllAsync(t=>blogDto.TagIds.Contains(t.Id));
+            if (tags.Count != blogDto.TagIds.Count)
+            {
+                throw new Exception("This Tag does not exists");
+            }
+
+            if (blogDto.MainPhoto is not null)
+            {
+                
+                BlogImage? bImage=blog.BlogImages.FirstOrDefault(bi=>bi.IsPrimary==true);
+                if (bImage is not null)
+                {
+                    await bImage.ImageName.DeleteFileAsync();
+                    blog.BlogImages.Remove(bImage);
+                }
+                blog.BlogImages.Add(new BlogImage
+                {
+                    IsPrimary = true,
+                    ImageName=await blogDto.MainPhoto.CreateFileAsync(_webHost.WebRootPath,"assets","images","blog"),
+                });
+                await _repository.SaveChangesAsync();
+            }
+
+            if(blogDto.Additional is not null)
+            {
+                ICollection<BlogImage> bImages=blog.BlogImages.Where(bi=>bi.IsPrimary==false).ToList();
+                if(bImages is not null)
+                {
+                    foreach(BlogImage bImage in bImages)
+                    {
+                        bImage.ImageName.DeleteFileAsync(_webHost.WebRootPath,"assets","images","blog");
+                        blog.BlogImages.Remove(bImage);
+                    }
+                }
+                foreach(var addImage in blogDto.Additional)
+                {
+                    blog.BlogImages.Add(
+                        new BlogImage
+                        {
+                            IsPrimary = false,
+                            ImageName = await addImage.CreateFileAsync(_webHost.WebRootPath, "assets", "images", "blog"),
+                        }
+                    );
+                }
+            }
+
+            _repository.Update(blog);
+            await _repository.SaveChangesAsync();
+        }
+
+
     }
 }

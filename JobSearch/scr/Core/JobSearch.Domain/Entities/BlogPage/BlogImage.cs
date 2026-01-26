@@ -14,6 +14,5 @@ namespace JobSearch.Domain.Entities.BlogPage
         //relation
         public Blog Blog { get; set; }
         public long BlogId { get; set; }
-        public BlogShare BlogShare { get; set; }
     }
 }

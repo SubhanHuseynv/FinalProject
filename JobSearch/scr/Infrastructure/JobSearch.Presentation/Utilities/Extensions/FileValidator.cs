@@ -31,22 +31,39 @@ namespace JobSearch.Persistence.Utilities.Extensions
             return false;
         }
 
-        public static async Task CreateFile(this IFormFile file,params string[] root)
+        public static async Task<string> CreateFileAsync(this IFormFile file, params string[] root)
         {
             string FileName = string.Concat(Guid.NewGuid(), Path.GetExtension(file.FileName));
 
+            string path = _getPath(FileName, root);
+
+            using (FileStream stream = new FileStream(path, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            return FileName;
+        }
+
+        public static async Task DeleteFileAsync(this string file, params string[] root)
+        {
+            if (File.Exists(file))
+            {
+                File.Delete(_getPath(file, root));
+            }
+        }
+
+
+        private static string _getPath(this string FileName, params string[] root)
+        {
             string path = string.Empty;
             foreach (string rootItem in root)
-            {
-                Path.Combine(path, rootItem);
+            { 
+                path = Path.Combine(path, rootItem);
             }
-         
-            Path.Combine(path, FileName);
+            path = Path.Combine(path, FileName);
 
-            using(FileStream stream =new FileStream(path, FileMode.Create))
-            {
-               await file.CopyToAsync(stream);
-            }
+            return path;
         }
     }
 }

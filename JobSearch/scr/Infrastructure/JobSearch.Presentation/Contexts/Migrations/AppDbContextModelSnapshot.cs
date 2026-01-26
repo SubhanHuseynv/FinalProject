@@ -106,10 +106,6 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Property<long>("CategoryId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -164,37 +160,6 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.HasIndex("BlogId");
 
                     b.ToTable("BlogImage");
-                });
-
-            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogShare", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<long?>("BlogId")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("BlogImageId")
-                        .HasColumnType("bigint");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("URL")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("BlogId");
-
-                    b.HasIndex("BlogImageId")
-                        .IsUnique();
-
-                    b.ToTable("BlogShare");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogTag", b =>
@@ -668,25 +633,10 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Navigation("Blog");
                 });
 
-            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogShare", b =>
-                {
-                    b.HasOne("JobSearch.Domain.Entities.BlogPage.Blog", null)
-                        .WithMany("BlogShares")
-                        .HasForeignKey("BlogId");
-
-                    b.HasOne("JobSearch.Domain.Entities.BlogPage.BlogImage", "BlogImage")
-                        .WithOne("BlogShare")
-                        .HasForeignKey("JobSearch.Domain.Entities.BlogPage.BlogShare", "BlogImageId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("BlogImage");
-                });
-
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogTag", b =>
                 {
                     b.HasOne("JobSearch.Domain.Entities.BlogPage.Blog", "Blog")
-                        .WithMany()
+                        .WithMany("BlogTags")
                         .HasForeignKey("BlogId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -806,13 +756,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
                 {
                     b.Navigation("BlogImages");
 
-                    b.Navigation("BlogShares");
-                });
-
-            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogImage", b =>
-                {
-                    b.Navigation("BlogShare")
-                        .IsRequired();
+                    b.Navigation("BlogTags");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.Category", b =>

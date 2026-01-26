@@ -11,5 +11,7 @@ namespace JobSearch.Application.Interfaces.Services.BlogPage
     {
         Task<IReadOnlyList<GetBlogItemDto>> GetAllAsync();
         Task<GetBlogDto> GetByIdAsync(long id);
+        Task CreateAsync(PostBlogDto blogDto);
+        Task UpdateAsync(long id, PutBlogDto blogDto);
     }
 }

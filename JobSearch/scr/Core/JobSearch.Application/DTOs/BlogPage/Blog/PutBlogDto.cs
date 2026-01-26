@@ -10,14 +10,13 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
 {
     public record PutBlogDto(
       string Name,
-        string Content,
         string MainContent,
-        GetCategoryInBlogDto Category,
+        long CategoryId,
+        ICollection<long> TagIds,
         string CreatedBy,
         DateTime CreatedAt,
-        IFormFile MainPhoto,
-        List<IFormFile>? Additional,
-        ICollection<GetSharesInBlog> Shares
+        IFormFile? MainPhoto,
+        List<IFormFile>? Additional
         );
     
     
