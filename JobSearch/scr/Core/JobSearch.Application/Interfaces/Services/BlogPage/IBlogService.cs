@@ -13,5 +13,6 @@ namespace JobSearch.Application.Interfaces.Services.BlogPage
         Task<GetBlogDto> GetByIdAsync(long id);
         Task CreateAsync(PostBlogDto blogDto);
         Task UpdateAsync(long id, PutBlogDto blogDto);
+        Task DeleteAsync(long id);
     }
 }

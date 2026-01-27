@@ -147,8 +147,8 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
                 }
             }
 
-
-            Blog blog=await _repository.GetByIdAsync(id, includes:nameof(Blog.BlogImages));
+            
+            Blog blog=await _repository.GetByIdAsync(id, includes:[nameof(Blog.BlogImages),nameof(Blog.BlogTags)]);
             if (blog is null)
                 throw new Exception("This entity not found");
 
@@ -170,7 +170,7 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
                 BlogImage? bImage=blog.BlogImages.FirstOrDefault(bi=>bi.IsPrimary==true);
                 if (bImage is not null)
                 {
-                    await bImage.ImageName.DeleteFileAsync();
+                     bImage.ImageName.DeleteFile(_webHost.WebRootPath, "assets", "images", "blog");
                     blog.BlogImages.Remove(bImage);
                 }
                 blog.BlogImages.Add(new BlogImage
@@ -188,7 +188,7 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
                 {
                     foreach(BlogImage bImage in bImages)
                     {
-                        bImage.ImageName.DeleteFileAsync(_webHost.WebRootPath,"assets","images","blog");
+                        bImage.ImageName.DeleteFile(_webHost.WebRootPath,"assets","images","blog");
                         blog.BlogImages.Remove(bImage);
                     }
                 }
@@ -203,11 +203,26 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
                     );
                 }
             }
-
-            _repository.Update(blog);
+            /*Burda sehven update olaraq istifade etdiyim blog u qaytarmisam lakin onun yerine map olunmus olmalidir
+             * birde bizde DeleteFile() methodu await olmamalidir cunki db yada await methodu yoxdur.
+            */
+            _repository.Update(_mapper.Map(blogDto,blog));
             await _repository.SaveChangesAsync();
         }
+        public async Task DeleteAsync(long id)
+        {
+            Blog blog=await _repository.GetByIdAsync(id,includes:nameof(Blog.BlogImages));
+            if (blog is null)
+                throw new Exception("This entity not found");
 
-
+            foreach(BlogImage bImage in blog.BlogImages)
+            {
+                bImage.ImageName.DeleteFile(_webHost.WebRootPath,"assets","images","blog");
+                //burdada bizim bimage ni silmeye ehtiyac deyil cunki db onu ozu ayarlayir beleki one to many dir rlts
+            }
+            _repository.Delete(blog);
+            await _repository.SaveChangesAsync();
+        }
+        //Bezen object referance erroruda verirki buda include olunmayanda bas verir
     }
 }

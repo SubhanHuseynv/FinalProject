@@ -13,8 +13,6 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
         string MainContent,
         long CategoryId,
         ICollection<long> TagIds,
-        string CreatedBy,
-        DateTime CreatedAt,
         IFormFile? MainPhoto,
         List<IFormFile>? Additional
         );

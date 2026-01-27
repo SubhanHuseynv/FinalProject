@@ -15,10 +15,9 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
         string MainContent,
         long Category,
         ICollection<long>GetTags,   
-        string CreatedBy,
-        DateTime CreatedAt,
         IFormFile MainPhoto,
         List<IFormFile>? Additional
         );
 }
 //yoxlanmali olanlari ilk once name yox, photos shares in photos u yoxlana biler,
+//Biz burda hecbir username ve createdat yazmiriqki cunki onlarin birbasa data da movcuddur.

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using JobSearch.Application.DTOs.BlogPage.Blog;
+using JobSearch.Application.DTOs.BlogPage.Tag;
 using JobSearch.Domain.Entities.BlogPage;
 using System;
 using System.Collections.Generic;
@@ -34,8 +35,8 @@ namespace JobSearch.Application.MappingProfile
                 .ForMember(nameof(Blog.BlogTags), opt => opt.MapFrom(pb => pb.TagIds
                 .Select(ti => new BlogTag { TagId = ti })))
                 .ForMember(nameof(Blog.BlogImages), opt => opt.Ignore());
-                
 
+            //Burda includes lere fikir ver bezen onlar duplicate error cixmasi na sebeb ola bilerler.
 
 
         }

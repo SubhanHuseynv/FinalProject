@@ -199,13 +199,6 @@
                       "format": "int64"
                     }
                   },
-                  "CreatedBy": {
-                    "type": "string"
-                  },
-                  "CreatedAt": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
                   "MainPhoto": {
                     "type": "string",
                     "format": "binary"
@@ -230,12 +223,6 @@
                   "style": "form"
                 },
                 "GetTags": {
-                  "style": "form"
-                },
-                "CreatedBy": {
-                  "style": "form"
-                },
-                "CreatedAt": {
                   "style": "form"
                 },
                 "MainPhoto": {
@@ -315,13 +302,6 @@
                       "format": "int64"
                     }
                   },
-                  "CreatedBy": {
-                    "type": "string"
-                  },
-                  "CreatedAt": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
                   "MainPhoto": {
                     "type": "string",
                     "format": "binary"
@@ -348,12 +328,6 @@
                 "TagIds": {
                   "style": "form"
                 },
-                "CreatedBy": {
-                  "style": "form"
-                },
-                "CreatedAt": {
-                  "style": "form"
-                },
                 "MainPhoto": {
                   "style": "form"
                 },
@@ -364,6 +338,27 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Blogs"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"

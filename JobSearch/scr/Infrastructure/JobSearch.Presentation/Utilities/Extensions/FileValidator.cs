@@ -45,9 +45,9 @@ namespace JobSearch.Persistence.Utilities.Extensions
             return FileName;
         }
 
-        public static async Task DeleteFileAsync(this string file, params string[] root)
+        public static void DeleteFile(this string file, params string[] root)
         {
-            if (File.Exists(file))
+            if (File.Exists(_getPath(file,root)))
             {
                 File.Delete(_getPath(file, root));
             }
