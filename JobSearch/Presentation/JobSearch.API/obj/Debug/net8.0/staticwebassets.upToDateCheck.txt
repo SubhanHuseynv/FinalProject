@@ -1,1 +1,2 @@
-wwwroot\assets\images\blog\c15f80f5-5cd5-4ed2-a80c-7eee9c440b62.png
+wwwroot\assets\images\school\5c9b9d5d-7266-489d-a108-1136c508a2f6.jpeg
+wwwroot\assets\images\school\7280f6a4-2e34-45fa-8895-faec0999e1fc.jpeg

@@ -60,6 +60,8 @@ namespace JobSearch.Persistence
             services.AddScoped<AA.IBlogRepository, A.BlogRepository>();
             services.AddScoped<BB.IBlogService, B.BlogService>();
 
+            services.AddScoped<ISchoolRepository, SchoolRepository>();
+            services.AddScoped<ISchoolService, SchoolService>();
 
             services.AddScoped<IAccountService, AccountService>();
 
