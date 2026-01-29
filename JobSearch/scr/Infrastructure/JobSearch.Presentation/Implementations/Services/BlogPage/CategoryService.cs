@@ -50,7 +50,7 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             if (category == null)
                 throw new Exception("This entity not found");
 
-            if (await _repository.AnyAsync(c => c.Name == putCategory.Name))
+            if (await _repository.AnyAsync(c => c.Name == putCategory.Name && c.Id != Id))
                 throw new Exception("This name already exists");
 
             _repository.Update(_mapper.Map(putCategory, category));

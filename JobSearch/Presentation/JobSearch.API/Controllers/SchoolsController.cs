@@ -37,5 +37,11 @@ namespace JobSearch.API.Controllers
             await _service.UpdateAsync(id, schoolDto);
             return NoContent();
         }
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(long id)
+        {
+            await _service.DeleteAsync(id);
+            return NoContent();
+        }
     }
 }

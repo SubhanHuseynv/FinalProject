@@ -95,11 +95,6 @@ namespace JobSearch.Persistence.Implementations.Services
 
         public async Task UpdateAsync(long id, PutJobDto jobDto)
         {
-            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), nameof(Job.City), "City.Country"]);
-            if (job == null)
-                throw new Exception("This job not found");
-
-
             if (!Enum.IsDefined(typeof(SalaryRange), jobDto.Range))
                 throw new Exception("This RangeType  not found");
 
@@ -108,6 +103,10 @@ namespace JobSearch.Persistence.Implementations.Services
 
             if (!Enum.IsDefined(typeof(JobType), jobDto.JobType))
                 throw new Exception("This JobType not found");
+
+            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), nameof(Job.City), "City.Country"]);
+            if (job == null)
+                throw new Exception("This job not found");
 
             var resultCategory = await _categoryRepository.AnyAsync(c => c.Id == jobDto.CategoryId);
             if (!resultCategory)

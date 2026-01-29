@@ -96,5 +96,14 @@ namespace JobSearch.Persistence.Implementations.Services
 
             await _repository.SaveChangesAsync();
         }
+        public async Task DeleteAsync(long id)
+        {
+            School school= await _repository.GetByIdAsync(id);
+            if (school is null) throw new Exception("This entity not found");
+
+            school.Image.DeleteFile(_env.WebRootPath, "assets", "images", "school");
+            _repository.Delete(school);
+            await _repository.SaveChangesAsync();
+        }
     }
 }

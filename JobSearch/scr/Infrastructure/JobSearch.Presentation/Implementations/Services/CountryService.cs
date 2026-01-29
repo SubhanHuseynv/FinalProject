@@ -55,7 +55,7 @@ namespace JobSearch.Persistence.Implementations.Services
             if (country is null)
                 throw new Exception("This entity not found");
 
-            bool resultName = await _repository.AnyAsync(c => c.Name == countryDto.Name);
+            bool resultName = await _repository.AnyAsync(c => c.Name == countryDto.Name && c.Id!=id);
             if (resultName)
                 throw new Exception("This name already exists");
 

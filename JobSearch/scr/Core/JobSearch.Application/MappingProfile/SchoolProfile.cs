@@ -20,6 +20,8 @@ namespace JobSearch.Application.MappingProfile
                 .ForMember(nameof(School.Image), opt => opt.Ignore());
             CreateMap<PutSchoolDto, School>()
                 .ForMember(nameof(School.Image), opt => opt.Ignore());
+
+            CreateMap<School, GetSchoolInEducationDto>();
         }
     }
 }

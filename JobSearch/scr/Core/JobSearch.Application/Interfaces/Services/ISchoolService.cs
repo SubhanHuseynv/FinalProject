@@ -17,7 +17,9 @@ namespace JobSearch.Application.Interfaces.Services
 
         Task CreateAsync(PostSchoolDto schoolDto);
         Task UpdateAsync(long id, PutSchoolDto schoolDto);
-        
+        Task DeleteAsync(long id);
+
+
 
         }
 }

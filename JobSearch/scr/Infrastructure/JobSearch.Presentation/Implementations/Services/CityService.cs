@@ -59,7 +59,7 @@ namespace JobSearch.Persistence.Implementations.Services
             if (city is null)
                 throw new Exception($"This entity do not exists");
 
-            bool resultName = await _repository.AnyAsync(c => c.Name == cityDto.Name);
+            bool resultName = await _repository.AnyAsync(c => c.Name == cityDto.Name && c.Id!=Id);
             if (resultName)
             {
                 throw new Exception("This entity name already exists");

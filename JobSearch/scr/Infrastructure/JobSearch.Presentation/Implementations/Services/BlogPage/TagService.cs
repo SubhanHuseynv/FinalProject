@@ -50,7 +50,7 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             if (tag is null)
                 throw new Exception("This entity does not exists");
 
-            bool resultName=await _repository.AnyAsync(t=>t.Name==tagDto.Name);
+            bool resultName=await _repository.AnyAsync(t=>t.Name==tagDto.Name && t.Id!=id);
             if (resultName)
                 throw new Exception("This entity name already exists");
             _repository.Update(_mapper.Map(tagDto,tag));
