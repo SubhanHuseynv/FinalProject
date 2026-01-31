@@ -22,8 +22,6 @@ namespace JobSearch.Application.DTOs.Job
         List<string> Benefits,
         List<string> RequiredSkills,
         List<string> Responsibilities,
-        string? Address,
-        string? MapAddress,
         ICollection<GetSkillInJobDto> getSkills
 
         );

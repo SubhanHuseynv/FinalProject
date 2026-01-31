@@ -21,16 +21,17 @@ namespace JobSearch.Domain.Entities
         public List<string> Responsibilities { get; set; }
         public List<string> RequiredSkills { get; set; }
         public List<string> Benefits { get; set; }
-        public string? Address { get; set; }
-        public string? MapAddress { get; set; }
+
 
         //relations
         public long CategoryId { get; set; }
         public Category Category { get; set; }
         public ICollection<JobSkill> JobSkill { get; set; }
 
-        public long CityId { get; set; }
-        public City City { get; set; }
+        public long EmployerId { get; set; }
+        public EmployerUser Employer { get; set; }
+
+        public ICollection<CandidateJob> CandidateJobs { get; set; }
 
     }
 }

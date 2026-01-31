@@ -13,33 +13,35 @@ namespace JobSearch.Application.MappingProfile
             CreateMap<Job, GetJobInCategoryDto>();
 
             CreateMap<Job, GetJobItemDto>()
-                .ForCtorParam(nameof(GetJobItemDto.Country), opt => opt.MapFrom(c => c.City.Country.Name))
+                .ForCtorParam(nameof(GetJobItemDto.Country),opt=>opt.MapFrom(c=>c.Employer.City.Country.Name))
                 .ForCtorParam(nameof(GetJobItemDto.CategoryName), opt => opt.MapFrom(c => c.Category.Name))
-                .ForCtorParam(nameof(GetJobItemDto.City), opt => opt.MapFrom(c => c.City.Name))
+                .ForCtorParam(nameof(GetJobItemDto.City), opt => opt.MapFrom(c => c.Employer.City.Name))
                 .ForCtorParam(nameof(GetJobItemDto.Range), opt => opt.MapFrom(c => c.Range))
-                .ForCtorParam(nameof(GetJobItemDto.Expertise), opt => opt.MapFrom(c => c.Expertise));
+                .ForCtorParam(nameof(GetJobItemDto.Expertise), opt => opt.MapFrom(c => c.Expertise))
+                ;
 
             CreateMap<Job, GetJobDto>()
-                  .ForCtorParam(nameof(GetJobDto.JobType), opt => opt.MapFrom(j => j.Type))
+              
                   .ForCtorParam(nameof(GetJobDto.ExperienceDemand), opt => opt.MapFrom(j => j.Experience))
+                   .ForCtorParam(nameof(GetJobDto.JobType), opt => opt.MapFrom(j => j.Type))
                   .ForCtorParam(nameof(GetJobDto.Category), opt => opt.MapFrom(j => j.Category.Name))
-                  .ForCtorParam(nameof(GetJobDto.Country), opt => opt.MapFrom(j => j.City.Country.Name))
-                  .ForCtorParam(nameof(GetJobDto.City), opt => opt.MapFrom(j => j.City.Name))
+                  .ForCtorParam(nameof(GetJobDto.Country), opt => opt.MapFrom(j => j.Employer.City.Country.Name))
+                  .ForCtorParam(nameof(GetJobDto.City), opt => opt.MapFrom(j => j.Employer.City.Name))
                   .ForCtorParam(nameof(GetJobDto.getSkills), opt => opt.MapFrom(j => j.JobSkill
                   .Select(js => new GetSkillInJobDto(js.Skill.Id,js.Skill.Name))));
 
             CreateMap<PostJobDto, Job>()
                 .ForMember(nameof(Job.Type), opt => opt.MapFrom(c => c.JobType))
+                .ForMember(nameof(Job.CandidateJobs),opt=>opt.Ignore())
                 .ForMember(nameof(Job.CategoryId),opt=>opt.MapFrom(c=>c.CategoryId))
-                .ForMember(nameof(Job.CityId),opt=>opt.MapFrom(c=>c.CityId))
                 .ForMember(nameof(Job.JobSkill),opt=>opt.MapFrom(c=>c.SkillIds
                 .Select(si=>new JobSkill { SkillId=si})));
 
 
             CreateMap<PutJobDto,Job>()
                 .ForMember(nameof(Job.Type), opt => opt.MapFrom(c => c.JobType))
+                 .ForMember(nameof(Job.CandidateJobs), opt => opt.Ignore())
                 .ForMember(nameof(Job.CategoryId), opt => opt.MapFrom(c => c.CategoryId))
-                .ForMember(nameof(Job.CityId), opt => opt.MapFrom(c => c.CityId))
                 .ForMember(j=>j.JobSkill, opt => opt.MapFrom(c => c.SkillIds
                 .Select(si => new JobSkill { SkillId = si })));
 

@@ -8,7 +8,7 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "registerDto",
+        "Name": "userDto",
         "Type": "JobSearch.Application.DTOs.AppUser.RegisterDto",
         "IsRequired": true
       }

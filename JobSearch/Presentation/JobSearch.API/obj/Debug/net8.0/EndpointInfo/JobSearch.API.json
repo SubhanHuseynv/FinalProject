@@ -1472,10 +1472,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "cityId": {
-            "type": "integer",
-            "format": "int64"
-          },
           "benefits": {
             "type": "array",
             "items": {
@@ -1606,10 +1602,6 @@
             "format": "int32"
           },
           "categoryId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "cityId": {
             "type": "integer",
             "format": "int64"
           },

@@ -17,5 +17,8 @@ namespace JobSearch.Domain.Entities.Resume
         public ICollection<CV> CVs { get; set; }
         public ICollection<Experience>? Experiences { get; set; }
         public ICollection<Education>? Educations { get; set; }
+
+        public long CandidateId { get; set; }
+        public CandidateUser Candidate { get; set; }
     }
 }

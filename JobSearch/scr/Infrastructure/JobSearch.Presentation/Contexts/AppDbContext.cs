@@ -63,6 +63,11 @@ namespace JobSearch.Persistence.Contexts
         public DbSet<A.Tag> Tags { get; set; }
         public DbSet<A.BlogTag> BlogTags { get; set; }
 
+        public DbSet<EmployerUser> EmployerUsers { get; set; }
+        public DbSet<CandidateUser> CandidateUsers { get; set; }
+        public DbSet<CandidateJob> CandidateJobs { get; set; }
+        public DbSet<EmployerCandidate> EmployerCandidates { get; set; }
+
 
     }
 }

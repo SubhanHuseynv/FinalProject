@@ -56,9 +56,6 @@ namespace JobSearch.Application.Validators.JobValidators
             RuleForEach(j => j.Benefits)
                 .NotEmpty();
 
-            RuleFor(j => j.CityId)
-                    .NotEmpty();
-
             RuleForEach(j => j.SkillIds)
                     .NotEmpty()
                     .GreaterThan(0);

@@ -7,6 +7,7 @@ using JobSearch.Persistence.Implementations.Repository;
 using JobSearch.Persistence.Implementations.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using A =  JobSearch.Persistence.Implementations.Repositories.BlogPage;
@@ -21,7 +22,8 @@ namespace JobSearch.Persistence
     {
         public static IServiceCollection AddPersistenceServices(this IServiceCollection services,IConfiguration config)
         {
-            services.AddDbContext<AppDbContext>(opt=>opt.UseSqlServer(config.GetConnectionString("default")));
+            services.AddDbContext<AppDbContext>(opt=>opt.UseSqlServer(config.GetConnectionString("default"),
+                x=>x.MigrationsAssembly("JobSearch.Persistence")));
 
             services.AddIdentity<AppUser, IdentityRole>(opt =>
             {

@@ -17,9 +17,9 @@ namespace JobSearch.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Register(RegisterDto registerDto)
+        public async Task<IActionResult> Register(RegisterDto userDto)
         {
-            await _service.RegisterAsync(registerDto);
+            await _service.RegisterAsync(userDto);
             return Created();
         }
     }
