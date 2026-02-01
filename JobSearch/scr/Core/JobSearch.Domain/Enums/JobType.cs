@@ -8,9 +8,9 @@ namespace JobSearch.Domain.Enums
 {
     public enum JobType
     {
-        FullTime,
-        PartTime,
-        HourlyContract,
-        FixedPrice
+        FullTime=1,
+        PartTime=2,
+        HourlyContract=3,
+        FixedPrice=4
     }
 }

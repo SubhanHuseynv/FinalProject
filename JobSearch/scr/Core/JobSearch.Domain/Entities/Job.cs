@@ -28,10 +28,10 @@ namespace JobSearch.Domain.Entities
         public Category Category { get; set; }
         public ICollection<JobSkill> JobSkill { get; set; }
 
-        public long EmployerId { get; set; }
+        public long EmployerUserId { get; set; }
         public EmployerUser Employer { get; set; }
 
-        public ICollection<CandidateJob> CandidateJobs { get; set; }
+        public ICollection<CandidateJob> CandidateJob { get; set; }
 
     }
 }

@@ -34,12 +34,19 @@ namespace JobSearch.Application.Validators.JobValidators
                 .Must(j => j.maxSalary >= j.minSalary)
                 .WithMessage("MaxSalary must be greater than minSalary");
 
+            RuleFor(j => j.Expertise).NotEmpty();
+            RuleFor(j => j.JobType).NotEmpty();
+            RuleFor(j => j.Range).NotEmpty();
+
+            RuleFor(j => j.EmployerUserId).NotEmpty()
+                .WithMessage("EmployerName must not be empty");
+
             RuleFor(j=>j.SkillIds)
                 .NotEmpty()
                 .Must(a=>a.Count>0);
 
             RuleFor(j => j.Experience)
-                .NotEmpty()
+                .NotEmpty()                                                                     
                 .GreaterThan(0);
 
             RuleFor(j => j.Responsibilities)
@@ -70,3 +77,27 @@ namespace JobSearch.Application.Validators.JobValidators
         }
     }
 }
+//{/
+////    "name": "string",
+////  "description": "string",
+////  "range": 1,
+////  "minSalary": 1000,
+////  "maxSalary": 1230,
+////  "expertise": 1,
+////  "jobType": 1,
+////  "experience": 1,
+////  "categoryId": 1,
+////  "employerUserId": 1,
+////  "benefits": [
+////    "string"
+////  ],
+////  "requiredSkills": [
+////    "string"
+////  ],
+////  "responsibilities": [
+////    "string"
+////  ],
+////  "skillIds": [
+////    1
+////  ]
+////}

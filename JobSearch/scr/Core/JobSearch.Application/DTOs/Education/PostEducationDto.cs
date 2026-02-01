@@ -9,8 +9,8 @@ namespace JobSearch.Application.DTOs.Education
 {
     public record PostEducationDto(string? Degree, 
         string Field, 
-        DateTime StartDate,
-        DateTime EndDate,
+        DateOnly StartDate,
+        DateOnly EndDate,
         string? Description,
         long SchoolId);
     

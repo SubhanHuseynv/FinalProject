@@ -20,7 +20,10 @@ namespace JobSearch.Domain.Entities
         public long CityId { get; set; }
         public City City { get; set; }
         public ICollection<Job> Jobs { get; set; }
-        public ICollection<EmployerCandidate> EmployerCandidates { get; set; }
+        public ICollection<EmployerCandidate> EmployerCandidate { get; set; }
+
+        public AppUser AppUser { get; set; }
+        public string? AppUserId { get; set; }
     }
 }
 //Employer - jobs, submit job, saved candidate, website, company size, about, adres location

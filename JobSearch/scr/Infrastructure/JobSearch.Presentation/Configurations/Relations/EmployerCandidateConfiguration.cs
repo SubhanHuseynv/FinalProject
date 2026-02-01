@@ -13,7 +13,7 @@ namespace JobSearch.Persistence.Configurations.Relations
     {
         public void Configure(EntityTypeBuilder<EmployerCandidate> builder)
         {
-            builder.HasKey(e => new { e.EmployeeId, e.CandidateId });
+            builder.HasKey(e => new { e.EmployerId, e.CandidateId });
         }
     }
 }

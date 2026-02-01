@@ -886,10 +886,10 @@
         }
       }
     },
-    "/Educationals": {
+    "/Education": {
       "get": {
         "tags": [
-          "Educationals"
+          "Education"
         ],
         "responses": {
           "200": {
@@ -899,23 +899,56 @@
       },
       "post": {
         "tags": [
-          "Educationals"
+          "Education"
         ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/PostEducationDto"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PostEducationDto"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/PostEducationDto"
+                "type": "object",
+                "properties": {
+                  "Degree": {
+                    "type": "string"
+                  },
+                  "Field": {
+                    "type": "string"
+                  },
+                  "StartDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "EndDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "Description": {
+                    "type": "string"
+                  },
+                  "SchoolId": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                }
+              },
+              "encoding": {
+                "Degree": {
+                  "style": "form"
+                },
+                "Field": {
+                  "style": "form"
+                },
+                "StartDate": {
+                  "style": "form"
+                },
+                "EndDate": {
+                  "style": "form"
+                },
+                "Description": {
+                  "style": "form"
+                },
+                "SchoolId": {
+                  "style": "form"
+                }
               }
             }
           }
@@ -927,10 +960,104 @@
         }
       }
     },
-    "/Educationals/{id}": {
+    "/Education/{id}": {
       "get": {
         "tags": [
-          "Educationals"
+          "Education"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Education"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Degree": {
+                    "type": "string"
+                  },
+                  "Field": {
+                    "type": "string"
+                  },
+                  "StartDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "EndDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "Description": {
+                    "type": "string"
+                  },
+                  "SchoolId": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                }
+              },
+              "encoding": {
+                "Degree": {
+                  "style": "form"
+                },
+                "Field": {
+                  "style": "form"
+                },
+                "StartDate": {
+                  "style": "form"
+                },
+                "EndDate": {
+                  "style": "form"
+                },
+                "Description": {
+                  "style": "form"
+                },
+                "SchoolId": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Education"
         ],
         "parameters": [
           {
@@ -1379,6 +1506,42 @@
   },
   "components": {
     "schemas": {
+      "GetCandidateInRegisterDto": {
+        "type": "object",
+        "properties": {
+          "headline": {
+            "type": "string",
+            "nullable": true
+          },
+          "surname": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetEmployerInRegisterDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "about": {
+            "type": "string",
+            "nullable": true
+          },
+          "companySize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cityId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
       "PostCityDto": {
         "type": "object",
         "properties": {
@@ -1399,36 +1562,6 @@
           "name": {
             "type": "string",
             "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PostEducationDto": {
-        "type": "object",
-        "properties": {
-          "degree": {
-            "type": "string",
-            "nullable": true
-          },
-          "field": {
-            "type": "string",
-            "nullable": true
-          },
-          "startDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "endDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "schoolId": {
-            "type": "integer",
-            "format": "int64"
           }
         },
         "additionalProperties": false
@@ -1472,6 +1605,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "employerUserId": {
+            "type": "integer",
+            "format": "int64"
+          },
           "benefits": {
             "type": "array",
             "items": {
@@ -1491,14 +1628,6 @@
             "items": {
               "type": "string"
             },
-            "nullable": true
-          },
-          "address": {
-            "type": "string",
-            "nullable": true
-          },
-          "mapAddress": {
-            "type": "string",
             "nullable": true
           },
           "skillIds": {
@@ -1605,6 +1734,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "employerUserId": {
+            "type": "integer",
+            "format": "int64"
+          },
           "benefits": {
             "type": "array",
             "items": {
@@ -1624,14 +1757,6 @@
             "items": {
               "type": "string"
             },
-            "nullable": true
-          },
-          "address": {
-            "type": "string",
-            "nullable": true
-          },
-          "mapAddress": {
-            "type": "string",
             "nullable": true
           },
           "skillIds": {
@@ -1668,11 +1793,7 @@
       "RegisterDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "surname": {
+          "profile": {
             "type": "string",
             "nullable": true
           },
@@ -1691,6 +1812,15 @@
           "confirmPassword": {
             "type": "string",
             "nullable": true
+          },
+          "getEmployer": {
+            "$ref": "#/components/schemas/GetEmployerInRegisterDto"
+          },
+          "getCandidate": {
+            "$ref": "#/components/schemas/GetCandidateInRegisterDto"
+          },
+          "isEmployer": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

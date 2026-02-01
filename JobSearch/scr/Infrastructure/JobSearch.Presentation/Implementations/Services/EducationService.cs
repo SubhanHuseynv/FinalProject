@@ -15,11 +15,17 @@ namespace JobSearch.Persistence.Implementations.Services
     {
         private readonly IEducationRepository _repository;
         private readonly IMapper _mapper;
+        private readonly ISchoolRepository _schoolRepository;
 
-        public EducationService(IEducationRepository repository,IMapper mapper)
+        public EducationService(
+            IEducationRepository repository,
+            IMapper mapper,
+            ISchoolRepository schoolRepository
+            )
         {
             _repository = repository;
             _mapper = mapper;
+            _schoolRepository = schoolRepository;
         }
         public async Task<IReadOnlyList<GetEducationItemDto>> GetAllAsync()
         {
@@ -37,7 +43,39 @@ namespace JobSearch.Persistence.Implementations.Services
         }
         public async Task CreateAsync(PostEducationDto educationDto)
         {
+            bool result = await _schoolRepository.AnyAsync(s => s.Id == educationDto.SchoolId);
+            if (!result)
+                throw new Exception("This School does not exists");
+
             _repository.Create(_mapper.Map<Education>(educationDto));
+            await _repository.SaveChangesAsync();
+        }
+
+        public async Task UpdateAsync(long id,PutEducationDto educationDto)
+        {
+            bool result = await _schoolRepository.AnyAsync(s => s.Id == educationDto.SchoolId);
+            if (!result)
+                throw new Exception("This School does not exists");
+
+            Education education = await _repository.GetByIdAsync(id);
+            if (education is null)
+            {
+                throw new Exception("This education not found");
+            }
+
+
+            _repository.Update(_mapper.Map(educationDto, education));
+            await _repository.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(long id)
+        {
+            Education education= await _repository.GetByIdAsync(id);
+            if(education is null)
+            {
+                throw new Exception("This education not found");
+            }
+            _repository.Delete(education);
             await _repository.SaveChangesAsync();
         }
     }

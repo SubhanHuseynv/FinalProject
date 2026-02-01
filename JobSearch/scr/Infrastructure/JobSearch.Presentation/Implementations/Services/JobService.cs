@@ -22,17 +22,20 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly IJobRepository _repository;
         private readonly ISkillRepository _skillRepository;
         private readonly ICategoryRepository _categoryRepository;
+        private readonly IEmployerRepository _employerRepository;
 
         public JobService(
             IMapper mapper,
             IJobRepository repository,
             ISkillRepository skillRepository,
-            ICategoryRepository categoryRepository)
+            ICategoryRepository categoryRepository,
+            IEmployerRepository employerRepository)
         {
             _mapper = mapper;
             _repository = repository;
             _skillRepository = skillRepository;
             _categoryRepository = categoryRepository;
+            _employerRepository = employerRepository;
         }
         public async Task<IReadOnlyList<GetJobItemDto>> GetAllAsync(int page,int take)
         {
@@ -49,7 +52,7 @@ namespace JobSearch.Persistence.Implementations.Services
 
         public async Task<GetJobDto> GetByIdAsync(long id)
         {
-            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category)]);
+            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), "Employer.City.Country"]);
             if (job is null)
             {
                 throw new Exception("This entity does not exists");
@@ -70,6 +73,9 @@ namespace JobSearch.Persistence.Implementations.Services
             if (!Enum.IsDefined(typeof(JobType), jobDto.JobType))
                 throw new Exception("This JobType not found");
 
+            bool result = await _employerRepository.AnyAsync(c => c.Id == jobDto.EmployerUserId);
+            if (!result)
+                throw new Exception("This employer not fuond");
 
 
             var resultCategory = await _categoryRepository.AnyAsync(c => c.Id == jobDto.CategoryId);
@@ -98,7 +104,7 @@ namespace JobSearch.Persistence.Implementations.Services
             if (!Enum.IsDefined(typeof(JobType), jobDto.JobType))
                 throw new Exception("This JobType not found");
 
-            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category)]);
+            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), "Employer.City.Country"]);
             if (job == null)
                 throw new Exception("This job not found");
 
@@ -110,8 +116,9 @@ namespace JobSearch.Persistence.Implementations.Services
             if (existingSkills.Count != jobDto.SkillIds.Count)
                 throw new Exception("Skill Ids does not exists");
 
-
-
+            bool result = await _employerRepository.AnyAsync(c => c.Id == jobDto.EmployerUserId);
+            if (!result)
+                throw new Exception("This employer not fuond");
 
             _repository.Update(_mapper.Map(jobDto,job));
             await _repository.SaveChangesAsync();

@@ -8,9 +8,9 @@ namespace JobSearch.Domain.Enums
 {
     public enum EnglishFluency
     {
-        Basic,
-        Conversational,
-        Fluent,
-        Native
+        Basic=1,
+        Conversational=2,
+        Fluent=3,
+        Native=4
     }
 }

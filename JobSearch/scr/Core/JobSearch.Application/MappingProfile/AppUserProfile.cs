@@ -13,7 +13,9 @@ namespace JobSearch.Application.MappingProfile
     {
         public AppUserProfile()
         {
-            CreateMap<RegisterDto, AppUser>();
+            //CreateMap<RegisterDto, AppUser>()
+            //    .ForMember;
+
         }
     }
 }

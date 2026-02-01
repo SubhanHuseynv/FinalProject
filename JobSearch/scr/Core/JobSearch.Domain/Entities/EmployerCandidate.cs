@@ -9,7 +9,7 @@ namespace JobSearch.Domain.Entities
     public class EmployerCandidate
     {
         public long CandidateId { get; set; }
-        public long EmployeeId { get; set; }
+        public long EmployerId { get; set; }
         public CandidateUser Candidate { get; set; }
         public EmployerUser Employer { get; set; }
     }

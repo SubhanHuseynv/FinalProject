@@ -7,7 +7,9 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Education
 {
-    public record GetEducationItemDto(string Degree,
+    public record GetEducationItemDto(
+        long id,
+        string Degree,
         string Field,
         GetSchoolInEducationDto GetSchool
         );

@@ -32,7 +32,7 @@ namespace JobSearch.Application.MappingProfile
 
             CreateMap<PostJobDto, Job>()
                 .ForMember(nameof(Job.Type), opt => opt.MapFrom(c => c.JobType))
-                .ForMember(nameof(Job.CandidateJobs),opt=>opt.Ignore())
+                .ForMember(nameof(Job.CandidateJob),opt=>opt.Ignore())
                 .ForMember(nameof(Job.CategoryId),opt=>opt.MapFrom(c=>c.CategoryId))
                 .ForMember(nameof(Job.JobSkill),opt=>opt.MapFrom(c=>c.SkillIds
                 .Select(si=>new JobSkill { SkillId=si})));
@@ -40,7 +40,7 @@ namespace JobSearch.Application.MappingProfile
 
             CreateMap<PutJobDto,Job>()
                 .ForMember(nameof(Job.Type), opt => opt.MapFrom(c => c.JobType))
-                 .ForMember(nameof(Job.CandidateJobs), opt => opt.Ignore())
+                 .ForMember(nameof(Job.CandidateJob), opt => opt.Ignore())
                 .ForMember(nameof(Job.CategoryId), opt => opt.MapFrom(c => c.CategoryId))
                 .ForMember(j=>j.JobSkill, opt => opt.MapFrom(c => c.SkillIds
                 .Select(si => new JobSkill { SkillId = si })));

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using JobSearch.Application.DTOs.AppUser;
+using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -16,14 +17,27 @@ namespace JobSearch.Persistence.Implementations.Services
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly IMapper _mapper;
+        private readonly ICityRepository _cityRepository;
 
-        public AccountService(UserManager<AppUser> userManager,IMapper mapper)
+        public AccountService(
+            UserManager<AppUser> userManager,
+            IMapper mapper,
+            ICityRepository cityRepository)
         {
             _userManager = userManager;
            _mapper = mapper;
+            _cityRepository = cityRepository;
         }
         public async Task RegisterAsync(RegisterDto userDto)
         {
+            if(userDto.GetEmployer is not null)
+            {
+                if (!await _cityRepository.AnyAsync(c => c.Id == userDto.GetEmployer.CityId))
+                    throw new Exception("This city not found");
+            }
+
+            
+
             IdentityResult result = await _userManager.CreateAsync(_mapper.Map<AppUser>(userDto), userDto.Password);
             if (!result.Succeeded)
             {

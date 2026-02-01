@@ -7,5 +7,9 @@ namespace JobSearch.Application.Interfaces.Services
       Task<IReadOnlyList<GetEducationItemDto>> GetAllAsync();
         Task<GetEducationDto> GetByIdAsync(long id);
         Task CreateAsync(PostEducationDto educationDto);
-    }
+        Task UpdateAsync(long id, PutEducationDto educationDto);
+        Task DeleteAsync(long id);
+
+
+        }
 }

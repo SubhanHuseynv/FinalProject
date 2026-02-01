@@ -14,7 +14,7 @@ namespace JobSearch.Persistence.Configurations.Resume
     {
         public void Configure(EntityTypeBuilder<Education> builder)
         {
-            builder.Property(e => e.Degree).IsRequired().HasColumnType("varchar(150)");
+            builder.Property(e => e.Degree).HasColumnType("varchar(150)");
             builder.Property(e => e.Field).IsRequired().HasColumnType("varchar(150)");
 
 

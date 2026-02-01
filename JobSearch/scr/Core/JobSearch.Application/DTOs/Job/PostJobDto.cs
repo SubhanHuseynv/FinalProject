@@ -16,11 +16,10 @@ namespace JobSearch.Application.DTOs.Job
         int JobType,
         int Experience,
         long CategoryId,
+        long EmployerUserId,
         List<string> Benefits,
         List<string> RequiredSkills,
         List<string> Responsibilities,
-        string? Address,
-        string? MapAddress,
         ICollection<long> SkillIds
         );
    

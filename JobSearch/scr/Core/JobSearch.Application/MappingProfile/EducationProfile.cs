@@ -20,7 +20,8 @@ namespace JobSearch.Application.MappingProfile
                 .ForCtorParam(nameof(GetEducationDto.SchoolName),opt=>opt.MapFrom(e=>e.School.Name));
 
 
-            CreateMap<PostEducationDto, Education>(); 
+            CreateMap<PostEducationDto, Education>();
+            CreateMap<PutEducationDto, Education>();
         }
     }
 }

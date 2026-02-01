@@ -28,7 +28,7 @@ namespace JobSearch.Persistence
             services.AddIdentity<AppUser, IdentityRole>(opt =>
             {
                 opt.Password.RequiredLength = 8;
-                opt.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(3);
+                opt.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
                 opt.Lockout.MaxFailedAccessAttempts = 5;
                 opt.Lockout.AllowedForNewUsers = true;
                 opt.User.RequireUniqueEmail = true;
@@ -67,6 +67,9 @@ namespace JobSearch.Persistence
 
             services.AddScoped<IEducationRepository, EducationRepository>();
             services.AddScoped<IEducationService, EducationService>();
+
+            services.AddScoped<IEmployerRepository, EmployerRepository>();
+            services.AddScoped<ICandidateRepository, CandidateRepository>();
 
             services.AddScoped<IAccountService, AccountService>();
 

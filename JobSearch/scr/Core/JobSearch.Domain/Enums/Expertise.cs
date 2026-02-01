@@ -8,8 +8,8 @@ namespace JobSearch.Domain.Enums
 {
     public enum Expertise
     {
-        NoExperience,
-        Intermediate,
-        Expert
+        NoExperience=1,
+        Intermediate=2,
+        Expert=3
     }
 }
