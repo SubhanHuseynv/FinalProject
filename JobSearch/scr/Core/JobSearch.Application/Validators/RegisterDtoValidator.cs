@@ -1,19 +1,13 @@
 ﻿using FluentValidation;
 using JobSearch.Application.DTOs.AppUser;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace JobSearch.Application.Validators
 {
-    internal class RegisterDtoValidator : AbstractValidator<RegisterDto>
+    public class RegisterDtoValidator : AbstractValidator<RegisterDto>
     {
         public RegisterDtoValidator()
         {
-
 
             RuleFor(r => r.Email)
                 .NotEmpty()
@@ -33,16 +27,24 @@ namespace JobSearch.Application.Validators
 
 
             RuleFor(r => r)
-                .Must(r => r.ConfirmPassword == r.Password);
+                .Must(r => r.ConfirmPassword == r.Password)
+                .WithMessage("Confirm password must be same as password");
 
-            When(r => r.GetEmployer is not null, () =>
+
+            When(r => r.isEmployer == true, () =>
             {
+                RuleFor(r => r.GetEmployer).NotNull();
                 RuleFor(r => r.GetCandidate).Null();
+                RuleFor(r=>r.GetEmployer.CompanySize).NotEmpty().GreaterThan(0);
+                RuleFor(r=>r.GetEmployer.CityId).NotEmpty().GreaterThan(0);
             });
-            When(r => r.GetCandidate is not null, () =>
+
+            When(r => r.isEmployer == false, () =>
             {
                 RuleFor(r => r.GetEmployer).Null();
+                RuleFor(r => r.GetCandidate).NotNull();
             });
+
         }
     }
 }

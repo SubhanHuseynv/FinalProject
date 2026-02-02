@@ -1516,6 +1516,13 @@
           "surname": {
             "type": "string",
             "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "isShown": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -1794,6 +1801,10 @@
         "type": "object",
         "properties": {
           "profile": {
+            "type": "string",
+            "nullable": true
+          },
+          "bio": {
             "type": "string",
             "nullable": true
           },

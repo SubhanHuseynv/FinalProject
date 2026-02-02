@@ -1,5 +1,8 @@
 ﻿using AutoMapper;
 using JobSearch.Application.DTOs.AppUser;
+using JobSearch.Application.DTOs.Candidate;
+using JobSearch.Application.DTOs.Employer;
+using JobSearch.Application.Utilities.Extensions;
 using JobSearch.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -9,13 +12,24 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.MappingProfile
 {
-    internal class AppUserProfile:Profile
+    internal class AppUserProfile : Profile
     {
         public AppUserProfile()
         {
-            //CreateMap<RegisterDto, AppUser>()
-            //    .ForMember;
 
+            CreateMap<RegisterDto, AppUser>()
+                .ForMember(nameof(AppUser.Employer), opt => opt.MapFrom(r => r.GetEmployer))
+                .ForMember(nameof(AppUser.Candidate), opt => opt.MapFrom(r => r.GetCandidate))
+                .ForMember(nameof(AppUser.Links), opt => opt.Ignore());
+
+
+            CreateMap<GetCandidateInRegisterDto, CandidateUser>()
+                .ForMember(nameof(CandidateUser.Name), opt => opt.MapFrom(r => r.Name.Capitalize()))
+                .ForMember(nameof(CandidateUser.Surname),opt=>opt.MapFrom(r=>r.Surname.Capitalize()));
+            CreateMap<GetEmployerInRegisterDto, EmployerUser>();
+              
         }
+       
+
     }
 }

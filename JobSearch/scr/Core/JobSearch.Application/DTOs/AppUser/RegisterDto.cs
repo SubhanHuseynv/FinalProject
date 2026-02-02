@@ -10,12 +10,16 @@ namespace JobSearch.Application.DTOs.AppUser
 {
     public record RegisterDto(
         string? Profile,
+        string? Bio,
         string UserName,
         string Email,
         string Password,
         string ConfirmPassword,
         GetEmployerInRegisterDto? GetEmployer,
-        GetCandidateInRegisterDto? GetCandidate);
+        GetCandidateInRegisterDto? GetCandidate,
+        bool isEmployer=false);
     
     
 }
+//public string? Bio { get; set; }
+//public List<string>? Links { get; set; }

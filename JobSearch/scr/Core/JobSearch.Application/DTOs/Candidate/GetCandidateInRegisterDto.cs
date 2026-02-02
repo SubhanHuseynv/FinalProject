@@ -8,6 +8,8 @@ namespace JobSearch.Application.DTOs.Candidate
 {
     public record GetCandidateInRegisterDto(
          string Headline,
-        string Surname
+        string Surname,
+        string Name,
+        bool isShown
         );
 }

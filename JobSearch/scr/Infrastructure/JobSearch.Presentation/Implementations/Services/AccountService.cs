@@ -30,6 +30,16 @@ namespace JobSearch.Persistence.Implementations.Services
         }
         public async Task RegisterAsync(RegisterDto userDto)
         {
+            if(userDto.GetEmployer is null && userDto.GetCandidate is null)
+            {
+                throw new Exception("Your rol not found");
+            }
+
+            if(userDto.GetEmployer is not null && userDto.GetCandidate is not null)
+            {
+                throw new Exception("You must choose one of them");
+            }
+
             if(userDto.GetEmployer is not null)
             {
                 if (!await _cityRepository.AnyAsync(c => c.Id == userDto.GetEmployer.CityId))
