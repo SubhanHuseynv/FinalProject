@@ -22,5 +22,11 @@ namespace JobSearch.API.Controllers
             await _service.RegisterAsync(userDto);
             return Created();
         }
+        [HttpPost("Login")]
+        public async Task<IActionResult> Login([FromForm]LoginDto userDto)
+        {
+            
+            return Ok(await _service.LoginAsync(userDto));
+        }
     }
 }
