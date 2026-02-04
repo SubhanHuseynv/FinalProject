@@ -1,5 +1,6 @@
 ﻿using JobSearch.Application.DTOs.BlogPage.Blog;
 using JobSearch.Application.Interfaces.Services.BlogPage;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,7 +16,7 @@ namespace JobSearch.API.Controllers
         {
             _service = service;
         }
-
+        [Authorize]
         [HttpGet]
        public async Task<IActionResult> GetAll()
         {

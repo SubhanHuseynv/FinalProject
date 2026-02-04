@@ -21,3 +21,9 @@ C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrast
 C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\refint\JobSearch.Infrastructure.dll
 C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\JobSearch.Infrastructure.pdb
 C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\ref\JobSearch.Infrastructure.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\bin\Debug\net8.0\JobSearch.Application.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\bin\Debug\net8.0\JobSearch.Domain.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\bin\Debug\net8.0\JobSearch.Application.pdb
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\bin\Debug\net8.0\JobSearch.Domain.pdb
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\JobSearch.Infrastructure.csproj.AssemblyReference.cache
+C:\Users\TTS\Desktop\FinalProject\JobSearch\scr\Infrastructure\JobSearch.Infrastructure\obj\Debug\net8.0\JobSearc.B514DAAB.Up2Date

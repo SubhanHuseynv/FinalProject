@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\scr\Core\JobSearch.Application\JobSearch.Application.csproj" />
+    <ProjectReference Include="..\..\scr\Infrastructure\JobSearch.Infrastructure\JobSearch.Infrastructure.csproj" />
     <ProjectReference Include="..\..\scr\Infrastructure\JobSearch.Presentation\JobSearch.Persistence.csproj" />
   </ItemGroup>
 

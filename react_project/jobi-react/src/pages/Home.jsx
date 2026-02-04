@@ -2,6 +2,25 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 const Home = () => {
+  const handleUploadClick = (e) => {
+    if (typeof window !== 'undefined' && localStorage.getItem('isAuthenticated') !== 'true') {
+      e.preventDefault();
+      e.stopPropagation();
+      const el = document.getElementById('loginModal');
+      if (el && window.bootstrap && window.bootstrap.Modal) {
+        window.bootstrap.Modal.getOrCreateInstance(el).show();
+      }
+    }
+  };
+  const handleAuthClick = (e) => {
+    if (typeof window !== 'undefined' && localStorage.getItem('isAuthenticated') !== 'true') {
+      e.preventDefault();
+      const el = document.getElementById('loginModal');
+      if (el && window.bootstrap && window.bootstrap.Modal) {
+        window.bootstrap.Modal.getOrCreateInstance(el).show();
+      }
+    }
+  };
   return (
     <>
       {/* Hero Banner */}
@@ -163,7 +182,7 @@ const Home = () => {
                   <li>Get top 3% experts for your project</li>
                   <li>Protected payments system</li>
                 </ul>
-                <Link to="/signup" className="btn-one lg mt-50 md-mt-30">Post a Job</Link>
+                <Link to="/signup" className="btn-one lg mt-50 md-mt-30" onClick={handleAuthClick}>Post a Job</Link>
               </div>
             </div>
             <div className="col-lg-7 col-md-11 m-auto order-lg-first">
@@ -542,7 +561,7 @@ const Home = () => {
                       <p className="text-md mt-25 lg-mt-20 mb-45 lg-mb-30">Find your dream job & earn from world leading brands. Upload your CV now.</p>
                       <form action="#" className="upload-btn position-relative d-flex align-items-center justify-content-center">
                         <img src="/images/icon/icon_11.svg" alt="" className="lazy-img" /> <span className="fw-500 ms-2 text-dark">Upload your CV</span>
-                        <input type="file" id="uploadCV" name="uploadCV" />
+                        <input type="file" id="uploadCV" name="uploadCV" onClick={handleUploadClick} />
                       </form>
                     </div>
                   </div>
@@ -577,7 +596,7 @@ const Home = () => {
               <div className="col-lg-5">
                 <ul className="btn-group style-none d-flex flex-wrap justify-content-center justify-content-lg-end">
                   <li className="me-2"><Link to="/job-list-v1" className="btn-three">Looking for job?</Link></li>
-                  <li className="ms-2"><Link to="/signup" className="btn-four">Post a job</Link></li>
+                  <li className="ms-2"><Link to="/signup" className="btn-four" onClick={handleAuthClick}>Post a job</Link></li>
                 </ul>
               </div>
             </div>

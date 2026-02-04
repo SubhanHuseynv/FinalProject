@@ -2,6 +2,34 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 const Header = () => {
+  const openRegisterModal = (e) => {
+    e.preventDefault();
+    if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
+      const loginEl = document.getElementById('loginModal');
+      if (loginEl) {
+        const lm = window.bootstrap.Modal.getOrCreateInstance(loginEl);
+        lm.hide();
+      }
+      const regEl = document.getElementById('registerModal');
+      if (regEl) {
+        window.bootstrap.Modal.getOrCreateInstance(regEl).show();
+      }
+    }
+  };
+  const openLoginModal = (e) => {
+    e.preventDefault();
+    if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
+      const regEl = document.getElementById('registerModal');
+      if (regEl) {
+        const rm = window.bootstrap.Modal.getOrCreateInstance(regEl);
+        rm.hide();
+      }
+      const loginEl = document.getElementById('loginModal');
+      if (loginEl) {
+        window.bootstrap.Modal.getOrCreateInstance(loginEl).show();
+      }
+    }
+  };
   return (
     <>
       <header className="theme-main-menu menu-overlay menu-style-one sticky-menu">
@@ -17,7 +45,7 @@ const Header = () => {
               <div className="right-widget ms-auto order-lg-3">
                 <ul className="d-flex align-items-center style-none">
                   <li className="d-none d-md-block">
-                    <a href="#" className="job-post-btn tran3s">Post Job</a>
+                    <a href="#" className="job-post-btn tran3s" onClick={openLoginModal}>Post Job</a>
                   </li>
                   <li>
                     <a href="#" className="login-btn-one" data-bs-toggle="modal" data-bs-target="#loginModal">Login</a>
@@ -115,15 +143,17 @@ const Header = () => {
                         </li>
                       </ul>
                     </li>
-                    <li className="nav-item dropdown dashboard-menu">
-                      <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                        data-bs-auto-close="outside" aria-expanded="false">Dashboard
-                      </a>
-                      <ul className="dropdown-menu">
-                        <li><a href="#" className="dropdown-item" target="_blank"><span>Candidate Dashboard</span></a></li>
-                        <li><a href="#" className="dropdown-item" target="_blank"><span>Employer Dashboard</span></a></li>
-                      </ul>
-                    </li>
+                    {typeof window !== 'undefined' && localStorage.getItem('isAuthenticated') === 'true' && (
+                      <li className="nav-item dropdown dashboard-menu">
+                        <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                          data-bs-auto-close="outside" aria-expanded="false">Dashboard
+                        </a>
+                        <ul className="dropdown-menu">
+                          <li><a href="#" className="dropdown-item" target="_blank"><span>Candidate Dashboard</span></a></li>
+                          <li><a href="#" className="dropdown-item" target="_blank"><span>Employer Dashboard</span></a></li>
+                        </ul>
+                      </li>
+                    )}
                     <li className="nav-item">
                       <Link className="nav-link" to="/" role="button">Home</Link>
                     </li>
@@ -185,7 +215,7 @@ const Header = () => {
                     <li className="nav-item">
                       <Link className="nav-link" to="/contact" role="button">Contact</Link>
                     </li>
-                    <li className="d-md-none"><a href="#" className="job-post-btn tran3s">Post Job</a></li>
+                    <li className="d-md-none"><a href="#" className="job-post-btn tran3s" onClick={openLoginModal}>Post Job</a></li>
                     <li className="d-md-none"><Link to="/candidates-v1" className="btn-one w-100">Hire Top Talents</Link></li>
                   </ul>
                 </div>
@@ -203,7 +233,7 @@ const Header = () => {
               <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
               <div className="text-center">
                 <h2>Hi, Welcome Back!</h2>
-                <p>Still don't have an account? <Link to="/signup">Sign up</Link></p>
+                <p>Still don't have an account? <Link to="/signup" onClick={openRegisterModal}>Sign up</Link></p>
               </div>
               <div className="form-wrapper m-auto">
                 <form action="#" className="mt-10">
@@ -254,7 +284,123 @@ const Header = () => {
                     </a>
                   </div>
                 </div>
-                <p className="text-center mt-10">Don't have an account? <Link to="/signup" className="fw-500">Sign up</Link></p>
+                <p className="text-center mt-10">Don't have an account? <Link to="/signup" className="fw-500" onClick={openRegisterModal}>Sign up</Link></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="modal fade" id="registerModal" tabIndex="-1" aria-hidden="true">
+        <div className="modal-dialog modal-fullscreen modal-dialog-centered">
+          <div className="container">
+            <div className="user-data-form modal-content">
+              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              <div className="text-center">
+                <h2>Create Account</h2>
+              </div>
+              <div className="form-wrapper m-auto">
+                <ul className="nav nav-tabs border-0 w-100 mt-30" role="tablist">
+                  <li className="nav-item" role="presentation">
+                    <button className="nav-link active" data-bs-toggle="tab" data-bs-target="#regFc1" role="tab">Candidates</button>
+                  </li>
+                  <li className="nav-item" role="presentation">
+                    <button className="nav-link" data-bs-toggle="tab" data-bs-target="#regFc2" role="tab">Employer</button>
+                  </li>
+                </ul>
+                <div className="tab-content mt-40">
+                  <div className="tab-pane fade show active" role="tabpanel" id="regFc1">
+                    <form action="#">
+                      <div className="row">
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Name*</label>
+                            <input type="text" placeholder="Rashed Kabir" />
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Email*</label>
+                            <input type="email" placeholder="rshdkabir@gmail.com" />
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-20">
+                            <label>Password*</label>
+                            <input type="password" placeholder="Enter Password" className="pass_log_id" />
+                            <span className="placeholder_icon"><span className="passVicon"><img src="/images/icon/icon_60.svg" alt="" /></span></span>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="agreement-checkbox d-flex justify-content-between align-items-center">
+                            <div>
+                              <input type="checkbox" id="remember_reg1" />
+                              <label htmlFor="remember_reg1">By hitting the "Register" button, you agree to the <a href="#">Terms conditions</a> & <a href="#">Privacy Policy</a></label>
+                            </div>
+                          </div> 
+                        </div>
+                        <div className="col-12">
+                          <button className="btn-eleven fw-500 tran3s d-block mt-20">Register</button>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                  <div className="tab-pane fade" role="tabpanel" id="regFc2">
+                    <form action="#">
+                      <div className="row">
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Name*</label>
+                            <input type="text" placeholder="Zubayer Hasan" />
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Email*</label>
+                            <input type="email" placeholder="zubayerhasan@gmail.com" />
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-20">
+                            <label>Password*</label>
+                            <input type="password" placeholder="Enter Password" className="pass_log_id" />
+                            <span className="placeholder_icon"><span className="passVicon"><img src="/images/icon/icon_60.svg" alt="" /></span></span>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="agreement-checkbox d-flex justify-content-between align-items-center">
+                            <div>
+                              <input type="checkbox" id="remember_reg2" />
+                              <label htmlFor="remember_reg2">By hitting the "Register" button, you agree to the <a href="#">Terms conditions</a> & <a href="#">Privacy Policy</a></label>
+                            </div>
+                          </div> 
+                        </div>
+                        <div className="col-12">
+                          <button className="btn-eleven fw-500 tran3s d-block mt-20">Register</button>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+                <div className="d-flex align-items-center mt-30 mb-10">
+                  <div className="line"></div>
+                  <span className="pe-3 ps-3">OR</span>
+                  <div className="line"></div>
+                </div>
+                <div className="row">
+                  <div className="col-sm-6">
+                    <a href="#" className="social-use-btn d-flex align-items-center justify-content-center tran3s w-100 mt-10">
+                      <img src="/images/icon/google.png" alt="" />
+                      <span className="ps-2">Signup with Google</span>
+                    </a>
+                  </div>
+                  <div className="col-sm-6">
+                    <a href="#" className="social-use-btn d-flex align-items-center justify-content-center tran3s w-100 mt-10">
+                      <img src="/images/icon/facebook.png" alt="" />
+                      <span className="ps-2">Signup with Facebook</span>
+                    </a>
+                  </div>
+                </div>
+                <p className="text-center mt-10">Have an account? <a href="#" className="fw-500" onClick={openLoginModal}>Sign In</a></p>
               </div>
             </div>
           </div>

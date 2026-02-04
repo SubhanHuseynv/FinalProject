@@ -1,4 +1,5 @@
 ﻿using JobSearch.Application.DTOs.AppUser;
+using JobSearch.Application.DTOs.Token;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +11,6 @@ namespace JobSearch.Application.Interfaces.Services
     public interface IAccountService
     {
         Task RegisterAsync(RegisterDto userDto);
-         Task<string> LoginAsync(LoginDto userDto);
+         Task<TokenResponsesDto> LoginAsync(LoginDto userDto);
     }
 }
