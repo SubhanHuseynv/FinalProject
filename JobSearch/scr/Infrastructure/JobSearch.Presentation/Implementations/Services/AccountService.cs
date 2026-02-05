@@ -4,6 +4,7 @@ using JobSearch.Application.DTOs.Token;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
+using JobSearch.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -58,8 +59,8 @@ namespace JobSearch.Persistence.Implementations.Services
             }
 
 
-
-            IdentityResult result = await _userManager.CreateAsync(_mapper.Map<AppUser>(userDto), userDto.Password);
+            AppUser user = _mapper.Map<AppUser>(userDto);
+            IdentityResult result = await _userManager.CreateAsync(user, userDto.Password);
             if (!result.Succeeded)
             {
                 StringBuilder sb = new StringBuilder();
@@ -70,6 +71,14 @@ namespace JobSearch.Persistence.Implementations.Services
                 throw new Exception(sb.ToString());
             }
 
+            if (userDto.isEmployer == true)
+            {
+                await _userManager.AddToRoleAsync(user, Roles.Employer.ToString());
+            }
+            else
+            {
+                await _userManager.AddToRoleAsync(user,Roles.Candidate.ToString());
+            }
         }
         public async Task<TokenResponsesDto> LoginAsync(LoginDto userDto)
         {
@@ -87,8 +96,8 @@ namespace JobSearch.Persistence.Implementations.Services
                await _userManager.AccessFailedAsync(user);
                 throw new Exception("Username, Email Or Password is invalid");
             }
-
-            return _tokenService.CreateAccesToken(user,15);
+            var roles=await _userManager.GetRolesAsync(user);
+            return _tokenService.CreateAccesToken(user,roles,15);
             
         }
     }

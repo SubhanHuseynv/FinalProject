@@ -1,0 +1,18 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JobSearch.Application.DTOs.Admin
+{
+    public record GetUserItemDto(
+        string Name,
+        string? Surname,
+        string Profile,
+        string Email,
+        string Username
+        );
+    
+    
+}

@@ -5,11 +5,13 @@ using JobSearch.Persistence.Contexts;
 using JobSearch.Persistence.Implementations.Repositories;
 using JobSearch.Persistence.Implementations.Repository;
 using JobSearch.Persistence.Implementations.Services;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System.Threading.Tasks;
 using A =  JobSearch.Persistence.Implementations.Repositories.BlogPage;
 using AA = JobSearch.Application.Interfaces.Repositories.BlogPage;
 using B = JobSearch.Persistence.Implementations.Services.BlogPage;
@@ -73,10 +75,24 @@ namespace JobSearch.Persistence
 
             services.AddScoped<IAccountService, AccountService>();
 
-            return services;
+            services.AddScoped<AppDbContextInitializer>();
 
+            services.AddScoped<IUserManager, UserManager>();
+
+            return services;
         }
-        
+
+
+
+        public static async Task<IApplicationBuilder> UseDbContextInitializer(this IApplicationBuilder app,IServiceScope scope)
+        {
+            var initialize = scope.ServiceProvider.GetRequiredService<AppDbContextInitializer>();
+            await initialize.InitializeDbContext();
+            await initialize.InitializeRoles();
+            await initialize.InitializeAdmin();
+
+            return app;
+        } 
 
 
     }

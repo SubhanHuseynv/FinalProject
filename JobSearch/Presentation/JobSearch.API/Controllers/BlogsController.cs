@@ -16,7 +16,8 @@ namespace JobSearch.API.Controllers
         {
             _service = service;
         }
-        [Authorize]
+        [Authorize(Roles ="Employer,Admin")]
+        //[Authorize(Roles = "Admin")]
         [HttpGet]
        public async Task<IActionResult> GetAll()
         {

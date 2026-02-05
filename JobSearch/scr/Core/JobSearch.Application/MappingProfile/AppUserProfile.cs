@@ -4,6 +4,7 @@ using JobSearch.Application.DTOs.Candidate;
 using JobSearch.Application.DTOs.Employer;
 using JobSearch.Application.Utilities.Extensions;
 using JobSearch.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,7 @@ namespace JobSearch.Application.MappingProfile
 {
     internal class AppUserProfile : Profile
     {
+        
         public AppUserProfile()
         {
 

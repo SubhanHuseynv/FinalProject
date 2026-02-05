@@ -23,7 +23,7 @@ namespace JobSearch.Infrastructure.Implementations.Services
         }
 
 
-        public TokenResponsesDto  CreateAccesToken(AppUser user,int minutes)
+        public TokenResponsesDto  CreateAccesToken(AppUser user,IEnumerable<string> roles,int minutes)
         {
             ICollection<Claim> claims = new List<Claim>
                 {
@@ -46,9 +46,10 @@ namespace JobSearch.Infrastructure.Implementations.Services
                 );
             }
 
-            
-
-
+            foreach (string role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role,role));
+            }
 
 
 

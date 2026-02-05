@@ -10,6 +10,6 @@ namespace JobSearch.Application.Interfaces.Services
 {
     public interface ITokenService
     {
-        TokenResponsesDto CreateAccesToken(AppUser user, int minutes);
+        public TokenResponsesDto CreateAccesToken(AppUser user, IEnumerable<string> roles, int minutes);
     }
 }

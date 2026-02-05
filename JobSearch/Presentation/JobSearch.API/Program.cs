@@ -1,4 +1,5 @@
 using JobSearch.Application;
+using JobSearch.Application.Interfaces.Services;
 using JobSearch.Infrastructure;
 using JobSearch.Persistence;
 using Microsoft.OpenApi.Models;
@@ -73,10 +74,16 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+
+using (var scope = app.Services.CreateAsyncScope())
+{
+    await app.UseDbContextInitializer(scope);
+}
+
 app.UseHttpsRedirection();
 
 //app.UseCors("AllowReact");
-
+//app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

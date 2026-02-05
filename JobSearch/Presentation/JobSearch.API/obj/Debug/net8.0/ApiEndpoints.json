@@ -968,5 +968,15 @@
       }
     ],
     "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.UsersController",
+    "Method": "GetAll",
+    "RelativePath": "Users",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
   }
 ]

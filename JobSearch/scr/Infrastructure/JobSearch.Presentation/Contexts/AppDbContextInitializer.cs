@@ -1,43 +1,57 @@
-﻿using JobSearch.Domain.Entities;
+﻿using JobSearch.Application.Interfaces.Services;
+using JobSearch.Domain.Entities;
 using JobSearch.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+
 
 namespace JobSearch.Persistence.Contexts
 {
     internal class AppDbContextInitializer
     {
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly UserManager<AppUser> _userManager;
+        private readonly AppDbContext _context;
 
-        //burda biz ilk olan yeni bele migration tipli kodlari yazirriq
-        /*Meselen ilk daxil olunan zaman admin - i yaratsin elbetteki bunun ucun bize rolemanager 
-         * lazim olacaq ve birde uygun usere role teyin etmek ucun usermanager ilk once uygun rollar 
-         * yaradilir daha sonra yo, ilk once db ya migration atilir daha sonra ise uygun rollar yaradilir
-         * ve admin onlara elave edilir.
-         *  
-         */
-        public AppDbContextInitializer(RoleManager<IdentityRole> roleManager)
+        public AppDbContextInitializer(
+            RoleManager<IdentityRole> roleManager,
+            UserManager<AppUser> userManager,
+            AppDbContext context
+            )
         {
          _roleManager = roleManager;
+           _userManager = userManager;
+            _context = context;
+        }
+        //ilk once migration lar atilir daha sonra ise rollar elave edilir ve
+        //sonda da admin teyin olunur
+        public async Task InitializeDbContext()
+        {
+            if (_context.Database.EnsureCreated())
+            {
+                await _context.Database.MigrateAsync();
+            }
         }
 
         public async Task InitializeAdmin()
         {
-            AppUser user = new()
+
+            if (!await _userManager.Users.AnyAsync(u => u.UserName == "admin"))
             {
-                UserName = "admin",
-                Email="admin123@gmail.com",
-                
+                AppUser user = new()
+                {
+                    UserName = "admin",
+                    Email = "admin123@gmail.com",
+                    
+                };
+                await _userManager.CreateAsync(user,"Admin123.");
+                await _userManager.AddToRoleAsync(user,Roles.Admin.ToString());
             }
         }
-
-
+        //bunu istesek biz app setting jsondan yadaki basqa meselen azure cloudan ceke bilerik.
         public async Task InitializeRoles()
         {
+
             foreach(Roles role in Enum.GetValues(typeof(Roles)))
             {
                 if (!await _roleManager.RoleExistsAsync(role.ToString()))
