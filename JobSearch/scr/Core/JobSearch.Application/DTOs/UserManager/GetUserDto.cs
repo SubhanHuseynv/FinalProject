@@ -6,12 +6,14 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Admin
 {
-    public record GetUserItemDto(
+    public record GetUserDto(
+        string Profile,
         string Name,
         string? Surname,
-        string Profile,
         string Email,
-        string Username
+        string Username,
+        ICollection<string> Roles
+
         );
     
     

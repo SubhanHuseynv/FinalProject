@@ -13,8 +13,6 @@ namespace JobSearch.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<CandidateUser> builder)
         {
-            builder.Property(c => c.Name).IsRequired().HasMaxLength(100);
-            builder.Property(c=>c.Surname).IsRequired().HasMaxLength(100);
             builder.Property(c=>c.CreatedBy).HasMaxLength(100);
         }
     }

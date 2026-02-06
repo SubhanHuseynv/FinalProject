@@ -1,5 +1,6 @@
 ﻿using JobSearch.Application.DTOs.Candidate;
 using JobSearch.Application.DTOs.Employer;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +10,9 @@ using System.Threading.Tasks;
 namespace JobSearch.Application.DTOs.AppUser
 {
     public record RegisterDto(
-        string? Profile,
+        string Name,
+        string? Surname,
+        IFormFile? Profile,
         string? Bio,
         string UserName,
         string Email,

@@ -12,6 +12,9 @@ namespace JobSearch.Domain.Entities
         public string? Profile  { get; set; }
         public string? Bio { get; set; }
         public List<string>? Links { get; set; }
+        public string Name { get; set; }
+        public string? Surname { get; set; }
+        //public bool IsBlock { get; set; } = false;
         public CandidateUser? Candidate { get; set; }
         public EmployerUser? Employer { get; set; }
 

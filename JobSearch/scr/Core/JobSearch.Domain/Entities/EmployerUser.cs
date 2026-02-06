@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Domain.Entities
 {
-    public class EmployerUser:BaseNameable
+    public class EmployerUser:BaseAccountable
     {
 
         public string About { get; set; }

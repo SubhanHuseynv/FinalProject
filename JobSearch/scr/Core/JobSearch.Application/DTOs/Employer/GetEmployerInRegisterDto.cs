@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 namespace JobSearch.Application.DTOs.Employer
 {
     public record GetEmployerInRegisterDto(
-       string Name,
        string About,
        int CompanySize,
        long CityId

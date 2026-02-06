@@ -1,1 +1,2 @@
+wwwroot\assets\images\profile\avatar2.png
 wwwroot\assets\images\school\95d13351-e869-4f9f-853d-cc52d2743b24.png

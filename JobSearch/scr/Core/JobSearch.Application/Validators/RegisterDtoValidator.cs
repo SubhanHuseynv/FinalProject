@@ -30,12 +30,13 @@ namespace JobSearch.Application.Validators
                 .Must(r => r.ConfirmPassword == r.Password)
                 .WithMessage("Confirm password must be same as password");
 
+            RuleFor(r => r.Name).NotEmpty()
+                .WithMessage("This field must not be empty");
 
             When(r => r.isEmployer == true, () =>
             {
                 RuleFor(r => r.GetEmployer).NotNull();
                 RuleFor(r => r.GetCandidate).Null();
-                RuleFor(r => r.GetEmployer.Name).NotEmpty();
                 RuleFor(r => r.GetEmployer.About).NotEmpty();
                 RuleFor(r => r.GetEmployer.CompanySize).NotEmpty().GreaterThan(0);
                 RuleFor(r => r.GetEmployer.CityId).NotEmpty().GreaterThan(0);
@@ -44,9 +45,8 @@ namespace JobSearch.Application.Validators
             When(r => r.isEmployer == false, () =>
             {
                 RuleFor(r => r.GetEmployer).Null();
-                RuleFor(r => r.GetCandidate).NotNull();
-                RuleFor(r => r.GetCandidate.Name).NotEmpty();
-                RuleFor(r => r.GetCandidate.Surname).NotEmpty();
+                RuleFor(r => r.Surname).NotEmpty();
+                RuleFor(r => r.GetCandidate).NotEmpty();
 
             });
 

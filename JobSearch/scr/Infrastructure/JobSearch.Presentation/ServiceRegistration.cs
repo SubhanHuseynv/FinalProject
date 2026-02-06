@@ -79,6 +79,11 @@ namespace JobSearch.Persistence
 
             services.AddScoped<IUserManager, UserManager>();
 
+            services.AddScoped<IProfileService, ProfileService>();
+
+            services.AddScoped<IProfileRepository, ProfileRepository>();
+            services.AddScoped<IProfileService, ProfileService>();
+
             return services;
         }
 

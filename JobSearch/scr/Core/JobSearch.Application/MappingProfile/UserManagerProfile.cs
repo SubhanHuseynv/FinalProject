@@ -11,19 +11,17 @@
 
 //namespace JobSearch.Application.MappingProfile
 //{
-//    internal class UserManagerProfile:Profile
+//    internal class UserManagerProfile : Profile
 //    {
 //        public UserManagerProfile()
 //        {
-//            CreateMap<AppUser, GetUserItemDto>()
-//                .ForCtorParam(nameof(GetUserItemDto.Name), opt => opt.MapFrom(_ => (string)null))
-//                .ForCtorParam(nameof(GetUserItemDto.Name), opt => opt.MapFrom(_ => (string)null))
-//                .ForCtorParam(nameof(GetUserItemDto.Surname), opt => opt.MapFrom(_ => (string)null));
-//            //.ForCtorParam(nameof(GetUserItemDto.Role),opt=>opt.Ignore()); 
+//            CreateMap<GetUserDto, AppUser>();
+
+
 
 //            CreateMap<CandidateUser, GetCandidateInRegisterDto>();
 //            CreateMap<EmployerUser, GetEmployerInRegisterDto>();
-            
+
 //        }
 //    }
 //}

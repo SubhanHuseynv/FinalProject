@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Infrastructure.Implementations.Services
 {
-    internal class TokenService:ITokenService
+    internal class TokenService : ITokenService
     {
         private readonly IConfiguration _configuration;
 
@@ -23,32 +23,25 @@ namespace JobSearch.Infrastructure.Implementations.Services
         }
 
 
-        public TokenResponsesDto  CreateAccesToken(AppUser user,IEnumerable<string> roles,int minutes)
+        public TokenResponsesDto CreateAccesToken(AppUser user, IEnumerable<string> roles, int minutes)
         {
             ICollection<Claim> claims = new List<Claim>
                 {
                     new Claim(ClaimTypes.NameIdentifier,user.Id),
                     new Claim(ClaimTypes.Email,user.Email),
-                    new Claim(ClaimTypes.Name,user.UserName)
+                    new Claim(ClaimTypes.Name,user.UserName),
+                    new Claim(ClaimTypes.GivenName,user.Name)
                 };
-
-            if (user.Employer is not null)
+            if(user.Surname is not null)
             {
-                claims.Add(new Claim(ClaimTypes.GivenName, user.Employer.Name));
+                claims.Add(new Claim(ClaimTypes.Surname, user.Surname));
             }
-            if (user.Candidate is not null)
-            {
-                claims.Add(
-                    new Claim(ClaimTypes.GivenName, user.Candidate.Name)
-                    );
-                claims.Add(
-                new Claim(ClaimTypes.Surname, user.Candidate.Surname)
-                );
-            }
+ 
+        
 
             foreach (string role in roles)
             {
-                claims.Add(new Claim(ClaimTypes.Role,role));
+                claims.Add(new Claim(ClaimTypes.Role, role));
             }
 
 

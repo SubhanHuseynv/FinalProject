@@ -21,13 +21,14 @@ namespace JobSearch.Application.MappingProfile
 
             CreateMap<RegisterDto, AppUser>()
                 .ForMember(nameof(AppUser.Employer), opt => opt.MapFrom(r => r.GetEmployer))
+                .ForMember(nameof(AppUser.Name),opt=>opt.MapFrom(r=>r.Name.Capitalize()))
+                .ForMember(nameof(AppUser.Surname),opt=>opt.Ignore())
+                .ForMember(nameof(AppUser.Profile),opt=>opt.Ignore())
                 .ForMember(nameof(AppUser.Candidate), opt => opt.MapFrom(r => r.GetCandidate))
                 .ForMember(nameof(AppUser.Links), opt => opt.Ignore());
 
 
-            CreateMap<GetCandidateInRegisterDto, CandidateUser>()
-                .ForMember(nameof(CandidateUser.Name), opt => opt.MapFrom(r => r.Name.Capitalize()))
-                .ForMember(nameof(CandidateUser.Surname),opt=>opt.MapFrom(r=>r.Surname.Capitalize()));
+            CreateMap<GetCandidateInRegisterDto, CandidateUser>();
             CreateMap<GetEmployerInRegisterDto, EmployerUser>();
               
         }

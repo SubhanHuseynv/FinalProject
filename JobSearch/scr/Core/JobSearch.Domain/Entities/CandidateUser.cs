@@ -8,10 +8,9 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Domain.Entities
 {
-    public class CandidateUser : BaseNameable
+    public class CandidateUser : BaseAccountable
     {
         public string Headline { get; set; }
-        public string Surname { get; set; }
         public bool IsShown { get; set; } = false;
 
         //relations

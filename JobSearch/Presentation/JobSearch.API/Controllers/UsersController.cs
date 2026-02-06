@@ -1,5 +1,7 @@
-﻿using JobSearch.Application.Interfaces.Services;
+﻿using JobSearch.Application.DTOs.Admin;
+using JobSearch.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JobSearch.API.Controllers
@@ -17,7 +19,20 @@ namespace JobSearch.API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            return Ok(await _userManager.GetAllUsers());
+            return Ok(await _userManager.GetAllUsersAsync());
         }
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(string id)
+        {
+            return Ok(await _userManager.GetByIdAsync(id));
+        }
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Put(string id,[FromForm]PutUserDto userDto)
+        {
+
+            await _userManager.UpdateAsync(id, userDto);
+            return NoContent();
+        }
+
     }
 }
