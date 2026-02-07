@@ -1,7 +1,13 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 
 const JobGridV3 = () => {
+  const location = useLocation();
+  useEffect(() => {
+    if (location?.state && location.state.scrollTop && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, []);
   return (
     <div className="main-page-wrapper">
       {/* =============================================
@@ -92,7 +98,6 @@ const JobGridV3 = () => {
                         <option value="2">Job Type</option>
                       </select>
                     </div>
-                    <Link to="/job-list-v1" className="style-changer-btn text-center rounded-circle tran3s ms-2 list-btn" title="Active List"><i className="bi bi-list"></i></Link>
                     <button className="style-changer-btn text-center rounded-circle tran3s ms-2 grid-btn active" title="Active Grid"><i className="bi bi-grid"></i></button>
                   </div>
                 </div>
@@ -112,7 +117,6 @@ const JobGridV3 = () => {
                           <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
                         </div>
                       </div>
-                      {/* /.job-list-two */}
                     </div>
                     <div className="col-lg-4 mb-30">
                       <div className="job-list-two position-relative">
@@ -126,7 +130,6 @@ const JobGridV3 = () => {
                           <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
                         </div>
                       </div>
-                      {/* /.job-list-two */}
                     </div>
                     <div className="col-lg-4 mb-30">
                       <div className="job-list-two position-relative">
@@ -140,9 +143,7 @@ const JobGridV3 = () => {
                           <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
                         </div>
                       </div>
-                      {/* /.job-list-two */}
                     </div>
-                    {/* Add more grid items as needed */}
                   </div>
                 </div>
                 {/* /.accordion-box */}
@@ -182,8 +183,8 @@ const JobGridV3 = () => {
               </div>
               <div className="col-lg-5">
                 <ul className="btn-group style-none d-flex flex-wrap justify-content-center justify-content-lg-end">
-                  <li className="me-2"><Link to="/job-list-v1" className="btn-three">Looking for job?</Link></li>
-                  <li className="ms-2"><Link to="/signup" className="btn-four">Post a job</Link></li>
+                  <li className="me-2"><a href="#" className="btn-three" data-bs-toggle="modal" data-bs-target="#loginModal">Find a Job</a></li>
+                  <li className="ms-2"><a href="#" className="btn-four" data-bs-toggle="modal" data-bs-target="#loginModal">Post a job</a></li>
                 </ul>
               </div>
             </div>
@@ -192,7 +193,6 @@ const JobGridV3 = () => {
       </section>
       {/* /.job-portal-intro */}
 
-      {/* Modal for Filter */}
       <div className="modal popUpModal fade" id="filterPopUp" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div className="modal-dialog modal-fullscreen modal-dialog-centered">
           <div className="container">
@@ -210,7 +210,6 @@ const JobGridV3 = () => {
                           <button><i className="bi bi-search"></i></button>
                         </form>
                       </div>
-                      {/* /.filter-block */}
                     </div>
                     <div className="col-lg-3 col-sm-6">
                       <div className="filter-block pb-50 lg-pb-20">
@@ -224,7 +223,6 @@ const JobGridV3 = () => {
                           <option value="5">Sales & Marketing</option>
                         </select>
                       </div>
-                      {/* /.filter-block */}
                     </div>
                     <div className="col-lg-3 col-sm-6">
                       <div className="filter-block pb-50 lg-pb-20">
@@ -236,7 +234,6 @@ const JobGridV3 = () => {
                           <option value="3">Miami</option>
                         </select>
                       </div>
-                      {/* /.filter-block */}
                     </div>
                     <div className="col-lg-3 col-sm-6">
                       <div className="filter-block pb-50 lg-pb-20">
@@ -248,10 +245,8 @@ const JobGridV3 = () => {
                           <option value="3">Native/Bilingual</option>
                         </select>
                       </div>
-                      {/* /.filter-block */}
                     </div>
                   </div>
-
                   <div className="row">
                     <div className="col-lg-4 col-sm-6">
                       <div className="filter-block d-xl-flex pb-25">
@@ -277,7 +272,6 @@ const JobGridV3 = () => {
                           </ul>
                         </div>
                       </div>
-                      {/* /.filter-block */}
                     </div>
                     <div className="col-lg-4 col-sm-6">
                       <div className="filter-block d-xl-flex pb-25">
@@ -303,7 +297,6 @@ const JobGridV3 = () => {
                           </ul>
                         </div>
                       </div>
-                      {/* /.filter-block */}
                     </div>
                     <div className="col-lg-4">
                       <div className="filter-block d-xl-flex pb-25">
@@ -330,20 +323,16 @@ const JobGridV3 = () => {
                           </div>
                         </div>
                       </div>
-                      {/* /.filter-block */}
                     </div>
                   </div>
-
                   <div className="row">
                     <div className="col-xl-2 m-auto">
                       <a href="#" className="btn-ten fw-500 text-white w-100 text-center tran3s mt-30 md-mt-10">Apply Filter</a>
                     </div>
                   </div>
                 </div>
-                {/* /.filter header */}
               </div>
             </div>
-            {/* /.filter-area-tab */}
           </div>
         </div>
       </div>

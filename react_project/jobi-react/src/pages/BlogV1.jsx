@@ -1,10 +1,24 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import Layout from '../components/Layout';
+
 
 const BlogV1 = () => {
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = sessionStorage.getItem('blogV1ScrollTop');
+      if (saved) {
+        const top = parseInt(saved, 10) || 0;
+        window.scrollTo({ top, left: 0, behavior: 'auto' });
+      }
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('blogV1ScrollTop', String(window.scrollY || 0));
+      }
+    };
+  }, []);
   return (
-    <Layout>
+    <>
       <div className="inner-banner-one position-relative">
         <div className="container">
           <div className="position-relative">
@@ -171,15 +185,15 @@ const BlogV1 = () => {
               </div>
               <div className="col-lg-5">
                 <ul className="btn-group style-none d-flex flex-wrap justify-content-center justify-content-lg-end">
-                  <li className="me-2"><Link to="/job-list-v1" className="btn-three">Looking for job?</Link></li>
-                  <li className="ms-2"><Link to="/signup" className="btn-four">Post a job</Link></li>
+                  <li className="me-2"><Link to="/job-grid-v3" className="btn-three">Looking for job?</Link></li>
+                  <li className="ms-2"><a href="#" className="btn-four" data-bs-toggle="modal" data-bs-target="#loginModal">Upload Cv</a></li>
                 </ul>
               </div>
             </div>
           </div>
         </div>
       </section>
-    </Layout>
+    </>
   );
 };
 

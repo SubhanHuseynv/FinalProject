@@ -1,7 +1,13 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 
 const JobListV1 = () => {
+  const location = useLocation();
+  useEffect(() => {
+    if (location?.state && location.state.scrollTop && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, []);
   return (
     <div className="main-page-wrapper">
       {/* =============================================

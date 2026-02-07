@@ -30,6 +30,13 @@ const Header = () => {
       }
     }
   };
+  const preserveBlogScroll = () => {
+    if (typeof window !== 'undefined') {
+      const y = String(window.scrollY || 0);
+      sessionStorage.setItem('scroll:/blog-v1', y);
+      sessionStorage.setItem('blogV1ScrollTop', y);
+    }
+  };
   return (
     <>
       <header className="theme-main-menu menu-overlay menu-style-one sticky-menu">
@@ -51,7 +58,7 @@ const Header = () => {
                     <a href="#" className="login-btn-one" data-bs-toggle="modal" data-bs-target="#loginModal">Login</a>
                   </li>
                   <li className="d-none d-md-block ms-4">
-                    <Link to="/candidates-v1" className="btn-one">Hire Top Talents</Link>
+                    <a href="#" className="btn-one" onClick={openLoginModal}>Hire Top Talents</a>
                   </li>
                 </ul>
               </div> {/* /.right-widget */}
@@ -77,7 +84,7 @@ const Header = () => {
                       <ul className="dropdown-menu category-dropdown">
                         <li className="row gx-0">
                           <div className="col-lg-6">
-                            <Link to="/job-list-v1" className="item d-flex align-items-center">
+                            <Link to="/job-grid-v3" className="item d-flex align-items-center">
                               <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s">
                                 <img src="/images/icon/icon_63.svg" alt="" className="lazy-img" />
                               </div>
@@ -86,7 +93,7 @@ const Header = () => {
                                 <div className="job-count">12k+ Jobs</div>
                               </div>
                             </Link>
-                            <Link to="/job-list-v1" className="item d-flex align-items-center">
+                            <Link to="/job-grid-v3" className="item d-flex align-items-center">
                               <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s">
                                 <img src="/images/icon/icon_64.svg" alt="" className="lazy-img" />
                               </div>
@@ -95,7 +102,7 @@ const Header = () => {
                                 <div className="job-count">7k+ Jobs</div>
                               </div>
                             </Link>
-                            <Link to="/job-list-v1" className="item d-flex align-items-center">
+                            <Link to="/job-grid-v3" className="item d-flex align-items-center">
                               <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s">
                                 <img src="/images/icon/icon_65.svg" alt="" className="lazy-img" />
                               </div>
@@ -136,7 +143,7 @@ const Header = () => {
                           </div>
                         </li>
                         <li>
-                          <Link to="/job-list-v1" className="explore-all-btn d-flex align-items-center justify-content-between tran3s">
+                          <Link to="/job-grid-v3" className="explore-all-btn d-flex align-items-center justify-content-between tran3s">
                             <span className="fw-500">Explore all fields</span>
                             <span className="icon"><i className="bi bi-chevron-right"></i></span>
                           </Link>
@@ -157,14 +164,8 @@ const Header = () => {
                     <li className="nav-item">
                       <Link className="nav-link" to="/" role="button">Home</Link>
                     </li>
-                    <li className="nav-item dropdown">
-                      <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Job
-                      </a>
-                      <ul className="dropdown-menu">
-                        <li><Link to="/job-list-v1" className="dropdown-item"><span>Job List style -1</span></Link></li>
-                        <li><Link to="/job-grid-v3" className="dropdown-item"><span>Job Grid style -3</span></Link></li>
-                        <li><Link to="/job-details-v1" className="dropdown-item"><span>Job Details v-1</span></Link></li>
-                      </ul>
+                    <li className="nav-item">
+                      <Link className="nav-link" to="/job-grid-v3" role="button" onClick={preserveBlogScroll}>Job</Link>
                     </li>
                     <li className="nav-item dropdown mega-dropdown-sm">
                       <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Explore
@@ -203,20 +204,14 @@ const Header = () => {
                         </li>
                       </ul>
                     </li>
-                    <li className="nav-item dropdown">
-                      <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                        data-bs-auto-close="outside" aria-expanded="false">Blog
-                      </a>
-                      <ul className="dropdown-menu">
-                        <li><Link to="/blog-v1" className="dropdown-item"><span>Blog Standard</span></Link></li>
-                        <li><Link to="/blog-details" className="dropdown-item"><span>Blog Details</span></Link></li>
-                      </ul>
+                    <li className="nav-item">
+                      <Link className="nav-link" to="/blog-v1" role="button">Blog</Link>
                     </li>
                     <li className="nav-item">
                       <Link className="nav-link" to="/contact" role="button">Contact</Link>
                     </li>
                     <li className="d-md-none"><a href="#" className="job-post-btn tran3s" onClick={openLoginModal}>Post Job</a></li>
-                    <li className="d-md-none"><Link to="/candidates-v1" className="btn-one w-100">Hire Top Talents</Link></li>
+                    <li className="d-md-none"><a href="#" className="btn-one w-100" onClick={openLoginModal}>Hire Top Talents</a></li>
                   </ul>
                 </div>
               </nav>

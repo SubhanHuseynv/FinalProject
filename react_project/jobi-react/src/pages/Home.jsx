@@ -1,7 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 const Home = () => {
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, []);
   const handleUploadClick = (e) => {
     if (typeof window !== 'undefined' && localStorage.getItem('isAuthenticated') !== 'true') {
       e.preventDefault();
@@ -39,43 +44,22 @@ const Home = () => {
                   <div className="job-search-one position-relative me-xl-5">
                     <form action="#">
                       <div className="row">
-                        <div className="col-md-5">
+                        <div className="col-md-9">
                           <div className="input-box">
-                            <div className="label">What are you looking for?</div>
-                            <select className="nice-select lg">
-                              <option value="1">UI Designer</option>
-                              <option value="2">Content creator</option>
-                              <option value="3">Web Developer</option>
-                              <option value="4">SEO Guru</option>
-                              <option value="5">Digital marketer</option>
-                            </select>
+                            <input type="text" className="form-control form-control-lg search-input" placeholder="What are you looking for?" />
                           </div>
                         </div>
-                        <div className="col-md-4">
-                          <div className="input-box border-left">
-                            <div className="label">Category</div>
-                            <select className="nice-select lg">
-                              <option value="1">Web Design</option>
-                              <option value="2">Design & Creative</option>
-                              <option value="3">It & Development</option>
-                              <option value="4">Web & Mobile Dev</option>
-                              <option value="5">Writing</option>
-                              <option value="6">Sales & Marketing</option>
-                              <option value="7">Music & Audio</option>
-                            </select>
-                          </div>
-                        </div>
-                        <div className="col-md-3">
+                        <div className="col-md-3 d-flex justify-content-end">
                           <button className="fw-500 text-uppercase h-100 tran3s search-btn">Search</button>
                         </div>
                       </div>
                     </form>
                     <ul className="tags d-flex flex-wrap style-none mt-20">
                       <li className="fw-500 text-white me-2">Populer:</li>
-                      <li><a href="#">Design</a></li>
-                      <li><a href="#">Art</a></li>
-                      <li><a href="#">Business</a></li>
-                      <li><a href="#">Video Editing</a></li>
+                      <li><Link to="/job-grid-v3" state={{ scrollTop: true }}>Design</Link></li>
+                      <li><Link to="/job-grid-v3" state={{ scrollTop: true }}>Art</Link></li>
+                      <li><Link to="/job-grid-v3" state={{ scrollTop: true }}>Business</Link></li>
+                      <li><Link to="/job-grid-v3" state={{ scrollTop: true }}>Video Editing</Link></li>
                     </ul>
                   </div>
                   {/* /.job-search-one */}
@@ -105,12 +89,12 @@ const Home = () => {
             </div>
             <div className="col-xxl-5 col-lg-6">
               <p className="text-md mb-25 lg-mb-10 md-mt-20">Together with useful notifications, collaboration, insights, and improvement tip lorem etc.</p>
-              <Link to="/job-grid-v3" className="btn-two d-none d-lg-inline-block">Explore all fields</Link>
+              <Link to="/job-grid-v3" state={{ scrollTop: true }} className="btn-two d-none d-lg-inline-block">Explore all fields</Link>
             </div>
           </div>
           <div className="card-wrapper row justify-content-center mt-75 lg-mt-40 md-mt-10">
             <div className="card-style-one text-center mt-20 wow fadeInUp">
-              <Link to="/job-grid-v3" className="bg wrapper active">
+              <Link to="/job-grid-v3" state={{ scrollTop: true }} className="bg wrapper active">
                 <div className="icon d-flex align-items-center justify-content-center"><img src="/images/icon/icon_01.svg" alt="" className="lazy-img" /></div>
                 <div className="title fw-500">UI/UX Design</div>
                 <div className="total-job">12k+ Jobs</div>
@@ -118,7 +102,7 @@ const Home = () => {
             </div>
             {/* /.card-style-one */}
             <div className="card-style-one text-center mt-20 wow fadeInUp" data-wow-delay="0.1s">
-              <Link to="/job-grid-v3" className="bg wrapper">
+              <Link to="/job-grid-v3" state={{ scrollTop: true }} className="bg wrapper">
                 <div className="icon d-flex align-items-center justify-content-center"><img src="/images/icon/icon_02.svg" alt="" className="lazy-img" /></div>
                 <div className="title fw-500">Development</div>
                 <div className="total-job">8k+ Jobs</div>
@@ -126,7 +110,7 @@ const Home = () => {
             </div>
             {/* /.card-style-one */}
             <div className="card-style-one text-center mt-20 wow fadeInUp" data-wow-delay="0.15s">
-              <Link to="/job-grid-v3" className="bg wrapper">
+              <Link to="/job-grid-v3" state={{ scrollTop: true }} className="bg wrapper">
                 <div className="icon d-flex align-items-center justify-content-center"><img src="/images/icon/icon_03.svg" alt="" className="lazy-img" /></div>
                 <div className="title fw-500">Marketing</div>
                 <div className="total-job">10k+ Jobs</div>
@@ -134,7 +118,7 @@ const Home = () => {
             </div>
             {/* /.card-style-one */}
             <div className="card-style-one text-center mt-20 wow fadeInUp" data-wow-delay="0.16s">
-              <Link to="/job-grid-v3" className="bg wrapper">
+              <Link to="/job-grid-v3" state={{ scrollTop: true }} className="bg wrapper">
                 <div className="icon d-flex align-items-center justify-content-center"><img src="/images/icon/icon_04.svg" alt="" className="lazy-img" /></div>
                 <div className="title fw-500">Telemarketing</div>
                 <div className="total-job">6k+ Jobs</div>
@@ -142,7 +126,7 @@ const Home = () => {
             </div>
             {/* /.card-style-one */}
             <div className="card-style-one text-center mt-20 wow fadeInUp" data-wow-delay="0.17s">
-              <Link to="/job-grid-v3" className="bg wrapper">
+              <Link to="/job-grid-v3" state={{ scrollTop: true }} className="bg wrapper">
                 <div className="icon d-flex align-items-center justify-content-center"><img src="/images/icon/icon_05.svg" alt="" className="lazy-img" /></div>
                 <div className="title fw-500">Editing</div>
                 <div className="total-job">7k+ Jobs</div>
@@ -160,7 +144,7 @@ const Home = () => {
           </div>
           {/* /.card-wrapper */}
           <div className="text-center mt-40 d-lg-none">
-            <Link to="/job-grid-v3" className="btn-two">Explore all fields</Link>
+            <Link to="/job-grid-v3" state={{ scrollTop: true }} className="btn-two">Explore all fields</Link>
           </div>
         </div>
         <img src="/images/shape/shape_05.svg" alt="" className="lazy-img shapes shape_01" />
@@ -595,7 +579,7 @@ const Home = () => {
               </div>
               <div className="col-lg-5">
                 <ul className="btn-group style-none d-flex flex-wrap justify-content-center justify-content-lg-end">
-                  <li className="me-2"><Link to="/job-list-v1" className="btn-three">Looking for job?</Link></li>
+                  <li className="me-2"><a href="#" className="btn-three" onClick={handleAuthClick}>Find a Job</a></li>
                   <li className="ms-2"><Link to="/signup" className="btn-four" onClick={handleAuthClick}>Post a job</Link></li>
                 </ul>
               </div>

@@ -1,7 +1,34 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-const Footer = () => {
+const Footer = ({ variant = 'full' }) => {
+  if (variant === 'bottom') {
+    return (
+      <div className="bottom-footer">
+        <div className="container">
+          <div className="row align-items-center">
+            <div className="col-lg-4 order-lg-3 mb-15">
+              <ul className="style-none d-flex order-lg-last justify-content-center justify-content-lg-end social-icon">
+                <li><a href="#"><i className="bi bi-whatsapp"></i></a></li>
+                <li><a href="#"><i className="bi bi-dribbble"></i></a></li>
+                <li><a href="#"><i className="bi bi-google"></i></a></li>
+                <li><a href="#"><i className="bi bi-instagram"></i></a></li>
+              </ul>
+            </div>
+            <div className="col-lg-4 order-lg-1 mb-15">
+              <ul className="d-flex style-none bottom-nav justify-content-center justify-content-lg-start">
+                <li><Link to="/contact">Privacy & Terms.</Link></li>
+                <li><Link to="/contact"> Contact Us</Link></li>
+              </ul>
+            </div>
+            <div className="col-lg-4 order-lg-2">
+              <p className="text-center mb-15">Copyright @2023 jobi inc.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="footer-one">
       <div className="container">
