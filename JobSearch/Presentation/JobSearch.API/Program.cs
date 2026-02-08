@@ -47,27 +47,27 @@ builder.Services
      .AddApplicationServices()
     .AddPersistenceServices(builder.Configuration)
     .AddInfrastructureServices(builder.Configuration);
-   
 
 
 
 
-//var allowedOrigins = builder.Configuration.GetSection("allowedOrigins").Get<string[]>()!;
 
-//builder.Services.AddCors(options =>
-//{
-//    options.AddPolicy("AllowReact", policy =>
-//    {
-//        policy
-//            .WithOrigins("http://localhost:5174", "http://localhost:8000", "http://localhost:5173") // Added localhost:8000 and 5173
-//            .AllowAnyHeader()
-//            .AllowAnyMethod();
-//    });
-//});
+var allowedOrigins = builder.Configuration.GetSection("allowedOrigins").Get<string[]>()!;
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReact", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:5173") 
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -82,8 +82,8 @@ using (var scope = app.Services.CreateAsyncScope())
 
 app.UseHttpsRedirection();
 
-//app.UseCors("AllowReact");
-//app.UseAuthentication();
+app.UseCors("AllowReact");
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

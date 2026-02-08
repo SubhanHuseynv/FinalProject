@@ -1,12 +1,20 @@
-import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Home = () => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const navigate = useNavigate();
+
   useEffect(() => {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     }
   }, []);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    navigate('/job-grid-v3', { state: { searchTerm, scrollTop: true } });
+  };
   const handleUploadClick = (e) => {
     if (typeof window !== 'undefined' && localStorage.getItem('isAuthenticated') !== 'true') {
       e.preventDefault();
@@ -42,15 +50,21 @@ const Home = () => {
               <div className="row">
                 <div className="col-xl-9 col-lg-8">
                   <div className="job-search-one position-relative me-xl-5">
-                    <form action="#">
+                    <form onSubmit={handleSearch}>
                       <div className="row">
                         <div className="col-md-9">
                           <div className="input-box">
-                            <input type="text" className="form-control form-control-lg search-input" placeholder="What are you looking for?" />
+                            <input 
+                              type="text" 
+                              className="form-control form-control-lg search-input" 
+                              placeholder="What are you looking for?" 
+                              value={searchTerm}
+                              onChange={(e) => setSearchTerm(e.target.value)}
+                            />
                           </div>
                         </div>
                         <div className="col-md-3 d-flex justify-content-end">
-                          <button className="fw-500 text-uppercase h-100 tran3s search-btn">Search</button>
+                          <button type="submit" className="fw-500 text-uppercase h-100 tran3s search-btn">Search</button>
                         </div>
                       </div>
                     </form>

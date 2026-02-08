@@ -1,13 +1,64 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
+
+const BASE_URL = "http://localhost:5183";
+
 const JobGridV3 = () => {
+
+
+  const [Profil, setProfil] = useState("avatar2.png");
+  const [JobType, setJobType] = useState("");
+  const [Name, setName] = useState("");
+  const [minSalary, setminSalary] = useState(200);
+  const [maxSalary, setmaxSalary] = useState(200);
+  const [SalaryRange, setSalaryRange] = useState("");
+  const [City, setCity] = useState("");
+  const [Country, setCountry] = useState("");
+  const [jobs, setJobs] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+
+
   const location = useLocation();
   useEffect(() => {
-    if (location?.state && location.state.scrollTop && typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    if (location?.state) {
+      if (location.state.scrollTop && typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      }
+      if (location.state.searchTerm) {
+        setSearchTerm(location.state.searchTerm);
+      }
     }
+  }, [location]);
+
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        const response = await fetch(`${BASE_URL}/Jobs?page=1&take=20`);
+        if (response.ok) {
+          const data = await response.json();
+          setJobs(data);
+        } else {
+          console.error("Failed to fetch jobs");
+        }
+      } catch (error) {
+        console.error("Error fetching jobs:", error);
+      }
+    };
+
+    fetchJobs();
   }, []);
+
+  const filteredJobs = jobs.filter((job) => {
+    const term = searchTerm.toLowerCase();
+    return (
+      job.name.toLowerCase().includes(term) ||
+      (job.expertise && job.expertise.toLowerCase().includes(term))
+    );
+  });
+
+  
+  
   return (
     <div className="main-page-wrapper">
       {/* =============================================
@@ -33,13 +84,13 @@ const JobGridV3 = () => {
                         <div className="col-md-5">
                           <div className="input-box">
                             <div className="label">What are you looking for?</div>
-                            <select className="nice-select lg">
-                              <option value="1">UI Designer</option>
-                              <option value="2">Content creator</option>
-                              <option value="3">Web Developer</option>
-                              <option value="4">SEO Guru</option>
-                              <option value="5">Digital marketer</option>
-                            </select>
+                            <input 
+                              type="text" 
+                              className="form-control form-control-lg search-input" 
+                              placeholder="What are you looking for?" 
+                              value={searchTerm}
+                              onChange={(e) => setSearchTerm(e.target.value)}
+                            />
                           </div>
                         </div>
                         <div className="col-md-4">
@@ -87,7 +138,7 @@ const JobGridV3 = () => {
                       <i className="bi bi-funnel"></i>
                       Filter
                     </button>
-                    <div className="total-job-found md-mt-10">All <span className="text-dark fw-500">7,096</span> jobs found</div>
+                    <div className="total-job-found md-mt-10">All <span className="text-dark fw-500">{filteredJobs.length}</span> jobs found</div>
                   </div>
                   <div className="d-flex justify-content-between align-items-center">
                     <div className="short-filter d-flex align-items-center">
@@ -105,51 +156,30 @@ const JobGridV3 = () => {
 
                 <div className="accordion-box grid-style show">
                   <div className="row">
-                    <div className="col-lg-4 mb-30">
-                      <div className="job-list-two position-relative">
-                        <Link to="/job-details-v1" className="logo"><img src="images/logo/media_22.png" alt="" className="m-auto" /></Link>
-                        <Link to="/job-details-v1" className="save-btn text-center rounded-circle tran3s" title="Save Job"><i className="bi bi-bookmark-dash"></i></Link>
-                        <div><Link to="/job-details-v1" className="job-duration fw-500">Fulltime</Link></div>
-                        <div><Link to="/job-details-v1" className="title fw-500 tran3s">Lead designer & expert in maya 3D</Link></div>
-                        <div className="job-salary"><span className="fw-500 text-dark">$300-$450</span> / Week</div>
-                        <div className="d-flex align-items-center justify-content-between mt-auto">
-                          <div className="job-location"><Link to="/job-details-v1">USA, California</Link></div>
-                          <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
+                    {filteredJobs.length > 0 ? (
+                      filteredJobs.map((job) => (
+                        <div className="col-lg-4 mb-30" key={job.id}>
+                          <div className="job-list-two position-relative">
+                            <Link to="/job-details-v1" className="logo"><img src="images/logo/media_22.png" alt="" className="m-auto" /></Link>
+                            <div><Link to="/job-details-v1" className="job-duration fw-500">{job.expertise}</Link></div>
+                            <div><Link to="/job-details-v1" className="title fw-500 tran3s">{job.name}</Link></div>
+                            <div className="job-salary"><span className="fw-500 text-dark">${job.minSalary}-${job.maxSalary}</span> / {job.range}</div>
+                            <div className="d-flex align-items-center justify-content-between mt-auto">
+                              <div className="job-location"><Link to="/job-details-v1">{job.country}, {job.city}</Link></div>
+                              <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                    <div className="col-lg-4 mb-30">
-                      <div className="job-list-two position-relative">
-                        <Link to="/job-details-v1" className="logo"><img src="images/logo/media_23.png" alt="" className="m-auto" /></Link>
-                        <Link to="/job-details-v1" className="save-btn text-center rounded-circle tran3s" title="Save Job"><i className="bi bi-bookmark-dash"></i></Link>
-                        <div><Link to="/job-details-v1" className="job-duration fw-500 part-time">Part-time</Link></div>
-                        <div><Link to="/job-details-v1" className="title fw-500 tran3s">Developer & expert in c++ & java.</Link></div>
-                        <div className="job-salary"><span className="fw-500 text-dark">$10-$15</span> / Hour</div>
-                        <div className="d-flex align-items-center justify-content-between mt-auto">
-                          <div className="job-location"><Link to="/job-details-v1">USA, Alaska</Link></div>
-                          <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="col-lg-4 mb-30">
-                      <div className="job-list-two position-relative">
-                        <Link to="/job-details-v1" className="logo"><img src="images/logo/media_24.png" alt="" className="m-auto" /></Link>
-                        <Link to="/job-details-v1" className="save-btn text-center rounded-circle tran3s" title="Save Job"><i className="bi bi-bookmark-dash"></i></Link>
-                        <div><Link to="/job-details-v1" className="job-duration fw-500 part-time">Part-time</Link></div>
-                        <div><Link to="/job-details-v1" className="title fw-500 tran3s">Marketing specialist in SEO & Affiliate. </Link></div>
-                        <div className="job-salary"><span className="fw-500 text-dark">$40k</span> / Yearly</div>
-                        <div className="d-flex align-items-center justify-content-between mt-auto">
-                          <div className="job-location"><Link to="/job-details-v1">AUS, Sydney</Link></div>
-                          <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
-                        </div>
-                      </div>
-                    </div>
+                      ))
+                    ) : (
+                      <p>No jobs found.</p>
+                    )}
                   </div>
                 </div>
                 {/* /.accordion-box */}
 
                 <div className="pt-30 lg-pt-20 d-sm-flex align-items-center justify-content-between">
-                  <p className="m0 order-sm-last text-center text-sm-start xs-pb-20">Showing <span className="text-dark fw-500">1 to 20</span> of <span className="text-dark fw-500">7,096</span></p>
+                  <p className="m0 order-sm-last text-center text-sm-start xs-pb-20">Showing <span className="text-dark fw-500">1 to {filteredJobs.length}</span> of <span className="text-dark fw-500">{filteredJobs.length}</span></p>
                   <ul className="pagination-one d-flex align-items-center justify-content-center justify-content-sm-start style-none">
                     <li className="active"><a href="#">1</a></li>
                     <li><a href="#">2</a></li>
