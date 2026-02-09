@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.Skill;
 using JobSearch.Application.DTOs.Job;
 using JobSearch.Domain.Entities;
@@ -18,6 +18,7 @@ namespace JobSearch.Application.MappingProfile
                 .ForCtorParam(nameof(GetJobItemDto.City), opt => opt.MapFrom(c => c.Employer.City.Name))
                 .ForCtorParam(nameof(GetJobItemDto.Range), opt => opt.MapFrom(c => c.Range))
                 .ForCtorParam(nameof(GetJobItemDto.Expertise), opt => opt.MapFrom(c => c.Expertise))
+                .ForCtorParam(nameof(GetJobItemDto.JobType),opt=>opt.MapFrom(c=>c.Type))
                 ;
 
             CreateMap<Job, GetJobDto>()
@@ -27,7 +28,9 @@ namespace JobSearch.Application.MappingProfile
                   .ForCtorParam(nameof(GetJobDto.Category), opt => opt.MapFrom(j => j.Category.Name))
                   .ForCtorParam(nameof(GetJobDto.Country), opt => opt.MapFrom(j => j.Employer.City.Country.Name))
                   .ForCtorParam(nameof(GetJobDto.City), opt => opt.MapFrom(j => j.Employer.City.Name))
-                  .ForCtorParam(nameof(GetJobDto.getSkills), opt => opt.MapFrom(j => j.JobSkill
+                  .ForCtorParam(nameof(GetJobDto.CreatedAt), opt => opt.MapFrom(j => j.CreatedAt))
+                   .ForCtorParam(nameof(GetJobDto.CreatedBy), opt => opt.MapFrom(j => j.Employer.AppUserId))
+                   .ForCtorParam(nameof(GetJobDto.getSkills), opt => opt.MapFrom(j => j.JobSkill
                   .Select(js => new GetSkillInJobDto(js.Skill.Id,js.Skill.Name))));
 
             CreateMap<PostJobDto, Job>()

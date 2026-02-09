@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "D3vomZ/L/rI=",
+  "dgSpecHash": "D1SGxINh3Rw=",
   "success": true,
-  "projectFilePath": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\Presentation\\JobSearch.API\\JobSearch.API.csproj",
+  "projectFilePath": "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\presentation\\jobsearch.api\\JobSearch.API.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\TTS\\.nuget\\packages\\automapper\\14.0.0\\automapper.14.0.0.nupkg.sha512",
     "C:\\Users\\TTS\\.nuget\\packages\\azure.core\\1.38.0\\azure.core.1.38.0.nupkg.sha512",

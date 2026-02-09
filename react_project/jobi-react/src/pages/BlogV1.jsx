@@ -1,9 +1,144 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 
 const BlogV1 = () => {
+  const [blogs, setBlogs] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [tags, setTags] = useState([]); // New state for tags
+  const [loading, setLoading] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(4); // Initial number of blogs to show
+  const [selectedCategory, setSelectedCategory] = useState(null); // Filter state
+  const [selectedTags, setSelectedTags] = useState([]); // Multi-select Filter state for tags
+
+  const filteredBlogs = React.useMemo(() => {
+    let result = blogs;
+    
+    // Filter by Category
+    if (selectedCategory) {
+      result = result.filter(blog => {
+        if (!blog.getCategory) {
+            console.warn(`Blog ${blog.id} missing category data`);
+            return false;
+        }
+        return String(blog.getCategory.id) === String(selectedCategory);
+      });
+    }
+    
+    // Filter by Tags (Multi-select)
+    // Show blog if it matches ANY of the selected tags (OR logic)
+    // Alternatively, use EVERY for AND logic depending on preference. usually OR is better for tags.
+    if (selectedTags.length > 0) {
+      result = result.filter(blog => 
+        blog.getTags && blog.getTags.some(tag => selectedTags.includes(tag.id))
+      );
+    }
+    
+    return result;
+  }, [blogs, selectedCategory, selectedTags]);
+
+  const visibleBlogs = React.useMemo(() => {
+    if (!Array.isArray(filteredBlogs)) return [];
+    return filteredBlogs.slice(0, visibleCount);
+  }, [filteredBlogs, visibleCount]);
+
+  const [error, setError] = useState(null); // New error state
+
+  // Reset pagination when category or tag changes
   useEffect(() => {
+    setVisibleCount(4);
+  }, [selectedCategory, selectedTags]);
+
+  const toggleTag = (tagId) => {
+    // If we select a tag, we might want to keep the category or clear it?
+    // Usually tags filter within a category or globally. Let's assume global for now, clearing category.
+    // Or we can allow combined filtering. Let's allow combined for flexibility, but user asked for "click ledikde yalniz o olan taglar acilsin"
+    // which implies strict filtering. But "bir nece sin secmek" implies multi-select.
+    
+    // Let's clear category if a tag is clicked to match "yalniz o olan taglar" spirit, but keep multi-select logic.
+    if (selectedCategory) setSelectedCategory(null);
+
+    setSelectedTags(prev => {
+      if (prev.includes(tagId)) {
+        return prev.filter(id => id !== tagId); // Unselect
+      } else {
+        return [...prev, tagId]; // Select
+      }
+    });
+  };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        // Debug log
+        console.log("Fetching blogs from http://localhost:5183/Blogs...");
+
+        const [blogsRes, categoriesRes, tagsRes] = await Promise.all([
+          fetch('http://localhost:5183/Blogs'),
+          fetch('http://localhost:5183/BlogCategories'),
+          fetch('http://localhost:5183/BlogTags/blog')
+        ]);
+
+        if (!blogsRes.ok) throw new Error(`Failed to fetch blogs: ${blogsRes.status}`);
+        if (!categoriesRes.ok) throw new Error(`Failed to fetch categories: ${categoriesRes.status}`);
+        // Tags might fail gracefully, so we handle it later or here
+
+        const blogsData = await blogsRes.json();
+        const categoriesData = await categoriesRes.json();
+        const tagsData = tagsRes.ok ? await tagsRes.json() : [];
+
+        console.log("Blogs Data Received:", blogsData); // Check this in Browser Console
+        
+        // Validation: Ensure data is actually an array
+        if (Array.isArray(blogsData)) {
+            setBlogs(blogsData);
+        } else {
+            console.error("API did not return an array!", blogsData);
+            setBlogs([]); 
+        }
+
+        setCategories(categoriesData);
+        setTags(tagsData);
+      } catch (err) {
+        console.error("Error fetching data:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    // Scroll event listener for infinite scroll with throttling
+    let isThrottled = false;
+    const handleScroll = () => {
+      if (isThrottled) return;
+      
+      const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
+      const clientHeight = document.documentElement.clientHeight || window.innerHeight;
+
+      if (scrollTop + clientHeight >= scrollHeight - 200) { // Load earlier (200px from bottom)
+        setVisibleCount((prevCount) => {
+           // Only increment if we haven't shown all blogs yet
+           if (Array.isArray(filteredBlogs) && prevCount < filteredBlogs.length) {
+               return prevCount + 4;
+           }
+           return prevCount;
+        });
+        isThrottled = true;
+        setTimeout(() => { isThrottled = false; }, 200); // 200ms throttle
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+
+    // Initial check in case content is shorter than viewport
+    handleScroll();
+
     if (typeof window !== 'undefined') {
       const saved = sessionStorage.getItem('blogV1ScrollTop');
       if (saved) {
@@ -12,11 +147,12 @@ const BlogV1 = () => {
       }
     }
     return () => {
+      window.removeEventListener('scroll', handleScroll);
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('blogV1ScrollTop', String(window.scrollY || 0));
       }
     };
-  }, []);
+  }, [filteredBlogs]);
   return (
     <>
       <div className="inner-banner-one position-relative">
@@ -42,74 +178,42 @@ const BlogV1 = () => {
             <div className="col-xxl-11 m-auto">
               <div className="row">
                 <div className="col-lg-8">
-                  <article className="blog-meta-two mb-75 lg-mb-40">
-                    <figure className="post-img m0">
-                      <Link to="/blog-details" className="w-100 d-block"><img src="/images/blog/blog_img_11.jpg" alt="" className="lazy-img w-100 tran4s" /></Link>
-                      <Link to="/blog-details" className="tags color-two fw-500">Soltuion</Link>
-                    </figure>
-                    <div className="post-data mt-35 lg-mt-20">
-                      <div className="date"><span className="fw-500 text-dark">Featured -</span> <Link to="/blog-details">18 Jul 2018</Link></div>
-                      <Link to="/blog-details"><h4 className="tran3s blog-title">Print, publishing qui visual ux quis layout mockups.</h4></Link>
-                      <Link to="/blog-details" className="continue-btn tran3s d-flex align-items-center">
-                        <span className="fw-500 me-2">Continue Reading</span>
-                        <i className="bi bi-arrow-right"></i>
-                      </Link>
-                    </div>
-                  </article>
-                  
-                  <article className="blog-meta-two mb-75 lg-mb-40">
-                    <figure className="post-img m0">
-                      <Link to="/blog-details" className="w-100 d-block"><img src="/images/blog/blog_img_12.jpg" alt="" className="lazy-img w-100 tran4s" /></Link>
-                      <Link to="/blog-details" className="tags color-two fw-500">Business</Link>
-                    </figure>
-                    <div className="post-data mt-35 lg-mt-20">
-                      <div className="date"><span className="fw-500 text-dark">Featured -</span> <Link to="/blog-details">18 Jul 2018</Link></div>
-                      <Link to="/blog-details"><h4 className="tran3s blog-title">Medieval origins to the digital era, everything there is to know.</h4></Link>
-                      <Link to="/blog-details" className="continue-btn tran3s d-flex align-items-center">
-                        <span className="fw-500 me-2">Continue Reading</span>
-                        <i className="bi bi-arrow-right"></i>
-                      </Link>
-                    </div>
-                  </article>
-                  
-                  <article className="blog-meta-two mb-75 lg-mb-40">
-                    <figure className="post-img m0">
-                      <Link to="/blog-details" className="w-100 d-block"><img src="/images/blog/blog_img_13.jpg" alt="" className="lazy-img w-100 tran4s" /></Link>
-                      <Link to="/blog-details" className="tags color-two fw-500">Marketing</Link>
-                    </figure>
-                    <div className="post-data mt-35 lg-mt-20">
-                      <div className="date"><span className="fw-500 text-dark">Featured -</span> <Link to="/blog-details">18 Jul 2018</Link></div>
-                      <Link to="/blog-details"><h4 className="tran3s blog-title">Quis nostrud exercitation ullamco laboris nisi ut aliquip commodo cons.</h4></Link>
-                      <Link to="/blog-details" className="continue-btn tran3s d-flex align-items-center">
-                        <span className="fw-500 me-2">Continue Reading</span>
-                        <i className="bi bi-arrow-right"></i>
-                      </Link>
-                    </div>
-                  </article>
-                  
-                  <article className="blog-meta-two mb-75 lg-mb-40">
-                    <figure className="post-img m0">
-                      <Link to="/blog-details" className="w-100 d-block"><img src="/images/blog/blog_img_14.jpg" alt="" className="lazy-img w-100 tran4s" /></Link>
-                      <Link to="/blog-details" className="tags color-two fw-500">Developer</Link>
-                    </figure>
-                    <div className="post-data mt-35 lg-mt-20">
-                      <div className="date"><span className="fw-500 text-dark">Featured -</span> <Link to="/blog-details">18 Jul 2018</Link></div>
-                      <Link to="/blog-details"><h4 className="tran3s blog-title">Designer’s Checklist for Every UX/UI Project.</h4></Link>
-                      <Link to="/blog-details" className="continue-btn tran3s d-flex align-items-center">
-                        <span className="fw-500 me-2">Continue Reading</span>
-                        <i className="bi bi-arrow-right"></i>
-                      </Link>
-                    </div>
-                  </article>
-
-                  <ul className="pagination-one d-flex align-items-center style-none pt-10">
-                    <li className="active"><a href="#">1</a></li>
-                    <li><a href="#">2</a></li>
-                    <li><a href="#">3</a></li>
-                    <li><a href="#">4</a></li>
-                    <li>....</li>
-                    <li className="ms-2"><a href="#" className="d-flex align-items-center">Last <img src="/images/icon/icon_50.svg" alt="" className="ms-2" /></a></li>
-                  </ul>
+                  {loading ? (
+                    <div className="text-center py-5"><h3>Loading...</h3></div>
+                  ) : error ? (
+                    <div className="alert alert-danger">Error: {error}</div>
+                  ) : visibleBlogs.length > 0 ? (
+                    visibleBlogs.map((blog) => (
+                      <article className="blog-meta-two mb-75 lg-mb-40" key={blog.id}>
+                        <figure className="post-img m0">
+                          <Link to={`/blog-details/${blog.id}`} className="w-100 d-block">
+                            <img 
+                              src={blog.image ? `http://localhost:5183/assets/images/blog/${blog.image}` : "/images/blog/blog_img_11.jpg"} 
+                              alt="" 
+                              className="lazy-img w-100 tran4s" 
+                              style={{ height: '450px', objectFit: 'cover' }}
+                              onError={(e) => { e.target.src = "/images/blog/blog_img_11.jpg"; }} 
+                            />
+                          </Link>
+                          <Link to={`/blog-details/${blog.id}`} className="tags color-two fw-500">
+                             {blog.getCategory ? blog.getCategory.name : 'General'}
+                          </Link>
+                        </figure>
+                        <div className="post-data mt-35 lg-mt-20">
+                          <div className="date">
+                            <span className="fw-500 text-dark">Featured -</span> <Link to={`/blog-details/${blog.id}`}>{new Date(blog.createdAt).toDateString()}</Link>
+                          </div>
+                          <Link to={`/blog-details/${blog.id}`}><h4 className="tran3s blog-title">{blog.name}</h4></Link>
+                          <Link to={`/blog-details/${blog.id}`} className="continue-btn tran3s d-flex align-items-center">
+                            <span className="fw-500 me-2">Continue Reading</span>
+                            <i className="bi bi-arrow-right"></i>
+                          </Link>
+                        </div>
+                      </article>
+                    ))
+                  ) : (
+                    <p>No blogs found.</p>
+                  )}
                 </div>
 
                 <div className="col-lg-4">
@@ -119,50 +223,73 @@ const BlogV1 = () => {
                       <button><i className="bi bi-search"></i></button>
                     </form>
 
+                    {/* Categories */}
                     <div className="category-list mb-60 lg-mb-40">
                       <h3 className="sidebar-title">Category</h3>
                       <ul className="style-none">
-                        <li><a href="#">Education (3)</a></li>
-                        <li><a href="#">Information (4)</a></li>
-                        <li><a href="#">Interview (2)</a></li>
-                        <li><a href="#">Speaking (8)</a></li>
-                        <li><a href="#">Skill (5)</a></li>
-                        <li><a href="#">Developer (3)</a></li>
-                        <li><a href="#">Account (7)</a></li>
+                        <li>
+                          <a href="#" onClick={(e) => { e.preventDefault(); setSelectedCategory(null); setSelectedTags([]); }} className={!selectedCategory && selectedTags.length === 0 ? "active-category" : ""}>
+                            All Categories
+                          </a>
+                        </li>
+                        {categories.map((category) => (
+                          <li key={category.id}>
+                            <a 
+                              href="#" 
+                              onClick={(e) => { e.preventDefault(); setSelectedCategory(category.id); setSelectedTags([]); }}
+                              className={selectedCategory === category.id ? "active-category" : ""}
+                              style={{ fontWeight: selectedCategory === category.id ? 'bold' : 'normal', color: selectedCategory === category.id ? '#00bf58' : '' }}
+                            >
+                              {category.name} <span className="float-end">({blogs.filter(blog => blog.getCategory && blog.getCategory.id === category.id).length})</span>
+                            </a>
+                          </li>
+                        ))}
                       </ul>
                     </div>
                     <div className="sidebar-recent-news mb-60 lg-mb-40">
                       <h4 className="sidebar-title">Recent News</h4>
-                      <div className="news-block d-flex align-items-center pt-20 pb-20 border-top">
-                        <div><img src="/images/blog/blog_img_15.jpg" alt="" className="lazy-img" /></div>
-                        <div className="post ps-4">
-                          <h4 className="mb-5"><Link to="/blog-details" className="title tran3s">10 days quick challange forboost visitors.</Link></h4>
-                          <div className="date">23 July, 2022</div>
+                      {[...blogs]
+                        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // Sort by date descending
+                        .slice(0, 3)
+                        .map((blog) => (
+                        <div className="news-block d-flex align-items-center pt-20 pb-20 border-top" key={blog.id}>
+                          <div>
+                            <img 
+                              src={blog.image ? `http://localhost:5183/assets/images/blog/${blog.image}` : "/images/blog/blog_img_15.jpg"} 
+                              alt="" 
+                              className="lazy-img" 
+                              style={{ width: '80px', height: '80px', objectFit: 'cover' }} 
+                            />
+                          </div>
+                          <div className="post ps-4">
+                            <h4 className="mb-5"><Link to={`/blog-details/${blog.id}`} className="title tran3s">{blog.name}</Link></h4>
+                            <div className="date">{new Date(blog.createdAt).toDateString()}</div>
+                          </div>
                         </div>
-                      </div>
-                      <div className="news-block d-flex align-items-center pt-20 pb-20 border-top">
-                        <div><img src="/images/blog/blog_img_16.jpg" alt="" className="lazy-img" /></div>
-                        <div className="post ps-4">
-                          <h4 className="mb-5"><Link to="/blog-details" className="title tran3s">Easy way to boost your business.</Link></h4>
-                          <div className="date">23 July, 2022</div>
-                        </div>
-                      </div>
-                      <div className="news-block d-flex align-items-center pt-20 pb-20 border-top border-bottom">
-                        <div><img src="/images/blog/blog_img_17.jpg" alt="" className="lazy-img" /></div>
-                        <div className="post ps-4">
-                          <h4 className="mb-5"><Link to="/blog-details" className="title tran3s">Introducing new tools for your design.</Link></h4>
-                          <div className="date">23 July, 2022</div>
-                        </div>
-                      </div>
+                      ))}
                     </div>
                     <div className="sidebar-keyword">
                       <h4 className="sidebar-title">Keywords</h4>
                       <ul className="style-none d-flex flex-wrap">
-                        <li><a href="#">Ideas</a></li>
-                        <li><a href="#">Education</a></li>
-                        <li><a href="#">Design</a></li>
-                        <li><a href="#">Development</a></li>
-                        <li><a href="#">Branding</a></li>
+                        {tags.length > 0 ? (
+                          tags.map((tag) => (
+                            <li key={tag.id}>
+                              <a 
+                                href="#" 
+                                onClick={(e) => { e.preventDefault(); toggleTag(tag.id); }}
+                                style={{ 
+                                  backgroundColor: selectedTags.includes(tag.id) ? '#00bf58' : '', 
+                                  color: selectedTags.includes(tag.id) ? 'white' : '',
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                {tag.name}
+                              </a>
+                            </li>
+                          ))
+                        ) : (
+                          <li>No tags available</li>
+                        )}
                       </ul>
                     </div>
                   </div>

@@ -1,4 +1,4 @@
-﻿
+
 using AutoMapper;
 using JobSearch.Application.DTOs.BlogPage.Category;
 using JobSearch.Application.Interfaces.Repositories.BlogPage;
@@ -19,7 +19,7 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
         }
         public async Task<IReadOnlyList<GetCategoryItemDto>> GetAllAsync()
         {
-            IReadOnlyList<Category> categories = await _repository.GetAllAsync();
+            IReadOnlyList<Category> categories = await _repository.GetAllAsync(includes:nameof(Category.Blogs));
             return _mapper.Map<IReadOnlyList<GetCategoryItemDto>>(categories);
         }
 

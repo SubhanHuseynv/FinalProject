@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj": {}
+    "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj": {}
   },
   "projects": {
-    "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj": {
+    "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj",
+        "projectUniqueName": "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj",
         "projectName": "JobSearch.Domain",
-        "projectPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj",
+        "projectPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Core\\JobSearch.Domain\\JobSearch.Domain.csproj",
         "packagesPath": "C:\\Users\\TTS\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Core\\JobSearch.Domain\\obj\\",
+        "outputPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Core\\JobSearch.Domain\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

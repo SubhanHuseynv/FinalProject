@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.DTOs.Skill;
+﻿﻿﻿﻿using JobSearch.Application.DTOs.Skill;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +10,8 @@ namespace JobSearch.Application.DTOs.Job
     public record GetJobDto(long Id,
         string Name,
         string Description,
+        DateTime CreatedAt,
+        string CreatedBy,
         string Range,
         int minSalary,
         int maxSalary,

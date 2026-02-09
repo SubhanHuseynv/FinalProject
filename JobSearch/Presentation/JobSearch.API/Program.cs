@@ -82,6 +82,8 @@ using (var scope = app.Services.CreateAsyncScope())
 
 app.UseHttpsRedirection();
 
+app.UseStaticFiles();
+
 app.UseCors("AllowReact");
 app.UseAuthentication();
 app.UseAuthorization();

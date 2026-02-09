@@ -1,8 +1,41 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 
 const BlogDetails = () => {
+  const { id } = useParams();
+  const [blog, setBlog] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [blogRes, categoriesRes] = await Promise.all([
+          fetch(`http://localhost:5183/Blogs/${id}`),
+          fetch('http://localhost:5183/BlogCategories')
+        ]);
+
+        if (blogRes.ok) {
+          const blogData = await blogRes.json();
+          setBlog(blogData);
+        }
+        if (categoriesRes.ok) {
+          const categoriesData = await categoriesRes.json();
+          setCategories(categoriesData);
+        }
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [id]);
+
+  if (loading) return <div className="container pt-100">Loading...</div>;
+  if (!blog) return <div className="container pt-100">Blog not found</div>;
+
   return (
     <Layout>
       <div className="inner-banner-one position-relative">
@@ -29,31 +62,17 @@ const BlogDetails = () => {
               <div className="col-lg-8">
                 <div className="blog-details-page pe-xxl-5 me-xxl-3">
                   <article className="blog-details-meta">
-                    <div className="blog-pubish-date">Digital Marketing . 2 July . By <a href="#">Rashed Ka</a></div>
-                    <h2 className="blog-heading">Designer’s checklist for every UX/UI Project.</h2>
-                    <div className="img-meta mb-15"><img src="/images/blog/blog_img_32.jpg" alt="" className="lazy-img" /></div>
-                    <p>Tomfoolery crikey bits and bobs brilliant bamboozled down the pub amongst brolly hanky panky, cack bonnet arse over tit burke bugger all mate bodge. cillum dolore eu fugiat pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.Suspendisse interdum consectetur libero id faucibu nisl. Lacus vel facilisis volutpat est velit egestas.</p> <br />
-                    <p>Tempus imperdiet nulla malesuada pellentesque elit eget gravida cum. Sit amet ris nullam eget felis. Enim praesent elementum facilisis leo. Ultricies leo integer.</p>
-                    <div className="img-meta mb-15"><img src="/images/blog/blog_img_33.jpg" alt="" className="lazy-img" /></div>
-                    <h5>This response is important for our ability to from mistakes but it also gives rise to self-criticism imperdiet nulla malesu elit.</h5>
-                    <p className="pt-15">One touch of a red-hot stove is usually all we need to avoid that kind of discomfort in future The same is true as we experienc the emotional of stress from our instances. We are quickly learn to fear and thus automatically. Lorem ipsum dolor sit amet.</p>
-                    <div className="quote-text">
-                      <div className="row">
-                        <div className="col-xl-10 m-auto">
-                          <blockquote>“Everything is designed. <br />Few things are designed well." </blockquote>
-                          <div className="name"><span className="fw-500">Brian Reed, </span><span>front-end developer</span></div>
-                        </div>
-                      </div>
-                    </div>
-                    <h3>Work Harder & Gain Success</h3>
-                    <p>One touch of a red-hot stove is usually all we need to avoid that kind of discomfort in quis elit future. The same Duis aute irure dolor in reprehenderit .</p> <br />
-                    <p>is true as we experience the emotional sensation of stress from our firs social rejec ridicule. We quickly learn to fear and thus automatically. potentially stressful situation of wlir ext quiert all kinds, including the most common of all.</p>
+                    <div className="blog-pubish-date">{blog.getTags && blog.getTags.length > 0 ? blog.getTags[0].name : 'General'} . {new Date(blog.createdAt).toDateString()} . By <a href="#">{blog.createdBy}</a></div>
+                    <h2 className="blog-heading">{blog.name}</h2>
+                    <div className="img-meta mb-15"><img src={blog.images && blog.images.length > 0 ? `http://localhost:5183/assets/images/blog/${blog.images[0]}` : "/images/blog/blog_img_32.jpg"} alt="" className="lazy-img" /></div>
+                    <div className="blog-content" dangerouslySetInnerHTML={{ __html: blog.mainContent }} />
+                    
                     <div className="bottom-widget border-bottom d-sm-flex align-items-center justify-content-between">
                       <ul className="d-flex tags style-none pb-20">
                         <li>Tag:</li>
-                        <li><a href="#">business,</a></li>
-                        <li><a href="#">makreting,</a></li>
-                        <li><a href="#">tips</a></li>
+                        {blog.getTags && blog.getTags.map((tag, index) => (
+                          <li key={index}><a href="#">{tag.name},</a></li>
+                        ))}
                       </ul>
                       <ul className="d-flex share-icon align-items-center style-none pb-20">
                         <li>Share:</li>
@@ -117,13 +136,11 @@ const BlogDetails = () => {
                   <div className="category-list mb-60 lg-mb-40">
                     <h3 className="sidebar-title">Category</h3>
                     <ul className="style-none">
-                      <li><a href="#">Education (3)</a></li>
-                      <li><a href="#">Information (4)</a></li>
-                      <li><a href="#">Interview (2)</a></li>
-                      <li><a href="#">Speaking (8)</a></li>
-                      <li><a href="#">Skill (5)</a></li>
-                      <li><a href="#">Developer (3)</a></li>
-                      <li><a href="#">Account (7)</a></li>
+                      {categories.map((category) => (
+                        <li key={category.id}>
+                          <a href="#">{category.name} <span className="float-end">({category.getBlogs ? category.getBlogs.length : 0})</span></a>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                   <div className="sidebar-recent-news mb-60 lg-mb-40">

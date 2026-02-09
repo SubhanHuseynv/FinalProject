@@ -12,12 +12,103 @@ const JobGridV3 = () => {
   const [Name, setName] = useState("");
   const [minSalary, setminSalary] = useState(200);
   const [maxSalary, setmaxSalary] = useState(200);
-  const [SalaryRange, setSalaryRange] = useState("");
+  // const [SalaryRange, setSalaryRange] = useState("");
   const [City, setCity] = useState("");
   const [Country, setCountry] = useState("");
   const [jobs, setJobs] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [countries, setCountries] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [categoryInput, setCategoryInput] = useState("");
+  const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  
+  // New states for input values and active filters
+  const [tempSearchTerm, setTempSearchTerm] = useState("");
+  const [activeCategory, setActiveCategory] = useState("");
+  const [modalKeyword, setModalKeyword] = useState("");
+  const [activeCountry, setActiveCountry] = useState("");
+  const [activeCity, setActiveCity] = useState("");
+  
+  // Custom dropdown state
+  const [isModalCategoryOpen, setIsModalCategoryOpen] = useState(false);
+  const [modalVisibleCount, setModalVisibleCount] = useState(10);
+  
+  const [isModalCountryOpen, setIsModalCountryOpen] = useState(false);
+  const [modalCountryVisibleCount, setModalCountryVisibleCount] = useState(10);
 
+  const [isModalCityOpen, setIsModalCityOpen] = useState(false);
+  const [modalCityVisibleCount, setModalCityVisibleCount] = useState(10);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 18;
+
+  const [selectedJobTypes, setSelectedJobTypes] = useState([]);
+  const [selectedExperience, setSelectedExperience] = useState([]);
+  const [salaryRange, setSalaryRange] = useState({ min: 0, max: 20000 });
+  
+  // Temp states for modal filters
+  const [tempCategory, setTempCategory] = useState("");
+  const [tempCountry, setTempCountry] = useState("");
+  const [tempCity, setTempCity] = useState("");
+  const [tempJobTypes, setTempJobTypes] = useState([]);
+  const [tempExperience, setTempExperience] = useState([]);
+  const [tempSalaryRange, setTempSalaryRange] = useState({ min: 0, max: 20000 });
+
+  const maxPrice = 20000;
+  const priceGap = 500;
+
+  const handleSalaryChange = (e) => {
+    const value = parseInt(e.target.value);
+    const isMin = e.target.classList.contains("range-min");
+
+    setTempSalaryRange(prev => {
+      if (isMin) {
+        // Changing Min
+        if (prev.max - value < priceGap) return prev; // Maintain gap
+        return { ...prev, min: value };
+      } else {
+        // Changing Max
+        if (value - prev.min < priceGap) return prev; // Maintain gap
+        return { ...prev, max: value };
+      }
+    });
+  };
+
+  const handleJobTypeChange = (e) => {
+    const value = e.target.value;
+    setTempJobTypes(prev => 
+      prev.includes(value) ? prev.filter(item => item !== value) : [...prev, value]
+    );
+  };
+
+  const handleExperienceChange = (e) => {
+    const value = e.target.value;
+    setTempExperience(prev => 
+      prev.includes(value) ? prev.filter(item => item !== value) : [...prev, value]
+    );
+  };
+
+  const handleApplyFilter = () => {
+    setSearchTerm(modalKeyword);
+    setActiveCategory(tempCategory);
+    setActiveCountry(tempCountry);
+    setActiveCity(tempCity);
+    setSelectedJobTypes(tempJobTypes);
+    setSelectedExperience(tempExperience);
+    setSalaryRange(tempSalaryRange);
+  };
+
+  useEffect(() => {
+    setModalKeyword(searchTerm);
+    setTempCategory(activeCategory);
+    setTempCountry(activeCountry);
+    setTempCity(activeCity);
+    setTempJobTypes(selectedJobTypes);
+    setTempExperience(selectedExperience);
+    setTempSalaryRange(salaryRange);
+  }, [searchTerm, activeCategory, activeCountry, activeCity, selectedJobTypes, selectedExperience, salaryRange]);
 
   const location = useLocation();
   useEffect(() => {
@@ -27,6 +118,7 @@ const JobGridV3 = () => {
       }
       if (location.state.searchTerm) {
         setSearchTerm(location.state.searchTerm);
+        setTempSearchTerm(location.state.searchTerm);
       }
     }
   }, [location]);
@@ -34,10 +126,17 @@ const JobGridV3 = () => {
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const response = await fetch(`${BASE_URL}/Jobs?page=1&take=20`);
+        const response = await fetch(`${BASE_URL}/Jobs?page=1&take=100`);
         if (response.ok) {
           const data = await response.json();
-          setJobs(data);
+          console.log("Fetched jobs:", data); // Debugging
+      if (Array.isArray(data)) {
+        setJobs(data);
+      } else if (data && data.items) {
+        setJobs(data.items);
+      } else {
+        setJobs([]);
+      }
         } else {
           console.error("Failed to fetch jobs");
         }
@@ -46,27 +145,147 @@ const JobGridV3 = () => {
       }
     };
 
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch(`${BASE_URL}/Categories?page=1&take=100`);
+        if (response.ok) {
+          const data = await response.json();
+          setCategories(data);
+        } else {
+          console.error("Failed to fetch categories");
+        }
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+
+    const fetchCountries = async () => {
+      try {
+        const response = await fetch(`${BASE_URL}/Countries`);
+        if (response.ok) {
+          const data = await response.json();
+          setCountries(data);
+        } else {
+          console.error("Failed to fetch countries");
+        }
+      } catch (error) {
+        console.error("Error fetching countries:", error);
+      }
+    };
+
+    const fetchCities = async () => {
+      try {
+        const response = await fetch(`${BASE_URL}/Cities`);
+        if (response.ok) {
+          const data = await response.json();
+          setCities(data);
+        } else {
+          console.error("Failed to fetch cities");
+        }
+      } catch (error) {
+        console.error("Error fetching cities:", error);
+      }
+    };
+
     fetchJobs();
+    fetchCategories();
+    fetchCountries();
+    fetchCities();
   }, []);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    setSearchTerm(tempSearchTerm);
+    setActiveCategory(categoryInput);
+  };
 
   const filteredJobs = jobs.filter((job) => {
     const term = searchTerm.toLowerCase();
-    return (
+    const categoryTerm = activeCategory.toLowerCase();
+
+    const matchesSearch = 
       job.name.toLowerCase().includes(term) ||
-      (job.expertise && job.expertise.toLowerCase().includes(term))
-    );
+      (job.expertise && job.expertise.toLowerCase().includes(term)) ||
+      (job.description && job.description.toLowerCase().includes(term)) ||
+      (job.categoryName && job.categoryName.toLowerCase().includes(term));
+
+    const matchesCategory = 
+      activeCategory === "" || 
+      (job.categoryName && job.categoryName.toLowerCase().includes(categoryTerm));
+
+    const matchesCountry = 
+      activeCountry === "" || 
+      (job.country && job.country.toLowerCase() === activeCountry.toLowerCase());
+
+    const matchesCity = 
+      activeCity === "" || 
+      (job.city && job.city.toLowerCase() === activeCity.toLowerCase());
+
+    // Job Type filter
+    const matchesJobType = 
+      selectedJobTypes.length === 0 || 
+      (job.jobType && selectedJobTypes.includes(job.jobType));
+
+    // Experience Level filter
+    const matchesExperience = 
+      selectedExperience.length === 0 || 
+      (job.expertise && selectedExperience.includes(job.expertise));
+
+    // Salary filter
+    // Assuming backend returns minSalary and maxSalary. If not, we might need to adjust.
+    // Based on GetJobItemDto: MinSalary, MaxSalary are ints.
+    const matchesSalary = 
+      (job.minSalary >= salaryRange.min) && 
+      (job.maxSalary <= salaryRange.max);
+
+    return matchesSearch && matchesCategory && matchesCountry && matchesCity && matchesJobType && matchesExperience && matchesSalary;
   });
 
-  
-  
+  // Reset pagination when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, activeCategory, activeCountry, activeCity, selectedJobTypes, selectedExperience, salaryRange]);
+
+  useEffect(() => {
+    setTempCity("");
+  }, [tempCountry]);
+
+  const getFilteredCities = () => {
+    // If modal is open, use tempCountry for filtering cities in the modal
+    // But this function is used for modal's city list.
+    // The main list rendering uses matchesCity which uses activeCity.
+    
+    // We need to return cities based on the context.
+    // Since this function result 'filteredCities' is ONLY used in the Modal City Dropdown (lines 564),
+    // we should use tempCountry here.
+    
+    if (!tempCountry) return cities;
+    return cities.filter(city => city.countryName && city.countryName.toLowerCase() === tempCountry.toLowerCase());
+  };
+
+  const filteredCities = getFilteredCities();
+
+  // Pagination logic
+  const indexOfLastJob = currentPage * itemsPerPage;
+  const indexOfFirstJob = indexOfLastJob - itemsPerPage;
+  const currentJobs = filteredJobs.slice(indexOfFirstJob, indexOfLastJob);
+  const totalPages = Math.ceil(filteredJobs.length / itemsPerPage);
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="main-page-wrapper">
       {/* =============================================
             Inner Banner
         ============================================== */}
       <div className="inner-banner-one position-relative">
-        <div className="container">
-          <div className="position-relative">
+        <div className="container-fluid" style={{ maxWidth: '1800px' }}>
+          <div className="position-relative ps-xxl-5 ps-xl-4 pe-xxl-5 pe-xl-4">
             <div className="row">
               <div className="col-xl-6 m-auto text-center">
                 <div className="title-two">
@@ -88,27 +307,62 @@ const JobGridV3 = () => {
                               type="text" 
                               className="form-control form-control-lg search-input" 
                               placeholder="What are you looking for?" 
-                              value={searchTerm}
-                              onChange={(e) => setSearchTerm(e.target.value)}
+                              value={tempSearchTerm}
+                              onChange={(e) => setTempSearchTerm(e.target.value)}
                             />
                           </div>
                         </div>
                         <div className="col-md-4">
-                          <div className="input-box border-left">
+                          <div className="input-box border-left position-relative">
                             <div className="label">Category</div>
-                            <select className="nice-select lg">
-                              <option value="1">Web Design</option>
-                              <option value="2">Design & Creative</option>
-                              <option value="3">It & Development</option>
-                              <option value="4">Web & Mobile Dev</option>
-                              <option value="5">Writing</option>
-                              <option value="6">Sales & Marketing</option>
-                              <option value="7">Music & Audio</option>
-                            </select>
+                            <input
+                              type="text"
+                              className="form-control form-control-lg search-input"
+                              placeholder="Type category..."
+                              value={categoryInput}
+                              onChange={(e) => {
+                                setCategoryInput(e.target.value);
+                                setIsCategoryDropdownOpen(true);
+                              }}
+                              onFocus={() => setIsCategoryDropdownOpen(true)}
+                              onBlur={() => setTimeout(() => setIsCategoryDropdownOpen(false), 200)} // Delay to allow click
+                            />
+                            {isCategoryDropdownOpen && (
+                              <ul 
+                                className="style-none position-absolute w-100 bg-white border rounded-bottom shadow-sm"
+                                style={{ 
+                                  maxHeight: '200px', 
+                                  overflowY: 'auto', 
+                                  zIndex: 1000, 
+                                  top: '100%', 
+                                  left: 0 
+                                }}
+                              >
+                                {categories
+                                  .filter(c => c.name.toLowerCase().includes(categoryInput.toLowerCase()))
+                                  .map((category) => (
+                                    <li 
+                                      key={category.id} 
+                                      className="px-3 py-2 cursor-pointer hover-bg-light"
+                                      style={{ cursor: 'pointer' }}
+                                      onClick={() => {
+                                        setCategoryInput(category.name);
+                                        setIsCategoryDropdownOpen(false);
+                                      }}
+                                    >
+                                      {category.name}
+                                    </li>
+                                  ))
+                                }
+                                {categories.filter(c => c.name.toLowerCase().includes(categoryInput.toLowerCase())).length === 0 && (
+                                  <li className="px-3 py-2 text-muted">No categories found</li>
+                                )}
+                              </ul>
+                            )}
                           </div>
                         </div>
                         <div className="col-md-3">
-                          <button className="fw-500 text-uppercase h-100 tran3s search-btn">Search</button>
+                          <button className="fw-500 text-uppercase h-100 tran3s search-btn" onClick={handleSearch}>Search</button>
                         </div>
                       </div>
                     </form>
@@ -128,8 +382,8 @@ const JobGridV3 = () => {
             Job Listing Three
         ============================================== */}
       <section className="job-listing-three bg-color pt-90 lg-pt-80 pb-160 xl-pb-150 lg-pb-80">
-        <div className="container">
-          <div className="row">
+        <div className="container-fluid" style={{ maxWidth: '1800px' }}>
+          <div className="row ps-xxl-5 ps-xl-4 pe-xxl-5 pe-xl-4">
             <div className="col-12">
               <div className="job-post-item-wrapper">
                 <div className="upper-filter d-flex justify-content-between align-items-start align-items-md-center mb-25">
@@ -156,17 +410,62 @@ const JobGridV3 = () => {
 
                 <div className="accordion-box grid-style show">
                   <div className="row">
-                    {filteredJobs.length > 0 ? (
-                      filteredJobs.map((job) => (
+                    {currentJobs.length > 0 ? (
+                      currentJobs.map((job) => (
                         <div className="col-lg-4 mb-30" key={job.id}>
                           <div className="job-list-two position-relative">
-                            <Link to="/job-details-v1" className="logo"><img src="images/logo/media_22.png" alt="" className="m-auto" /></Link>
-                            <div><Link to="/job-details-v1" className="job-duration fw-500">{job.expertise}</Link></div>
-                            <div><Link to="/job-details-v1" className="title fw-500 tran3s">{job.name}</Link></div>
-                            <div className="job-salary"><span className="fw-500 text-dark">${job.minSalary}-${job.maxSalary}</span> / {job.range}</div>
+                            <Link to={`/job-details-v1/${job.id}`} className="logo"><img src="images/logo/media_22.png" alt="" className="m-auto" /></Link>
+                            <div className="d-flex align-items-center mb-2">
+                              <Link to={`/job-details-v1/${job.id}`} className="job-duration fw-500 me-2" style={{ 
+                                color: '#005500', 
+                                background: 'rgba(0, 85, 0, 0.05)', 
+                                padding: '5px 15px', 
+                                borderRadius: '30px', 
+                                fontSize: '16px', 
+                                display: 'inline-block' 
+                              }}>
+                                {job.expertise}
+                              </Link>
+                              <Link to={`/job-details-v1/${job.id}`} className="job-duration fw-500" style={{ 
+                                color: '#ff0000', 
+                                background: 'rgba(255, 0, 0, 0.05)', 
+                                padding: '5px 15px', 
+                                borderRadius: '30px', 
+                                fontSize: '16px', 
+                                display: 'inline-block' 
+                              }}>
+                                {job.jobType}
+                              </Link>
+                            </div>
+                            <div className="mb-2">
+                              <Link 
+                                to={`/job-details-v1/${job.id}`} 
+                                className="title fw-500 tran3s" 
+                                style={{ 
+                                  fontSize: '34px', 
+                                  color: '#000',
+                                  display: '-webkit-box',
+                                  WebkitLineClamp: '2',
+                                  WebkitBoxOrient: 'vertical',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis'
+                                }}
+                                onMouseEnter={(e) => e.target.style.color = '#005500'}
+                                onMouseLeave={(e) => e.target.style.color = '#000'}
+                              >
+                                {job.name}
+                              </Link>
+                            </div>
+                            <div className="job-salary" style={{ fontSize: '18px' }}>
+                              <span className="fw-500 text-dark" style={{ fontSize: '20px' }}>${job.minSalary}-${job.maxSalary}</span> / {job.range}
+                            </div>
                             <div className="d-flex align-items-center justify-content-between mt-auto">
-                              <div className="job-location"><Link to="/job-details-v1">{job.country}, {job.city}</Link></div>
-                              <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
+                              <div className="job-location">
+                                <Link to={`/job-details-v1/${job.id}`} style={{ fontSize: '18px' }}>
+                                  {job.country}, {job.city}
+                                </Link>
+                              </div>
+                              <Link to={`/job-details-v1/${job.id}`} className="apply-btn text-center tran3s" style={{ fontSize: '16px' }}>APPLY</Link>
                             </div>
                           </div>
                         </div>
@@ -179,15 +478,32 @@ const JobGridV3 = () => {
                 {/* /.accordion-box */}
 
                 <div className="pt-30 lg-pt-20 d-sm-flex align-items-center justify-content-between">
-                  <p className="m0 order-sm-last text-center text-sm-start xs-pb-20">Showing <span className="text-dark fw-500">1 to {filteredJobs.length}</span> of <span className="text-dark fw-500">{filteredJobs.length}</span></p>
-                  <ul className="pagination-one d-flex align-items-center justify-content-center justify-content-sm-start style-none">
-                    <li className="active"><a href="#">1</a></li>
-                    <li><a href="#">2</a></li>
-                    <li><a href="#">3</a></li>
-                    <li><a href="#">4</a></li>
-                    <li>....</li>
-                    <li className="ms-2"><a href="#" className="d-flex align-items-center">Last <img src="images/icon/icon_50.svg" alt="" className="ms-2" /></a></li>
-                  </ul>
+                  <p className="m0 order-sm-last text-center text-sm-start xs-pb-20">
+                    Showing <span className="text-dark fw-500">{filteredJobs.length === 0 ? 0 : indexOfFirstJob + 1} to {Math.min(indexOfLastJob, filteredJobs.length)}</span> of <span className="text-dark fw-500">{filteredJobs.length}</span>
+                  </p>
+                  {totalPages > 1 && (
+                    <ul className="pagination-one d-flex align-items-center justify-content-center justify-content-sm-start style-none">
+                      {currentPage > 1 && (
+                        <li>
+                          <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage - 1); }}>
+                            <i className="bi bi-chevron-left"></i>
+                          </a>
+                        </li>
+                      )}
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map((number) => (
+                        <li key={number} className={currentPage === number ? "active" : ""}>
+                          <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(number); }}>{number}</a>
+                        </li>
+                      ))}
+                      {currentPage < totalPages && (
+                        <li>
+                          <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage + 1); }} style={{ width: '35px', height: '35px', lineHeight: '35px' }}>
+                            <i className="bi bi-chevron-right"></i>
+                          </a>
+                        </li>
+                      )}
+                    </ul>
+                  )}
                 </div>
               </div>
               {/* /.job-post-item-wrapper */}
@@ -235,45 +551,117 @@ const JobGridV3 = () => {
                     <div className="col-lg-3 col-sm-6">
                       <div className="filter-block pb-50 lg-pb-20">
                         <div className="filter-title fw-500 text-dark">Keyword or Title</div>
-                        <form action="#" className="input-box position-relative">
-                          <input type="text" placeholder="Search by Keywords" />
-                          <button><i className="bi bi-search"></i></button>
+                        <form action="#" className="input-box position-relative" onSubmit={(e) => { e.preventDefault(); }}>
+                          <input 
+                            type="text" 
+                            placeholder="Search by Keywords" 
+                            value={modalKeyword}
+                            onChange={(e) => setModalKeyword(e.target.value)}
+                          />
+                          <button type="button"><i className="bi bi-search"></i></button>
                         </form>
                       </div>
                     </div>
                     <div className="col-lg-3 col-sm-6">
                       <div className="filter-block pb-50 lg-pb-20">
                         <div className="filter-title fw-500 text-dark">Category</div>
-                        <select className="nice-select">
-                          <option value="0">Web Design</option>
-                          <option value="1">Design & Creative </option>
-                          <option value="2">It & Development</option>
-                          <option value="3">Web & Mobile Dev</option>
-                          <option value="4">Writing</option>
-                          <option value="5">Sales & Marketing</option>
-                        </select>
+                        <div 
+                          className={`nice-select ${isModalCategoryOpen ? 'open' : ''}`} 
+                          tabIndex="0" 
+                          onClick={() => setIsModalCategoryOpen(!isModalCategoryOpen)}
+                          onBlur={() => setTimeout(() => setIsModalCategoryOpen(false), 200)}
+                        >
+                          <span className="current">{tempCategory || "Select Category"}</span>
+                          <ul 
+                              className="list" 
+                              style={{ maxHeight: '200px', overflowY: 'auto', width: '100%' }}
+                              onScroll={(e) => {
+                                const bottom = e.target.scrollHeight - e.target.scrollTop <= e.target.clientHeight + 50;
+                                if (bottom && modalVisibleCount < categories.length) {
+                                  setModalVisibleCount(prev => prev + 10);
+                                }
+                                e.stopPropagation();
+                              }}
+                            >
+                              {categories.slice(0, modalVisibleCount).map((cat) => (
+                              <li 
+                                key={cat.id} 
+                                className={`option ${tempCategory === cat.name ? 'selected focus' : ''}`}
+                                onClick={() => setTempCategory(cat.name)}
+                              >
+                                {cat.name}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
                     </div>
                     <div className="col-lg-3 col-sm-6">
                       <div className="filter-block pb-50 lg-pb-20">
-                        <div className="filter-title fw-500 text-dark">Location</div>
-                        <select className="nice-select">
-                          <option value="0">Washington DC</option>
-                          <option value="1">California, CA</option>
-                          <option value="2">New York</option>
-                          <option value="3">Miami</option>
-                        </select>
+                        <div className="filter-title fw-500 text-dark">Country</div>
+                        <div 
+                          className={`nice-select ${isModalCountryOpen ? 'open' : ''}`} 
+                          tabIndex="0" 
+                          onClick={() => setIsModalCountryOpen(!isModalCountryOpen)}
+                          onBlur={() => setTimeout(() => setIsModalCountryOpen(false), 200)}
+                        >
+                          <span className="current">{tempCountry || "Select Country"}</span>
+                          <ul 
+                            className="list" 
+                            style={{ maxHeight: '200px', overflowY: 'auto', width: '100%' }}
+                            onScroll={(e) => {
+                              const bottom = e.target.scrollHeight - e.target.scrollTop <= e.target.clientHeight + 50;
+                              if (bottom && modalCountryVisibleCount < countries.length) {
+                                setModalCountryVisibleCount(prev => prev + 10);
+                              }
+                              e.stopPropagation();
+                            }}
+                          >
+                            {countries.slice(0, modalCountryVisibleCount).map((country) => (
+                              <li 
+                                key={country.id} 
+                                className={`option ${tempCountry === country.name ? 'selected focus' : ''}`}
+                                onClick={() => setTempCountry(country.name)}
+                              >
+                                {country.name}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
                     </div>
                     <div className="col-lg-3 col-sm-6">
                       <div className="filter-block pb-50 lg-pb-20">
-                        <div className="filter-title fw-500 text-dark">English Fluency</div>
-                        <select className="nice-select" defaultValue="2">
-                          <option value="0">Basic</option>
-                          <option value="1">Conversational</option>
-                          <option value="2">Fluent</option>
-                          <option value="3">Native/Bilingual</option>
-                        </select>
+                        <div className="filter-title fw-500 text-dark">City</div>
+                        <div 
+                          className={`nice-select ${isModalCityOpen ? 'open' : ''}`} 
+                          tabIndex="0" 
+                          onClick={() => setIsModalCityOpen(!isModalCityOpen)}
+                          onBlur={() => setTimeout(() => setIsModalCityOpen(false), 200)}
+                        >
+                          <span className="current">{tempCity || "Select City"}</span>
+                          <ul 
+                            className="list" 
+                            style={{ maxHeight: '200px', overflowY: 'auto', width: '100%' }}
+                            onScroll={(e) => {
+                              const bottom = e.target.scrollHeight - e.target.scrollTop <= e.target.clientHeight + 50;
+                              if (bottom && modalCityVisibleCount < filteredCities.length) {
+                                setModalCityVisibleCount(prev => prev + 10);
+                              }
+                              e.stopPropagation();
+                            }}
+                          >
+                            {filteredCities.slice(0, modalCityVisibleCount).map((city) => (
+                              <li 
+                                key={city.id} 
+                                className={`option ${tempCity === city.name ? 'selected focus' : ''}`}
+                                onClick={() => setTempCity(city.name)}
+                              >
+                                {city.name}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -283,23 +671,47 @@ const JobGridV3 = () => {
                         <div className="filter-title fw-500 text-dark mt-1">Job Type : </div>
                         <div className="main-body ps-xl-4 flex-fill">
                           <ul className="style-none filter-input">
-                            <li>
-                              <input type="checkbox" name="JobType" value="01" />
-                              <label>Fulltime</label>
-                            </li>
-                            <li>
-                              <input type="checkbox" name="JobType" value="02" />
-                              <label>Hourly-Contract </label>
-                            </li>
-                            <li>
-                              <input type="checkbox" name="JobType" value="03" />
-                              <label>Part-time (20hr/week)</label>
-                            </li>
-                            <li>
-                              <input type="checkbox" name="JobType" value="04" />
-                              <label>Fixed-Price</label>
-                            </li>
-                          </ul>
+                          <li>
+                            <input 
+                              type="checkbox" 
+                              name="JobType" 
+                              value="FullTime" 
+                              checked={tempJobTypes.includes("FullTime")} 
+                              onChange={handleJobTypeChange} 
+                            />
+                            <label>Full Time</label>
+                          </li>
+                          <li>
+                            <input 
+                              type="checkbox" 
+                              name="JobType" 
+                              value="PartTime" 
+                              checked={tempJobTypes.includes("PartTime")} 
+                              onChange={handleJobTypeChange} 
+                            />
+                            <label>Part Time</label>
+                          </li>
+                          <li>
+                            <input 
+                              type="checkbox" 
+                              name="JobType" 
+                              value="HourlyContract" 
+                              checked={tempJobTypes.includes("HourlyContract")} 
+                              onChange={handleJobTypeChange} 
+                            />
+                            <label>Hourly Contract</label>
+                          </li>
+                          <li>
+                            <input 
+                              type="checkbox" 
+                              name="JobType" 
+                              value="FixedPrice" 
+                              checked={tempJobTypes.includes("FixedPrice")} 
+                              onChange={handleJobTypeChange} 
+                            />
+                            <label>Fixed Price</label>
+                          </li>
+                        </ul>
                         </div>
                       </div>
                     </div>
@@ -308,23 +720,37 @@ const JobGridV3 = () => {
                         <div className="filter-title fw-500 text-dark mt-1">Experience Level :</div>
                         <div className="main-body ps-xl-4 flex-fill">
                           <ul className="style-none filter-input">
-                            <li>
-                              <input type="checkbox" name="Experience" value="01" />
-                              <label>Beginner (1-3 yrs) </label>
-                            </li>
-                            <li>
-                              <input type="checkbox" name="Experience" value="02" />
-                              <label>Intermediate (1-5 yrs) </label>
-                            </li>
-                            <li>
-                              <input type="checkbox" name="Experience" value="03" />
-                              <label>Expert (1-10 yrs)</label>
-                            </li>
-                            <li>
-                              <input type="checkbox" name="Experience" value="04" />
-                              <label>Internship</label>
-                            </li>
-                          </ul>
+                          <li>
+                            <input 
+                              type="checkbox" 
+                              name="Experience" 
+                              value="NoExperience" 
+                              checked={tempExperience.includes("NoExperience")} 
+                              onChange={handleExperienceChange} 
+                            />
+                            <label>No Experience</label>
+                          </li>
+                          <li>
+                            <input 
+                              type="checkbox" 
+                              name="Experience" 
+                              value="Intermediate" 
+                              checked={tempExperience.includes("Intermediate")} 
+                              onChange={handleExperienceChange} 
+                            />
+                            <label>Intermediate</label>
+                          </li>
+                          <li>
+                            <input 
+                              type="checkbox" 
+                              name="Experience" 
+                              value="Expert" 
+                              checked={tempExperience.includes("Expert")} 
+                              onChange={handleExperienceChange} 
+                            />
+                            <label>Expert</label>
+                          </li>
+                        </ul>
                         </div>
                       </div>
                     </div>
@@ -335,20 +761,20 @@ const JobGridV3 = () => {
                           <div className="salary-slider">
                             <div className="price-input d-flex align-items-center pt-5">
                               <div className="field d-flex align-items-center">
-                                <input type="number" className="input-min" value="0" readOnly />
+                                <input type="number" className="input-min" value={tempSalaryRange.min} readOnly />
                               </div>
                               <div className="pe-1 ps-1">-</div>
                               <div className="field d-flex align-items-center">
-                                <input type="number" className="input-max" value="300" readOnly />
+                                <input type="number" className="input-max" value={tempSalaryRange.max} readOnly />
                               </div>
                               <div className="currency ps-1">USD</div>
                             </div>
                             <div className="slider">
-                              <div className="progress"></div>
+                              <div className="progress" style={{ left: `${(tempSalaryRange.min / maxPrice) * 100}%`, right: `${100 - (tempSalaryRange.max / maxPrice) * 100}%` }}></div>
                             </div>
                             <div className="range-input mb-10">
-                              <input type="range" className="range-min" min="0" max="950" value="0" step="10" onChange={() => { }} />
-                              <input type="range" className="range-max" min="0" max="1000" value="300" step="10" onChange={() => { }} />
+                              <input type="range" className="range-min" min="0" max={maxPrice} value={tempSalaryRange.min} step="100" onChange={handleSalaryChange} />
+                              <input type="range" className="range-max" min="0" max={maxPrice} value={tempSalaryRange.max} step="100" onChange={handleSalaryChange} />
                             </div>
                           </div>
                         </div>
@@ -357,7 +783,7 @@ const JobGridV3 = () => {
                   </div>
                   <div className="row">
                     <div className="col-xl-2 m-auto">
-                      <a href="#" className="btn-ten fw-500 text-white w-100 text-center tran3s mt-30 md-mt-10">Apply Filter</a>
+                      <button onClick={handleApplyFilter} className="btn-ten fw-500 text-white w-100 text-center tran3s mt-30 md-mt-10" data-bs-dismiss="modal">Apply Filter</button>
                     </div>
                   </div>
                 </div>

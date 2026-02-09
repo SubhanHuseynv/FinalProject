@@ -5,8 +5,8 @@ const Footer = ({ variant = 'full' }) => {
   if (variant === 'bottom') {
     return (
       <div className="bottom-footer">
-        <div className="container">
-          <div className="row align-items-center">
+        <div className="container-fluid" style={{ maxWidth: '1800px' }}>
+          <div className="row align-items-center ps-xxl-5 ps-xl-4 pe-xxl-5 pe-xl-4">
             <div className="col-lg-4 order-lg-3 mb-15">
               <ul className="style-none d-flex order-lg-last justify-content-center justify-content-lg-end social-icon">
                 <li><a href="#"><i className="bi bi-whatsapp"></i></a></li>
@@ -31,8 +31,8 @@ const Footer = ({ variant = 'full' }) => {
   }
   return (
     <div className="footer-one">
-      <div className="container">
-        <div className="inner-wrapper">
+      <div className="container-fluid" style={{ maxWidth: '1800px' }}>
+        <div className="inner-wrapper ps-xxl-5 ps-xl-4 pe-xxl-5 pe-xl-4">
           <div className="row">
             <div className="col-lg-2 col-md-3 footer-intro mb-15">
               <div className="logo mb-15">

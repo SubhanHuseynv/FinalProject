@@ -28,14 +28,14 @@ function App() {
           <Route path="contact" element={<Contact />} />
           <Route path="faq" element={<Faq />} />
           <Route path="blog-v1" element={<BlogV1 />} />
-          <Route path="blog-details" element={<BlogDetails />} />
+          <Route path="blog-details/:id" element={<BlogDetails />} />
           <Route path="candidate-profile-v1" element={<CandidateProfileV1 />} />
           <Route path="candidates-v1" element={<CandidatesV1 />} />
           <Route path="company-details" element={<CompanyDetails />} />
           <Route path="company-v2" element={<CompanyV2 />} />
           <Route path="job-list-v1" element={<JobListV1 />} />
           <Route path="job-grid-v3" element={<JobGridV3 />} />
-          <Route path="job-details-v1" element={<JobDetailsV1 />} />
+          <Route path="job-details-v1/:id" element={<JobDetailsV1 />} />
           <Route path="signup" element={<Signup />} />
           <Route path="*" element={<NotFound />} />
         </Route>

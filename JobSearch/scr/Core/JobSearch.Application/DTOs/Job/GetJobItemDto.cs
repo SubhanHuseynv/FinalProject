@@ -12,6 +12,7 @@ namespace JobSearch.Application.DTOs.Job
         int MinSalary,
         int MaxSalary,
         string Expertise,
+        string JobType,
         string Range,
         string CategoryName,
         string Country,

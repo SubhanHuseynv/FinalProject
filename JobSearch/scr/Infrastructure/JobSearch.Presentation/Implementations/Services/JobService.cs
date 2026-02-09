@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs;
 using JobSearch.Application.DTOs.Job;
 using JobSearch.Application.Interfaces.Repositories;
@@ -52,7 +52,7 @@ namespace JobSearch.Persistence.Implementations.Services
 
         public async Task<GetJobDto> GetByIdAsync(long id)
         {
-            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), "Employer.City.Country"]);
+            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), "Employer.City.Country","Employer.AppUser"]);
             if (job is null)
             {
                 throw new Exception("This entity does not exists");

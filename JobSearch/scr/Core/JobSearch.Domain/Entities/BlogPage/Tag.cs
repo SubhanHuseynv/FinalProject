@@ -9,5 +9,7 @@ namespace JobSearch.Domain.Entities.BlogPage
 {
     public class Tag:BaseNameable
     {
+        public ICollection<BlogTag> BlogTags { get; set; }
+
     }
 }

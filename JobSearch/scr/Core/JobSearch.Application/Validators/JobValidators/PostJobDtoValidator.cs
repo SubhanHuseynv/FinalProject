@@ -24,11 +24,11 @@ namespace JobSearch.Application.Validators.JobValidators
 
             RuleFor(j=>j.minSalary)
                 .NotEmpty()
-                .GreaterThan(200);
+                .GreaterThan(0);
 
             RuleFor(j => j.maxSalary)
                 .NotEmpty()
-                .GreaterThan(200);
+                .GreaterThan(0);
 
             RuleFor(j => j)
                 .Must(j => j.maxSalary >= j.minSalary)
