@@ -30,6 +30,9 @@ namespace JobSearch.Application.Validators.BlogValidators
             RuleForEach(b=>b.TagIds)
                 .NotEmpty()
                 .GreaterThan(0);
+
+            RuleFor(p => p.EmployerUserId)
+                .NotEmpty();
         }
     }
 }

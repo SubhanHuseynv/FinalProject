@@ -21,6 +21,9 @@ namespace JobSearch.Persistence.Configurations
             builder
                 .HasIndex(c => c.Name)
                 .IsUnique();
+
+            builder.Property(c => c.Image)
+                .HasColumnType("nvarchar(200)");
         }
     }
 }

@@ -11,8 +11,8 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
         string Name,
         string Image,
         string MainContent,
+        string CreatedBy,
         GetCategoryInBlogDto GetCategory,
-
         DateTime CreatedAt);
       
     

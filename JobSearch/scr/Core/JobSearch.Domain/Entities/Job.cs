@@ -13,6 +13,7 @@ namespace JobSearch.Domain.Entities
         public string Description { get; set; }
         public int MinSalary { get; set; }
         public int MaxSalary { get; set; }
+        public DateTime EndDate { get; set; }
         public EnglishFluency English { get; set; }
         public int Experience { get; set; }
         public Expertise Expertise { get; set; }
@@ -30,6 +31,7 @@ namespace JobSearch.Domain.Entities
 
         public long EmployerUserId { get; set; }
         public EmployerUser Employer { get; set; }
+        
 
         public ICollection<CandidateJob> CandidateJob { get; set; }
 

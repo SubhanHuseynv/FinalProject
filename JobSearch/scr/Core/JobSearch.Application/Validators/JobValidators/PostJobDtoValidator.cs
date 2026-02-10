@@ -24,11 +24,17 @@ namespace JobSearch.Application.Validators.JobValidators
 
             RuleFor(j=>j.minSalary)
                 .NotEmpty()
-                .GreaterThan(0);
+                .GreaterThan(0)
+                .WithMessage("MinSalary must be greater than 0")
+                .LessThan(20000)
+                .WithMessage("MinSalary must be less than 20000");
 
             RuleFor(j => j.maxSalary)
                 .NotEmpty()
-                .GreaterThan(0);
+                .GreaterThan(0)
+                .WithMessage("MaxSalary must be greater than 0")
+                .LessThan(20000)
+                .WithMessage("MaxSalary must be less than 20000");
 
             RuleFor(j => j)
                 .Must(j => j.maxSalary >= j.minSalary)
@@ -40,6 +46,16 @@ namespace JobSearch.Application.Validators.JobValidators
 
             RuleFor(j => j.EmployerUserId).NotEmpty()
                 .WithMessage("EmployerName must not be empty");
+
+            RuleFor(j => j.EndedAt)
+                .Must(j => j > DateTime.UtcNow)
+                .WithMessage("Ended Time must be greater then Now")
+                .NotEmpty();
+
+            RuleFor(j => j)
+                .Must(j => j.EndedAt >= DateTime.UtcNow.AddDays(1))
+                .WithMessage("Job must last at least 1 day");
+
 
             RuleFor(j=>j.SkillIds)
                 .NotEmpty()

@@ -34,6 +34,9 @@ namespace JobSearch.Application.Validators.BlogValidators
             RuleFor(p=>p.MainPhoto)
                 .NotEmpty();
 
+            RuleFor(p=>p.EmployerUserId) 
+                .NotEmpty();
+
         }
     }
 }

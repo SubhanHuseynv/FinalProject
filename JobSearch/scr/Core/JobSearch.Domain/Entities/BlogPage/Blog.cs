@@ -1,5 +1,6 @@
 ﻿
 using JobSearch.Domain.Entities.common;
+using System.Reflection.Metadata.Ecma335;
 
 namespace JobSearch.Domain.Entities.BlogPage
 {
@@ -11,5 +12,8 @@ namespace JobSearch.Domain.Entities.BlogPage
         public long CategoryId { get; set; }
         public ICollection<BlogTag> BlogTags { get; set; }
         public ICollection<BlogImage> BlogImages { get; set; }
+
+        public EmployerUser EmployerUser { get; set; }
+        public long EmployerUserId { get; set; }
     }
 }

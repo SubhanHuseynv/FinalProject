@@ -3,16 +3,13 @@ using JobSearch.Application.DTOs;
 using JobSearch.Application.DTOs.Job;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
+using JobSearch.Application.Queries;
+using JobSearch.Application.Utilities.Enums;
 using JobSearch.Domain.Entities;
 using JobSearch.Domain.Enums;
-using JobSearch.Persistence.Implementations.Repository;
-using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+
+using System.Linq.Expressions;
+
 
 namespace JobSearch.Persistence.Implementations.Services
 {
@@ -37,22 +34,98 @@ namespace JobSearch.Persistence.Implementations.Services
             _categoryRepository = categoryRepository;
             _employerRepository = employerRepository;
         }
-        public async Task<IReadOnlyList<GetJobItemDto>> GetAllAsync(int page,int take)
+        public async Task<GetJobsResponseDto> GetAllAsync(JobQuery query)
         {
+            var filters = new List<Expression<Func<Job, bool>>>();
+            if (query.Keyword is not null)
+            {
+                filters.Add(j => j.Name.Contains(query.Keyword) ||
+                j.Description.Contains(query.Keyword) ||
+                j.Category.Name.Contains(query.Keyword));
+            }
+            if (query.CategoryId is not null)
+            {
+                filters.Add(j => j.CategoryId == query.CategoryId);
+            }
+            if (query.JobType is not null)
+            {
+                var validTypes = query.JobType
+                    .Where(v => Enum.IsDefined(typeof(JobType), v))
+                    .Select(v => (JobType)v)
+                    .ToList();
+
+                if (validTypes.Count > 0)
+                    filters.Add(j => validTypes.Contains(j.Type));
+            }
+            if (query.Experience is not null)
+            {
+                var validTypes = query.Experience
+                    .Where(v => Enum.IsDefined(typeof(Expertise), v))
+                    .Select(v => (Expertise)v)
+                    .ToList();
+
+                if (validTypes.Count > 0)
+                    filters.Add(j => validTypes.Contains(j.Expertise));
+            }
+            if (query.CountryId is not null)
+            {
+                filters.Add(j => j.Employer.City.CountryId == query.CountryId);
+            }
+            if (query.CityId is not null)
+            {
+                filters.Add(j => j.Employer.CityId == query.CityId);
+            }
+            filters.Add(j => j.MinSalary >= query.minSalary);
+            filters.Add(j => j.MaxSalary <= query.maxSalary);
+
+
+            Expression<Func<Job, object>>? sort = j => j.CreatedAt;
+            bool isDesc = false;
+
+            switch (query.Sort)
+            {
+                case JobSort.Newest:
+                    sort = j => j.CreatedAt;
+                    isDesc = false;
+                    break;
+                case JobSort.Oldest:
+                    sort = j => j.CreatedAt;
+                    isDesc = true;
+                    break;
+                case JobSort.MinSalary:
+                    sort = j => j.MinSalary;
+                    isDesc = false;
+                    break;
+
+                case JobSort.MaxSalary:
+                    sort = j => j.MaxSalary;
+                    isDesc = true;
+                    break;
+            }
+
+
             IReadOnlyList<Job> jobs = await _repository
                 .GetAllAsync(
-                take:take,
-                isDesc:true,
-                page:page,
-                includes: [nameof(Job.Category),"Employer.City.Country"],
-                sort:c=>c.CreatedAt);
+                take: query.take,
+                isDesc: isDesc,
+                page: query.page,
+                includes: [nameof(Job.Category), "Employer.City.Country"],
+                sort: sort,
+                filters: filters
+                );
 
-            return _mapper.Map<IReadOnlyList<GetJobItemDto>>(jobs);
+            int totalCount = await _repository.GetCountAsync(filters);
+
+            return new GetJobsResponseDto
+            (
+                Items : _mapper.Map<IReadOnlyList<GetJobItemDto>>(jobs),
+                TotalCount : totalCount
+            );
         }
 
         public async Task<GetJobDto> GetByIdAsync(long id)
         {
-            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), "Employer.City.Country","Employer.AppUser"]);
+            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), "Employer.City.Country", "Employer.AppUser"]);
             if (job is null)
             {
                 throw new Exception("This entity does not exists");
@@ -82,7 +155,7 @@ namespace JobSearch.Persistence.Implementations.Services
             if (!resultCategory)
                 throw new Exception("This Category not found");
 
-            IReadOnlyList<Skill> existingSkills = await _skillRepository.GetAllAsync(filter:s => jobDto.SkillIds.Contains(s.Id));
+            IReadOnlyList<Skill> existingSkills = await _skillRepository.GetAllAsync(filters: [s => jobDto.SkillIds.Contains(s.Id)]);
             if (existingSkills.Count != jobDto.SkillIds.Count)
                 throw new Exception("Skill Ids does not exists");
 
@@ -112,7 +185,7 @@ namespace JobSearch.Persistence.Implementations.Services
             if (!resultCategory)
                 throw new Exception("This Category not found");
 
-            IReadOnlyList<Skill> existingSkills = await _skillRepository.GetAllAsync(s => jobDto.SkillIds.Contains(s.Id));
+            IReadOnlyList<Skill> existingSkills = await _skillRepository.GetAllAsync([s => jobDto.SkillIds.Contains(s.Id)]);
             if (existingSkills.Count != jobDto.SkillIds.Count)
                 throw new Exception("Skill Ids does not exists");
 
@@ -120,14 +193,14 @@ namespace JobSearch.Persistence.Implementations.Services
             if (!result)
                 throw new Exception("This employer not fuond");
 
-            _repository.Update(_mapper.Map(jobDto,job));
+            _repository.Update(_mapper.Map(jobDto, job));
             await _repository.SaveChangesAsync();
 
         }
         public async Task DeleteAsync(long id)
         {
-            Job existed=await _repository.GetByIdAsync(id);
-            if(existed is null)
+            Job existed = await _repository.GetByIdAsync(id);
+            if (existed is null)
             {
                 throw new Exception("This entity not found");
             }

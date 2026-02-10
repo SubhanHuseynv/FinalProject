@@ -5,57 +5,113 @@ import { Link } from 'react-router-dom';
 const BlogV1 = () => {
   const [blogs, setBlogs] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [tags, setTags] = useState([]); // New state for tags
+  const [tags, setTags] = useState([]); 
   const [loading, setLoading] = useState(true);
-  const [visibleCount, setVisibleCount] = useState(4); // Initial number of blogs to show
-  const [selectedCategory, setSelectedCategory] = useState(null); // Filter state
-  const [selectedTags, setSelectedTags] = useState([]); // Multi-select Filter state for tags
+  
+  // Pagination State
+  const [totalBlogsCount, setTotalBlogsCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 4;
 
-  const filteredBlogs = React.useMemo(() => {
-    let result = blogs;
-    
-    // Filter by Category
-    if (selectedCategory) {
-      result = result.filter(blog => {
-        if (!blog.getCategory) {
-            console.warn(`Blog ${blog.id} missing category data`);
-            return false;
-        }
-        return String(blog.getCategory.id) === String(selectedCategory);
-      });
-    }
-    
-    // Filter by Tags (Multi-select)
-    // Show blog if it matches ANY of the selected tags (OR logic)
-    // Alternatively, use EVERY for AND logic depending on preference. usually OR is better for tags.
-    if (selectedTags.length > 0) {
-      result = result.filter(blog => 
-        blog.getTags && blog.getTags.some(tag => selectedTags.includes(tag.id))
-      );
-    }
-    
-    return result;
-  }, [blogs, selectedCategory, selectedTags]);
+  // Filter State
+  const [selectedCategory, setSelectedCategory] = useState(null); 
+  const [selectedTags, setSelectedTags] = useState([]); 
+  const [searchTerm, setSearchTerm] = useState("");
 
-  const visibleBlogs = React.useMemo(() => {
-    if (!Array.isArray(filteredBlogs)) return [];
-    return filteredBlogs.slice(0, visibleCount);
-  }, [filteredBlogs, visibleCount]);
+  const [error, setError] = useState(null); 
 
-  const [error, setError] = useState(null); // New error state
-
-  // Reset pagination when category or tag changes
+  // Function to fetch filters (Categories & Tags) - Runs once
   useEffect(() => {
-    setVisibleCount(4);
-  }, [selectedCategory, selectedTags]);
+    const fetchFilters = async () => {
+        try {
+            const [categoriesRes, tagsRes] = await Promise.all([
+                fetch('http://localhost:5183/BlogCategories'),
+                fetch('http://localhost:5183/BlogTags/blog')
+            ]);
+
+            if (!categoriesRes.ok) throw new Error("Failed to fetch categories");
+            // Tags might fail gracefully
+            
+            const categoriesData = await categoriesRes.json();
+            const tagsData = tagsRes.ok ? await tagsRes.json() : [];
+
+            setCategories(categoriesData);
+            setTags(tagsData);
+
+        } catch (err) {
+            console.error("Error fetching filters:", err);
+            // setError(err.message); // Don't block main content if filters fail
+        }
+    };
+    fetchFilters();
+  }, []);
+
+  // Function to fetch Blogs based on current state
+  const fetchBlogs = async (page, resetList = false) => {
+    setLoading(true);
+    try {
+        const params = new URLSearchParams();
+        params.append('page', page);
+        params.append('take', itemsPerPage);
+        
+        if (selectedCategory) params.append('CategoryId', selectedCategory);
+        selectedTags.forEach(id => params.append('TagIds', id));
+        if (searchTerm) params.append('Keyword', searchTerm);
+
+        console.log(`Fetching blogs: http://localhost:5183/Blogs?${params.toString()}`);
+
+        const res = await fetch(`http://localhost:5183/Blogs?${params.toString()}`);
+        if (!res.ok) throw new Error(`Failed to fetch blogs: ${res.status}`);
+
+        const data = await res.json();
+        // Backend now returns { items: [...], totalCount: number }
+        
+        if (resetList) {
+            setBlogs(data.items);
+        } else {
+            setBlogs(prev => {
+                // Avoid duplicates if any
+                const newItems = data.items.filter(item => !prev.some(p => p.id === item.id));
+                return [...prev, ...newItems];
+            });
+        }
+        setTotalBlogsCount(data.totalCount);
+
+    } catch (err) {
+        console.error("Error fetching blogs:", err);
+        setError(err.message);
+    } finally {
+        setLoading(false);
+    }
+  };
+
+  // 1. When Filters Change -> Reset to Page 1 and Replace List
+  useEffect(() => {
+    // Debounce search term if needed, but for now simple effect
+    setCurrentPage(1);
+    fetchBlogs(1, true);
+    
+    // Scroll to top with delay to ensure it triggers after DOM updates
+    setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 100);
+    
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCategory, selectedTags, searchTerm]);
+
+  // 2. When Page Changes (Load More) -> Append List
+  useEffect(() => {
+    if (currentPage > 1) {
+        fetchBlogs(currentPage, false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage]);
+
 
   const toggleTag = (tagId) => {
-    // If we select a tag, we might want to keep the category or clear it?
-    // Usually tags filter within a category or globally. Let's assume global for now, clearing category.
-    // Or we can allow combined filtering. Let's allow combined for flexibility, but user asked for "click ledikde yalniz o olan taglar acilsin"
-    // which implies strict filtering. But "bir nece sin secmek" implies multi-select.
-    
-    // Let's clear category if a tag is clicked to match "yalniz o olan taglar" spirit, but keep multi-select logic.
+    // If selecting a tag, we keep multi-select logic.
+    // Also clear category if user wants "only that tag" logic, or keep it mixed.
+    // Based on user intent "click ledikde yalniz o olan taglar acilsin", let's clear category.
     if (selectedCategory) setSelectedCategory(null);
 
     setSelectedTags(prev => {
@@ -67,52 +123,18 @@ const BlogV1 = () => {
     });
   };
 
+  const handleSearchChange = (e) => {
+      setSearchTerm(e.target.value);
+  }
+
+  const handleSearchSubmit = (e) => {
+      e.preventDefault();
+      // Search is already triggered by useEffect on searchTerm, 
+      // but preventing default form submission is good.
+  }
+
+  // Infinite Scroll Logic
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        // Debug log
-        console.log("Fetching blogs from http://localhost:5183/Blogs...");
-
-        const [blogsRes, categoriesRes, tagsRes] = await Promise.all([
-          fetch('http://localhost:5183/Blogs'),
-          fetch('http://localhost:5183/BlogCategories'),
-          fetch('http://localhost:5183/BlogTags/blog')
-        ]);
-
-        if (!blogsRes.ok) throw new Error(`Failed to fetch blogs: ${blogsRes.status}`);
-        if (!categoriesRes.ok) throw new Error(`Failed to fetch categories: ${categoriesRes.status}`);
-        // Tags might fail gracefully, so we handle it later or here
-
-        const blogsData = await blogsRes.json();
-        const categoriesData = await categoriesRes.json();
-        const tagsData = tagsRes.ok ? await tagsRes.json() : [];
-
-        console.log("Blogs Data Received:", blogsData); // Check this in Browser Console
-        
-        // Validation: Ensure data is actually an array
-        if (Array.isArray(blogsData)) {
-            setBlogs(blogsData);
-        } else {
-            console.error("API did not return an array!", blogsData);
-            setBlogs([]); 
-        }
-
-        setCategories(categoriesData);
-        setTags(tagsData);
-      } catch (err) {
-        console.error("Error fetching data:", err);
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    // Scroll event listener for infinite scroll with throttling
     let isThrottled = false;
     const handleScroll = () => {
       if (isThrottled) return;
@@ -121,38 +143,39 @@ const BlogV1 = () => {
       const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
       const clientHeight = document.documentElement.clientHeight || window.innerHeight;
 
-      if (scrollTop + clientHeight >= scrollHeight - 200) { // Load earlier (200px from bottom)
-        setVisibleCount((prevCount) => {
-           // Only increment if we haven't shown all blogs yet
-           if (Array.isArray(filteredBlogs) && prevCount < filteredBlogs.length) {
-               return prevCount + 4;
-           }
-           return prevCount;
-        });
-        isThrottled = true;
-        setTimeout(() => { isThrottled = false; }, 200); // 200ms throttle
+      // Check if near bottom
+      if (scrollTop + clientHeight >= scrollHeight - 200) { 
+        // Trigger load more ONLY if:
+        // 1. Not currently loading
+        // 2. We haven't loaded all items yet
+        if (!loading && blogs.length < totalBlogsCount) {
+             console.log("Loading more...");
+             isThrottled = true;
+             setCurrentPage(prev => prev + 1);
+             setTimeout(() => { isThrottled = false; }, 500); 
+        }
       }
     };
 
     window.addEventListener('scroll', handleScroll);
-
-    // Initial check in case content is shorter than viewport
-    handleScroll();
-
+    
+    // Restore scroll position logic if needed (simplified here)
     if (typeof window !== 'undefined') {
-      const saved = sessionStorage.getItem('blogV1ScrollTop');
-      if (saved) {
-        const top = parseInt(saved, 10) || 0;
-        window.scrollTo({ top, left: 0, behavior: 'auto' });
-      }
+        const saved = sessionStorage.getItem('blogV1ScrollTop');
+        if (saved) {
+          const top = parseInt(saved, 10) || 0;
+          window.scrollTo({ top, left: 0, behavior: 'auto' });
+        }
     }
+
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      if (typeof window !== 'undefined') {
+       if (typeof window !== 'undefined') {
         sessionStorage.setItem('blogV1ScrollTop', String(window.scrollY || 0));
       }
     };
-  }, [filteredBlogs]);
+  }, [loading, blogs.length, totalBlogsCount]); // Dependencies for closure values
+
   return (
     <>
       <div className="inner-banner-one position-relative">
@@ -178,12 +201,9 @@ const BlogV1 = () => {
             <div className="col-xxl-11 m-auto">
               <div className="row">
                 <div className="col-lg-8">
-                  {loading ? (
-                    <div className="text-center py-5"><h3>Loading...</h3></div>
-                  ) : error ? (
-                    <div className="alert alert-danger">Error: {error}</div>
-                  ) : visibleBlogs.length > 0 ? (
-                    visibleBlogs.map((blog) => (
+                  {/* Blog List */}
+                  {blogs.length > 0 ? (
+                    blogs.map((blog) => (
                       <article className="blog-meta-two mb-75 lg-mb-40" key={blog.id}>
                         <figure className="post-img m0">
                           <Link to={`/blog-details/${blog.id}`} className="w-100 d-block">
@@ -212,14 +232,23 @@ const BlogV1 = () => {
                       </article>
                     ))
                   ) : (
-                    <p>No blogs found.</p>
+                    !loading && <p>No blogs found.</p>
                   )}
+                  
+                  {loading && <div className="text-center py-5"><h3>Loading...</h3></div>}
+                  {error && <div className="alert alert-danger">Error: {error}</div>}
+
                 </div>
 
                 <div className="col-lg-4">
                   <div className="blog-sidebar ps-xl-4 md-mt-60">
-                    <form action="#" className="search-form position-relative mb-50 lg-mb-40">
-                      <input type="text" placeholder="Search..." />
+                    <form onSubmit={handleSearchSubmit} className="search-form position-relative mb-50 lg-mb-40">
+                      <input 
+                        type="text" 
+                        placeholder="Search..." 
+                        value={searchTerm}
+                        onChange={handleSearchChange}
+                      />
                       <button><i className="bi bi-search"></i></button>
                     </form>
 
@@ -240,18 +269,24 @@ const BlogV1 = () => {
                               className={selectedCategory === category.id ? "active-category" : ""}
                               style={{ fontWeight: selectedCategory === category.id ? 'bold' : 'normal', color: selectedCategory === category.id ? '#00bf58' : '' }}
                             >
-                              {category.name} <span className="float-end">({blogs.filter(blog => blog.getCategory && blog.getCategory.id === category.id).length})</span>
+                              {category.name} 
+                              {/* Backend counting per category is expensive/not provided in separate API usually, we can remove count or fetch aggregation if needed. 
+                                  Currently, filtering "all blogs" to count is not feasible with server-side pagination. 
+                                  We will omit the count for now or display it if the API supports it. 
+                                  The previous code did client-side counting which is now impossible without fetching ALL data.
+                                  Better to remove the count. 
+                              */}
                             </a>
                           </li>
                         ))}
                       </ul>
                     </div>
+                    
+                    {/* Recent News - We can fetch top 3 newest separately or just use the first 3 from the main list if sorted by date */}
                     <div className="sidebar-recent-news mb-60 lg-mb-40">
                       <h4 className="sidebar-title">Recent News</h4>
-                      {[...blogs]
-                        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // Sort by date descending
-                        .slice(0, 3)
-                        .map((blog) => (
+                      {/* For simplicity, showing top 3 from current list if available, or we could make a separate API call for "recent" */}
+                      {blogs.slice(0, 3).map((blog) => (
                         <div className="news-block d-flex align-items-center pt-20 pb-20 border-top" key={blog.id}>
                           <div>
                             <img 
@@ -268,6 +303,7 @@ const BlogV1 = () => {
                         </div>
                       ))}
                     </div>
+
                     <div className="sidebar-keyword">
                       <h4 className="sidebar-title">Keywords</h4>
                       <ul className="style-none d-flex flex-wrap">

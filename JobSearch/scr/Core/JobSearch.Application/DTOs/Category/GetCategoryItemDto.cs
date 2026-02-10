@@ -8,7 +8,8 @@ namespace JobSearch.Application.DTOs.Category
 {
     public record GetCategoryItemDto(long Id,
         string Name,
-        int JobCount
+        int JobCount,
+        string Image
         );
     
 }

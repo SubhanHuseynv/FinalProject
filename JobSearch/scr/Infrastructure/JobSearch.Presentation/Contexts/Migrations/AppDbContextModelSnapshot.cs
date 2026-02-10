@@ -121,6 +121,9 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long>("EmployerUserId")
+                        .HasColumnType("bigint");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -138,6 +141,8 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("EmployerUserId");
 
                     b.ToTable("Blogs");
                 });
@@ -321,6 +326,10 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Image")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -508,6 +517,9 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.Property<long>("EmployerUserId")
                         .HasColumnType("bigint");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("English")
                         .HasColumnType("int");
@@ -943,7 +955,15 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("JobSearch.Domain.Entities.EmployerUser", "EmployerUser")
+                        .WithMany("Blogs")
+                        .HasForeignKey("EmployerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Category");
+
+                    b.Navigation("EmployerUser");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogImage", b =>
@@ -966,7 +986,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .IsRequired();
 
                     b.HasOne("JobSearch.Domain.Entities.BlogPage.Tag", "Tag")
-                        .WithMany()
+                        .WithMany("BlogTags")
                         .HasForeignKey("TagId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1209,6 +1229,11 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Navigation("Blogs");
                 });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.Tag", b =>
+                {
+                    b.Navigation("BlogTags");
+                });
+
             modelBuilder.Entity("JobSearch.Domain.Entities.CandidateUser", b =>
                 {
                     b.Navigation("CandidateJob");
@@ -1236,6 +1261,8 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
             modelBuilder.Entity("JobSearch.Domain.Entities.EmployerUser", b =>
                 {
+                    b.Navigation("Blogs");
+
                     b.Navigation("EmployerCandidate");
 
                     b.Navigation("Jobs");

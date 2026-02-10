@@ -14,9 +14,10 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
         string Name,
         string MainContent,
         long Category,
-        ICollection<long>GetTags,   
+        ICollection<long> GetTags,
         IFormFile MainPhoto,
-        List<IFormFile>? Additional
+        List<IFormFile>? Additional,
+         long EmployerUserId
         );
 }
 //yoxlanmali olanlari ilk once name yox, photos shares in photos u yoxlana biler,

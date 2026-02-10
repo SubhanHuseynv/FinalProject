@@ -43,6 +43,7 @@ const JobGridV3 = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 18;
+  const [totalJobsCount, setTotalJobsCount] = useState(0);
 
   const [selectedJobTypes, setSelectedJobTypes] = useState([]);
   const [selectedExperience, setSelectedExperience] = useState([]);
@@ -123,20 +124,87 @@ const JobGridV3 = () => {
     }
   }, [location]);
 
+  // Handle category from URL query params
+  useEffect(() => {
+    if (categories.length > 0) {
+      const searchParams = new URLSearchParams(location.search);
+      const categoryId = searchParams.get("categoryId");
+      
+      if (categoryId) {
+        const category = categories.find(c => c.id.toString() === categoryId);
+        if (category) {
+          setActiveCategory(category.name);
+          setTempCategory(category.name);
+        }
+      }
+    }
+  }, [location.search, categories]);
+
+  // Enum Mappings
+  const JobTypeMapping = {
+    "FullTime": 1,
+    "PartTime": 2,
+    "HourlyContract": 3,
+    "FixedPrice": 4
+  };
+
+  const ExperienceMapping = {
+    "NoExperience": 1,
+    "Intermediate": 2,
+    "Expert": 3
+  };
+
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const response = await fetch(`${BASE_URL}/Jobs?page=1&take=100`);
+        const params = new URLSearchParams();
+        params.append("page", currentPage);
+        params.append("take", itemsPerPage);
+
+        if (searchTerm) params.append("Keyword", searchTerm);
+        
+        if (activeCategory) {
+          const category = categories.find(c => c.name === activeCategory);
+          if (category) params.append("CategoryId", category.id);
+        }
+
+        if (activeCountry) {
+          const country = countries.find(c => c.name === activeCountry);
+          if (country) params.append("CountryId", country.id);
+        }
+
+        if (activeCity) {
+          const city = cities.find(c => c.name === activeCity);
+          if (city) params.append("CityId", city.id);
+        }
+
+        selectedJobTypes.forEach(type => {
+          if (JobTypeMapping[type]) params.append("JobType", JobTypeMapping[type]);
+        });
+
+        selectedExperience.forEach(exp => {
+          if (ExperienceMapping[exp]) params.append("Experience", ExperienceMapping[exp]);
+        });
+
+        params.append("minSalary", salaryRange.min);
+        params.append("maxSalary", salaryRange.max);
+
+        // Sort param can be added if needed, defaulting to Newest in backend
+
+        const response = await fetch(`${BASE_URL}/Jobs?${params.toString()}`);
         if (response.ok) {
           const data = await response.json();
-          console.log("Fetched jobs:", data); // Debugging
-      if (Array.isArray(data)) {
-        setJobs(data);
-      } else if (data && data.items) {
-        setJobs(data.items);
-      } else {
-        setJobs([]);
-      }
+          console.log("Fetched jobs:", data);
+          if (data && data.items) {
+             setJobs(data.items);
+             setTotalJobsCount(data.totalCount);
+          } else if (Array.isArray(data)) {
+            setJobs(data);
+            setTotalJobsCount(data.length); // Fallback
+          } else {
+            setJobs([]);
+            setTotalJobsCount(0);
+          }
         } else {
           console.error("Failed to fetch jobs");
         }
@@ -145,6 +213,11 @@ const JobGridV3 = () => {
       }
     };
 
+    fetchJobs();
+  }, [currentPage, searchTerm, activeCategory, activeCountry, activeCity, selectedJobTypes, selectedExperience, salaryRange, categories, countries, cities]);
+
+  // Initial Data Fetch
+  useEffect(() => {
     const fetchCategories = async () => {
       try {
         const response = await fetch(`${BASE_URL}/Categories?page=1&take=100`);
@@ -187,7 +260,6 @@ const JobGridV3 = () => {
       }
     };
 
-    fetchJobs();
     fetchCategories();
     fetchCountries();
     fetchCities();
@@ -199,47 +271,9 @@ const JobGridV3 = () => {
     setActiveCategory(categoryInput);
   };
 
-  const filteredJobs = jobs.filter((job) => {
-    const term = searchTerm.toLowerCase();
-    const categoryTerm = activeCategory.toLowerCase();
+  // Removed client-side filtering, using backend response directly
+  const filteredJobs = jobs; 
 
-    const matchesSearch = 
-      job.name.toLowerCase().includes(term) ||
-      (job.expertise && job.expertise.toLowerCase().includes(term)) ||
-      (job.description && job.description.toLowerCase().includes(term)) ||
-      (job.categoryName && job.categoryName.toLowerCase().includes(term));
-
-    const matchesCategory = 
-      activeCategory === "" || 
-      (job.categoryName && job.categoryName.toLowerCase().includes(categoryTerm));
-
-    const matchesCountry = 
-      activeCountry === "" || 
-      (job.country && job.country.toLowerCase() === activeCountry.toLowerCase());
-
-    const matchesCity = 
-      activeCity === "" || 
-      (job.city && job.city.toLowerCase() === activeCity.toLowerCase());
-
-    // Job Type filter
-    const matchesJobType = 
-      selectedJobTypes.length === 0 || 
-      (job.jobType && selectedJobTypes.includes(job.jobType));
-
-    // Experience Level filter
-    const matchesExperience = 
-      selectedExperience.length === 0 || 
-      (job.expertise && selectedExperience.includes(job.expertise));
-
-    // Salary filter
-    // Assuming backend returns minSalary and maxSalary. If not, we might need to adjust.
-    // Based on GetJobItemDto: MinSalary, MaxSalary are ints.
-    const matchesSalary = 
-      (job.minSalary >= salaryRange.min) && 
-      (job.maxSalary <= salaryRange.max);
-
-    return matchesSearch && matchesCategory && matchesCountry && matchesCity && matchesJobType && matchesExperience && matchesSalary;
-  });
 
   // Reset pagination when filters change
   useEffect(() => {
@@ -266,10 +300,13 @@ const JobGridV3 = () => {
   const filteredCities = getFilteredCities();
 
   // Pagination logic
+  // Backend returns paginated data, so currentJobs is just the jobs array
+  const currentJobs = filteredJobs;
+  const totalPages = Math.ceil(totalJobsCount / itemsPerPage);
+  
+  // For display "Showing X to Y of Z"
   const indexOfLastJob = currentPage * itemsPerPage;
   const indexOfFirstJob = indexOfLastJob - itemsPerPage;
-  const currentJobs = filteredJobs.slice(indexOfFirstJob, indexOfLastJob);
-  const totalPages = Math.ceil(filteredJobs.length / itemsPerPage);
 
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
@@ -392,7 +429,7 @@ const JobGridV3 = () => {
                       <i className="bi bi-funnel"></i>
                       Filter
                     </button>
-                    <div className="total-job-found md-mt-10">All <span className="text-dark fw-500">{filteredJobs.length}</span> jobs found</div>
+                    <div className="total-job-found md-mt-10">All <span className="text-dark fw-500">{totalJobsCount}</span> jobs found</div>
                   </div>
                   <div className="d-flex justify-content-between align-items-center">
                     <div className="short-filter d-flex align-items-center">
@@ -412,7 +449,7 @@ const JobGridV3 = () => {
                   <div className="row">
                     {currentJobs.length > 0 ? (
                       currentJobs.map((job) => (
-                        <div className="col-lg-4 mb-30" key={job.id}>
+                        <div className="col-xl-3 col-lg-4 col-md-6 mb-30" key={job.id}>
                           <div className="job-list-two position-relative">
                             <Link to={`/job-details-v1/${job.id}`} className="logo"><img src="images/logo/media_22.png" alt="" className="m-auto" /></Link>
                             <div className="d-flex align-items-center mb-2">
@@ -479,7 +516,7 @@ const JobGridV3 = () => {
 
                 <div className="pt-30 lg-pt-20 d-sm-flex align-items-center justify-content-between">
                   <p className="m0 order-sm-last text-center text-sm-start xs-pb-20">
-                    Showing <span className="text-dark fw-500">{filteredJobs.length === 0 ? 0 : indexOfFirstJob + 1} to {Math.min(indexOfLastJob, filteredJobs.length)}</span> of <span className="text-dark fw-500">{filteredJobs.length}</span>
+                    Showing <span className="text-dark fw-500">{totalJobsCount === 0 ? 0 : indexOfFirstJob + 1} to {Math.min(indexOfLastJob, totalJobsCount)}</span> of <span className="text-dark fw-500">{totalJobsCount}</span>
                   </p>
                   {totalPages > 1 && (
                     <ul className="pagination-one d-flex align-items-center justify-content-center justify-content-sm-start style-none">

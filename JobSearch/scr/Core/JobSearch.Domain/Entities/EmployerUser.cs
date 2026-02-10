@@ -1,4 +1,5 @@
 ﻿using JobSearch.Domain.Entities;
+using JobSearch.Domain.Entities.BlogPage;
 using JobSearch.Domain.Entities.common;
 using System;
 using System.Collections.Generic;
@@ -24,6 +25,9 @@ namespace JobSearch.Domain.Entities
 
         public AppUser AppUser { get; set; }
         public string? AppUserId { get; set; }
+
+        public  ICollection<Blog> Blogs{ get; set; }
+
     }
 }
 //Employer - jobs, submit job, saved candidate, website, company size, about, adres location

@@ -1,6 +1,7 @@
 ﻿using JobSearch.Application.DTOs;
 using JobSearch.Application.DTOs.Job;
 using JobSearch.Application.Interfaces.Services;
+using JobSearch.Application.Queries;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -19,9 +20,9 @@ namespace JobSearch.API.Controllers
             _service = service;
         }
         [HttpGet]
-        public async Task<IActionResult> Get(int page,int take)
+        public async Task<IActionResult> Get([FromQuery] JobQuery query)
         {
-          return Ok(await _service.GetAllAsync(page,take));
+          return Ok(await _service.GetAllAsync(query));
         }
        [HttpGet("{id}")]
        public async Task<IActionResult> GetById(long? id)

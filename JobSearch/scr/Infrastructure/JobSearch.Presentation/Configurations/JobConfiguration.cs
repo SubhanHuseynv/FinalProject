@@ -47,7 +47,8 @@ namespace JobSearch.Persistence.Configurations
             .HasColumnType("tinyint");
 
 
-
+            builder.Property(j => j.EndDate)
+                .IsRequired();
         }
     }
 }

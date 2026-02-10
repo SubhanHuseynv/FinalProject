@@ -37,7 +37,7 @@ namespace JobSearch.API.Controllers
             return Created();
         }
         [HttpPut("{id}")]
-        public async Task<IActionResult> Put(long id, [FromBody] PutCategoryDto categoryDto)
+        public async Task<IActionResult> Put(long id, [FromForm] PutCategoryDto categoryDto)
         {
             await _service.UpdateAsync(categoryDto,id);
             return NoContent();

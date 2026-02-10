@@ -10,6 +10,7 @@ namespace JobSearch.Application.DTOs.Category
     public record GetCategoryDto(
         long Id,
         string Name,
+        string Image,
         ICollection<GetJobInCategoryDto> GetJobs
         );
    

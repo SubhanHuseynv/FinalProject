@@ -20,8 +20,8 @@ namespace JobSearch.Application.MappingProfile
             CreateMap<Category, GetCategoryDto>()
                 .ForCtorParam(nameof(GetCategoryDto.GetJobs), opt => opt.MapFrom(c => c.Jobs));
 
-            CreateMap<PostCategoryDto, Category>();
-            CreateMap<PutCategoryDto, Category>();
+            CreateMap<PutCategoryDto, Category>()
+                .ForMember(nameof(Category.Image),opt=>opt.Ignore());
         }
     }
 }

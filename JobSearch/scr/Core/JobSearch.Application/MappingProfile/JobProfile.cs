@@ -30,12 +30,14 @@ namespace JobSearch.Application.MappingProfile
                   .ForCtorParam(nameof(GetJobDto.City), opt => opt.MapFrom(j => j.Employer.City.Name))
                   .ForCtorParam(nameof(GetJobDto.CreatedAt), opt => opt.MapFrom(j => j.CreatedAt))
                    .ForCtorParam(nameof(GetJobDto.CreatedBy), opt => opt.MapFrom(j => j.Employer.AppUserId))
+                   .ForCtorParam(nameof(GetJobDto.EndedAt),opt=>opt.MapFrom(j=>j.EndDate))
                    .ForCtorParam(nameof(GetJobDto.getSkills), opt => opt.MapFrom(j => j.JobSkill
                   .Select(js => new GetSkillInJobDto(js.Skill.Id,js.Skill.Name))));
 
             CreateMap<PostJobDto, Job>()
                 .ForMember(nameof(Job.Type), opt => opt.MapFrom(c => c.JobType))
                 .ForMember(nameof(Job.CandidateJob),opt=>opt.Ignore())
+                .ForMember(nameof(Job.EndDate),opt=>opt.MapFrom(c=>c.EndedAt))
                 .ForMember(nameof(Job.CategoryId),opt=>opt.MapFrom(c=>c.CategoryId))
                 .ForMember(nameof(Job.JobSkill),opt=>opt.MapFrom(c=>c.SkillIds
                 .Select(si=>new JobSkill { SkillId=si})));
@@ -44,6 +46,7 @@ namespace JobSearch.Application.MappingProfile
             CreateMap<PutJobDto,Job>()
                 .ForMember(nameof(Job.Type), opt => opt.MapFrom(c => c.JobType))
                  .ForMember(nameof(Job.CandidateJob), opt => opt.Ignore())
+                 .ForMember(nameof(Job.EndDate), opt => opt.MapFrom(c => c.EndedAt))
                 .ForMember(nameof(Job.CategoryId), opt => opt.MapFrom(c => c.CategoryId))
                 .ForMember(j=>j.JobSkill, opt => opt.MapFrom(c => c.SkillIds
                 .Select(si => new JobSkill { SkillId = si })));

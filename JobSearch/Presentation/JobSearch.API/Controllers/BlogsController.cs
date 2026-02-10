@@ -1,5 +1,6 @@
 using JobSearch.Application.DTOs.BlogPage.Blog;
 using JobSearch.Application.Interfaces.Services.BlogPage;
+using JobSearch.Application.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -19,9 +20,9 @@ namespace JobSearch.API.Controllers
         //[Authorize(Roles ="Employer,Admin")]
         //[Authorize(Roles = "Admin")]
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery]BlogQuery query)
         {
-            return Ok(await _service.GetAllAsync());
+            return Ok(await _service.GetAllAsync(query));
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(long id)

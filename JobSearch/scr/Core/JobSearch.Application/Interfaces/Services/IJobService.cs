@@ -1,4 +1,5 @@
-﻿using JobSearch.Application.DTOs.Job;
+using JobSearch.Application.DTOs.Job;
+using JobSearch.Application.Queries;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +10,7 @@ namespace JobSearch.Application.Interfaces.Services
 {
     public interface IJobService
     {
-        Task<IReadOnlyList<GetJobItemDto>> GetAllAsync(int page=0,int take=0);
+        Task<GetJobsResponseDto> GetAllAsync(JobQuery query);
         Task<GetJobDto> GetByIdAsync(long id);
         Task CreateAsync(PostJobDto jobDto);
         Task UpdateAsync(long id, PutJobDto jobDto);

@@ -14,7 +14,8 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
         long CategoryId,
         ICollection<long> TagIds,
         IFormFile? MainPhoto,
-        List<IFormFile>? Additional
+        List<IFormFile>? Additional,
+         long EmployerUserId
         );
     
     

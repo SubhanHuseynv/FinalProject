@@ -42,6 +42,15 @@ namespace JobSearch.Application.Validators.JobValidators
                     .NotEmpty()
                     .GreaterThan(0);
 
+            RuleFor(j => j.EndedAt)
+                .Must(j => j > DateTime.UtcNow)
+                .WithMessage("Ended Time must be greater then Now")
+                .NotEmpty();
+
+            RuleFor(j => j)
+                 .Must(j => j.EndedAt >= DateTime.UtcNow.AddDays(1))
+                .WithMessage("Job must last at least 1 day");
+
             RuleFor(j => j.Responsibilities)
                 .NotEmpty();
             RuleFor(j => j.Benefits)

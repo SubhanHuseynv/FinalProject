@@ -167,41 +167,19 @@ const Header = () => {
                     <li className="nav-item">
                       <Link className="nav-link" to="/job-grid-v3" role="button" onClick={preserveBlogScroll}>Job</Link>
                     </li>
-                    <li className="nav-item dropdown mega-dropdown-sm">
+                    <li className="nav-item dropdown">
                       <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Explore
                       </a>
                       <ul className="dropdown-menu">
-                        <li className="row gx-1">
-                          <div className="col-md-4">
-                            <div className="menu-column">
-                              <h6 className="mega-menu-title">Candidates</h6>
-                              <ul className="style-none mega-dropdown-list">
-                                <li><Link to="/candidates-v1" className="dropdown-item"><span>Candidates V-1</span></Link></li>
-                                <li><Link to="/candidate-profile-v1" className="dropdown-item"><span>Candidates Details v-1</span></Link></li>
-                              </ul>
-                            </div> 
-                          </div>
-                          <div className="col-md-4">
-                            <div className="menu-column">
-                              <h6 className="mega-menu-title">Company</h6>
-                              <ul className="style-none mega-dropdown-list">
-                                <li><Link to="/company-v2" className="dropdown-item"><span>Company V-2</span></Link></li>
-                                <li><Link to="/company-details" className="dropdown-item"><span>Company Details</span></Link></li>
-                              </ul>
-                            </div> 
-                          </div>
-                          <div className="col-md-4">
-                            <div className="menu-column">
-                              <h6 className="mega-menu-title">Essential</h6>
-                              <ul className="style-none mega-dropdown-list">
-                                <li><Link to="/about-us" className="dropdown-item"><span>About Us</span></Link></li>
-                                <li><Link to="/faq" className="dropdown-item"><span>Faq's</span></Link></li>
-                                <li><Link to="/signup" className="dropdown-item"><span>Register</span></Link></li>
-                                <li><Link to="/404" className="dropdown-item"><span>404 Error</span></Link></li>
-                              </ul>
-                            </div> 
-                          </div>
-                        </li>
+                        <li><span className="dropdown-header text-uppercase fw-bold text-secondary" style={{fontSize: '12px', letterSpacing: '1px'}}>Jobs</span></li>
+                        <li><Link to="/job-grid-v3" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Jobs</Link></li>
+                        <li><Link to="/job-categories" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Job Categories</Link></li>
+                        <li><div className="dropdown-divider"></div></li>
+                        <li><span className="dropdown-header text-uppercase fw-bold text-secondary" style={{fontSize: '12px', letterSpacing: '1px'}}>Companies</span></li>
+                        <li><Link to="/company-v2" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Companies</Link></li>
+                        <li><div className="dropdown-divider"></div></li>
+                        <li><span className="dropdown-header text-uppercase fw-bold text-secondary" style={{fontSize: '12px', letterSpacing: '1px'}}>Candidates</span></li>
+                        <li><Link to="/candidates-v1" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Candidates <span className="text-danger ms-1" style={{fontSize: '12px'}}>(Preview)</span></Link></li>
                       </ul>
                     </li>
                     <li className="nav-item">

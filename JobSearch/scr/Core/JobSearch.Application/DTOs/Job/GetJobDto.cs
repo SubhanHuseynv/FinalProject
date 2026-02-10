@@ -1,4 +1,4 @@
-﻿﻿﻿﻿using JobSearch.Application.DTOs.Skill;
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿using JobSearch.Application.DTOs.Skill;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +11,7 @@ namespace JobSearch.Application.DTOs.Job
         string Name,
         string Description,
         DateTime CreatedAt,
+        DateTime EndedAt,
         string CreatedBy,
         string Range,
         int minSalary,

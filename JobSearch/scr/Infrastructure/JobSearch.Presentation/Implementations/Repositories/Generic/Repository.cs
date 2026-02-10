@@ -1,4 +1,5 @@
-﻿using JobSearch.Application.Interfaces.Repositories;
+using JobSearch.Application.Interfaces.Repositories;
+using JobSearch.Application.Utilities.Enums;
 using JobSearch.Domain.Entities.common;
 using JobSearch.Persistence.Contexts;
 using Microsoft.EntityFrameworkCore;
@@ -25,29 +26,32 @@ namespace JobSearch.Persistence.Implementations.Repository
 
         //includes basqa neler var idi : filter, sorting ,paging
         public async Task <IReadOnlyList<T>> GetAllAsync(
-            Expression<Func<T, bool>>? filter,
-            Expression<Func<T, object>>? sort,
-            int page,
-            int take,
+            List<Expression<Func<T, bool>>>? filters=null,
+            Expression<Func<T, object>>? sort = null,
+            int page=1,
+            int take=18,
             bool isDesc=false,
             params string[] includes
             )
         {
             IQueryable<T> query = _dbset.AsNoTracking();
-            if(filter is not null)
+
+            if(filters is not null && filters.Count > 0)
             {
-                query=query.Where(filter);
+                foreach (var filter in filters)
+                {
+                        query = query.Where(filter);
+                }
             }
             if(sort is not null)
             {
                 if (!isDesc)
-                {
-                  query=query.OrderBy(sort);
-                }
+                { query = query.OrderBy(sort); }
                 else
-                {   
+                {
                     query = query.OrderByDescending(sort);
                 }
+
             }
             //mes: 3 e vurduqda 3*take gedecey qalanlar gelecey ama 
             //skip 3 yazdiqda 3 de skip edir
@@ -65,6 +69,21 @@ namespace JobSearch.Persistence.Implementations.Repository
 
            return await query.ToListAsync();
         }
+
+        public async Task<int> GetCountAsync(List<Expression<Func<T, bool>>>? filters = null)
+        {
+            IQueryable<T> query = _dbset.AsNoTracking();
+
+            if (filters is not null && filters.Count > 0)
+            {
+                foreach (var filter in filters)
+                {
+                    query = query.Where(filter);
+                }
+            }
+            return await query.CountAsync();
+        }
+
         public async Task<T> GetByIdAsync(long id, params string[] includes)
         {
             IQueryable<T> query = _dbset;

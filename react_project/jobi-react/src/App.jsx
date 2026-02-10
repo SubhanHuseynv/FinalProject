@@ -14,6 +14,7 @@ import CompanyV2 from './pages/CompanyV2';
 import JobListV1 from './pages/JobListV1';
 import JobGridV3 from './pages/JobGridV3';
 import JobDetailsV1 from './pages/JobDetailsV1';
+import JobCategories from './pages/JobCategories';
 import Signup from './pages/Signup';
 import NotFound from './pages/NotFound';
 import './App.css';
@@ -35,6 +36,7 @@ function App() {
           <Route path="company-v2" element={<CompanyV2 />} />
           <Route path="job-list-v1" element={<JobListV1 />} />
           <Route path="job-grid-v3" element={<JobGridV3 />} />
+          <Route path="job-categories" element={<JobCategories />} />
           <Route path="job-details-v1/:id" element={<JobDetailsV1 />} />
           <Route path="signup" element={<Signup />} />
           <Route path="*" element={<NotFound />} />

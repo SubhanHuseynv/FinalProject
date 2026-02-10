@@ -203,6 +203,57 @@
         "tags": [
           "Blogs"
         ],
+        "parameters": [
+          {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "CategoryId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "TagIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          },
+          {
+            "name": "Sort",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/BlogSort"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -246,6 +297,10 @@
                       "type": "string",
                       "format": "binary"
                     }
+                  },
+                  "EmployerUserId": {
+                    "type": "integer",
+                    "format": "int64"
                   }
                 }
               },
@@ -266,6 +321,9 @@
                   "style": "form"
                 },
                 "Additional": {
+                  "style": "form"
+                },
+                "EmployerUserId": {
                   "style": "form"
                 }
               }
@@ -349,6 +407,10 @@
                       "type": "string",
                       "format": "binary"
                     }
+                  },
+                  "EmployerUserId": {
+                    "type": "integer",
+                    "format": "int64"
                   }
                 }
               },
@@ -369,6 +431,9 @@
                   "style": "form"
                 },
                 "Additional": {
+                  "style": "form"
+                },
+                "EmployerUserId": {
                   "style": "form"
                 }
               }
@@ -570,11 +635,18 @@
                 "properties": {
                   "Name": {
                     "type": "string"
+                  },
+                  "Image": {
+                    "type": "string",
+                    "format": "binary"
                   }
                 }
               },
               "encoding": {
                 "Name": {
+                  "style": "form"
+                },
+                "Image": {
                   "style": "form"
                 }
               }
@@ -627,19 +699,26 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/PutCategoryDto"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutCategoryDto"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutCategoryDto"
+                "type": "object",
+                "properties": {
+                  "Name": {
+                    "type": "string"
+                  },
+                  "Image": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "Name": {
+                  "style": "form"
+                },
+                "Image": {
+                  "style": "form"
+                }
               }
             }
           }
@@ -1121,6 +1200,59 @@
         ],
         "parameters": [
           {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "CategoryId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "JobType",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          },
+          {
+            "name": "Experience",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          },
+          {
+            "name": "CountryId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "CityId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -1134,6 +1266,29 @@
             "schema": {
               "type": "integer",
               "format": "int32"
+            }
+          },
+          {
+            "name": "minSalary",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "maxSalary",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Sort",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/JobSort"
             }
           }
         ],
@@ -1658,6 +1813,14 @@
   },
   "components": {
     "schemas": {
+      "BlogSort": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
       "GetCandidateInRegisterDto": {
         "type": "object",
         "properties": {
@@ -1688,6 +1851,16 @@
           }
         },
         "additionalProperties": false
+      },
+      "JobSort": {
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "type": "integer",
+        "format": "int32"
       },
       "PostCityDto": {
         "type": "object",
@@ -1756,6 +1929,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "benefits": {
             "type": "array",
             "items": {
@@ -1799,16 +1976,6 @@
         "additionalProperties": false
       },
       "PostTagDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PutCategoryDto": {
         "type": "object",
         "properties": {
           "name": {
@@ -1884,6 +2051,10 @@
           "employerUserId": {
             "type": "integer",
             "format": "int64"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
           },
           "benefits": {
             "type": "array",

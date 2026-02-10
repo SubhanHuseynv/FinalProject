@@ -17,6 +17,7 @@ namespace JobSearch.Application.DTOs.Job
         int Experience,
         long CategoryId,
         long EmployerUserId,
+        DateTime EndedAt,
         List<string> Benefits,
         List<string> RequiredSkills,
         List<string> Responsibilities,
