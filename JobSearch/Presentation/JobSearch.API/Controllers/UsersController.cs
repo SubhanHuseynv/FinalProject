@@ -17,9 +17,9 @@ namespace JobSearch.API.Controllers
             _userManager = userManager;
         }
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll(int page,int take)
         {
-            return Ok(await _userManager.GetAllUsersAsync());
+            return Ok(await _userManager.GetAllUsersAsync(page,take));
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(string id)

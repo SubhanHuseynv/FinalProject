@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "8cH7PjPrRv4=",
+  "dgSpecHash": "cYZ0JRv2Wmk=",
   "success": true,
-  "projectFilePath": "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj",
+  "projectFilePath": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\TTS\\.nuget\\packages\\automapper\\14.0.0\\automapper.14.0.0.nupkg.sha512",
     "C:\\Users\\TTS\\.nuget\\packages\\fluentvalidation\\12.1.1\\fluentvalidation.12.1.1.nupkg.sha512",

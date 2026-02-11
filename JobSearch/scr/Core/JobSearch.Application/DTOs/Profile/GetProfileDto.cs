@@ -6,10 +6,9 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Profil
 {
-    public record GetProfilDto
+    public record GetProfileDto
     (
         string Name,
-        string? Surname,
         string Username,
         string Email,
         string Profil,

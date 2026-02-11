@@ -889,7 +889,7 @@
   {
     "ContainingType": "JobSearch.API.Controllers.ProfileController",
     "Method": "GetMe",
-    "RelativePath": "me/Profile/id",
+    "RelativePath": "Profile/me/{id}",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
@@ -897,7 +897,28 @@
       {
         "Name": "id",
         "Type": "System.String",
-        "IsRequired": false
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.ProfileController",
+    "Method": "Update",
+    "RelativePath": "Profile/me/{id}",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "profilDto",
+        "Type": "JobSearch.Application.DTOs.Profil.UpdateProfilDto",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": []
@@ -1088,7 +1109,18 @@
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
-    "Parameters": [],
+    "Parameters": [
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "take",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
     "ReturnTypes": []
   },
   {

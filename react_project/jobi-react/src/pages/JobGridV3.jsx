@@ -30,6 +30,16 @@ const JobGridV3 = () => {
   const [activeCountry, setActiveCountry] = useState("");
   const [activeCity, setActiveCity] = useState("");
   
+  // Sort state
+  const [sort, setSort] = useState(0); // 0: Newest
+  const [isSortOpen, setIsSortOpen] = useState(false);
+  const sortOptions = [
+    { value: 0, label: "Newest" },
+    { value: 1, label: "Oldest" },
+    { value: 2, label: "Lowest Salary" },
+    { value: 3, label: "Highest Salary" }
+  ];
+  
   // Custom dropdown state
   const [isModalCategoryOpen, setIsModalCategoryOpen] = useState(false);
   const [modalVisibleCount, setModalVisibleCount] = useState(10);
@@ -188,6 +198,7 @@ const JobGridV3 = () => {
 
         params.append("minSalary", salaryRange.min);
         params.append("maxSalary", salaryRange.max);
+        params.append("Sort", sort);
 
         // Sort param can be added if needed, defaulting to Newest in backend
 
@@ -214,7 +225,7 @@ const JobGridV3 = () => {
     };
 
     fetchJobs();
-  }, [currentPage, searchTerm, activeCategory, activeCountry, activeCity, selectedJobTypes, selectedExperience, salaryRange, categories, countries, cities]);
+  }, [currentPage, searchTerm, activeCategory, activeCountry, activeCity, selectedJobTypes, selectedExperience, salaryRange, sort, categories, countries, cities]);
 
   // Initial Data Fetch
   useEffect(() => {
@@ -433,12 +444,26 @@ const JobGridV3 = () => {
                   </div>
                   <div className="d-flex justify-content-between align-items-center">
                     <div className="short-filter d-flex align-items-center">
-                      <div className="text-dark fw-500 me-2">Short:</div>
-                      <select className="nice-select">
-                        <option value="0">Latest</option>
-                        <option value="1">Category</option>
-                        <option value="2">Job Type</option>
-                      </select>
+                      <div className="text-dark fw-500 me-2">Short by:</div>
+                      <div 
+                        className={`nice-select ${isSortOpen ? 'open' : ''}`} 
+                        tabIndex="0"
+                        onClick={() => setIsSortOpen(!isSortOpen)}
+                        onBlur={() => setTimeout(() => setIsSortOpen(false), 200)}
+                      >
+                         <span className="current">{sortOptions.find(o => o.value === sort)?.label}</span>
+                         <ul className="list">
+                            {sortOptions.map(option => (
+                               <li 
+                                 key={option.value} 
+                                 className={`option ${sort === option.value ? 'selected focus' : ''}`}
+                                 onClick={() => setSort(option.value)}
+                               >
+                                 {option.label}
+                               </li>
+                            ))}
+                         </ul>
+                      </div>
                     </div>
                     <button className="style-changer-btn text-center rounded-circle tran3s ms-2 grid-btn active" title="Active Grid"><i className="bi bi-grid"></i></button>
                   </div>
@@ -449,16 +474,16 @@ const JobGridV3 = () => {
                   <div className="row">
                     {currentJobs.length > 0 ? (
                       currentJobs.map((job) => (
-                        <div className="col-xl-3 col-lg-4 col-md-6 mb-30" key={job.id}>
+                        <div className="col-xl-4 col-lg-4 col-md-6 mb-30" key={job.id}>
                           <div className="job-list-two position-relative">
                             <Link to={`/job-details-v1/${job.id}`} className="logo"><img src="images/logo/media_22.png" alt="" className="m-auto" /></Link>
                             <div className="d-flex align-items-center mb-2">
                               <Link to={`/job-details-v1/${job.id}`} className="job-duration fw-500 me-2" style={{ 
                                 color: '#005500', 
                                 background: 'rgba(0, 85, 0, 0.05)', 
-                                padding: '5px 15px', 
+                                padding: '3px 10px', 
                                 borderRadius: '30px', 
-                                fontSize: '16px', 
+                                fontSize: '13px', 
                                 display: 'inline-block' 
                               }}>
                                 {job.expertise}
@@ -466,9 +491,9 @@ const JobGridV3 = () => {
                               <Link to={`/job-details-v1/${job.id}`} className="job-duration fw-500" style={{ 
                                 color: '#ff0000', 
                                 background: 'rgba(255, 0, 0, 0.05)', 
-                                padding: '5px 15px', 
+                                padding: '3px 10px', 
                                 borderRadius: '30px', 
-                                fontSize: '16px', 
+                                fontSize: '13px', 
                                 display: 'inline-block' 
                               }}>
                                 {job.jobType}
@@ -479,7 +504,7 @@ const JobGridV3 = () => {
                                 to={`/job-details-v1/${job.id}`} 
                                 className="title fw-500 tran3s" 
                                 style={{ 
-                                  fontSize: '34px', 
+                                  fontSize: '22px', 
                                   color: '#000',
                                   display: '-webkit-box',
                                   WebkitLineClamp: '2',
@@ -493,16 +518,16 @@ const JobGridV3 = () => {
                                 {job.name}
                               </Link>
                             </div>
-                            <div className="job-salary" style={{ fontSize: '18px' }}>
-                              <span className="fw-500 text-dark" style={{ fontSize: '20px' }}>${job.minSalary}-${job.maxSalary}</span> / {job.range}
+                            <div className="job-salary" style={{ fontSize: '16px' }}>
+                              <span className="fw-500 text-dark" style={{ fontSize: '18px' }}>${job.minSalary}-${job.maxSalary}</span> / {job.range}
                             </div>
                             <div className="d-flex align-items-center justify-content-between mt-auto">
                               <div className="job-location">
-                                <Link to={`/job-details-v1/${job.id}`} style={{ fontSize: '18px' }}>
+                                <Link to={`/job-details-v1/${job.id}`} style={{ fontSize: '14px' }}>
                                   {job.country}, {job.city}
                                 </Link>
                               </div>
-                              <Link to={`/job-details-v1/${job.id}`} className="apply-btn text-center tran3s" style={{ fontSize: '16px' }}>APPLY</Link>
+                              <Link to={`/job-details-v1/${job.id}`} className="apply-btn text-center tran3s" style={{ fontSize: '14px' }}>APPLY</Link>
                             </div>
                           </div>
                         </div>

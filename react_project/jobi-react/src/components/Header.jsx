@@ -1,7 +1,59 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+const BASE_URL = "http://localhost:5183";
+
+// Smart mapping for icons, colors and groups based on keywords - GREEN THEME
+const getCategoryStyle = (name) => {
+  const lowerName = name.toLowerCase();
+  
+  if (lowerName.includes('developer') || lowerName.includes('software') || lowerName.includes('engineer')) {
+    return { icon: 'bi-code-slash', color: '#005500', bg: 'rgba(0, 85, 0, 0.1)' };
+  }
+  if (lowerName.includes('design') || lowerName.includes('ui') || lowerName.includes('ux') || lowerName.includes('art')) {
+    return { icon: 'bi-palette', color: '#2E8B57', bg: 'rgba(46, 139, 87, 0.1)' };
+  }
+  if (lowerName.includes('market') || lowerName.includes('sales') || lowerName.includes('business')) {
+    return { icon: 'bi-graph-up-arrow', color: '#3CB371', bg: 'rgba(60, 179, 113, 0.1)' };
+  }
+  if (lowerName.includes('data') || lowerName.includes('analyst')) {
+    return { icon: 'bi-bar-chart-fill', color: '#228B22', bg: 'rgba(34, 139, 34, 0.1)' };
+  }
+  if (lowerName.includes('manager') || lowerName.includes('lead')) {
+    return { icon: 'bi-people-fill', color: '#006400', bg: 'rgba(0, 100, 0, 0.1)' };
+  }
+  if (lowerName.includes('support') || lowerName.includes('help')) {
+    return { icon: 'bi-headset', color: '#66CDAA', bg: 'rgba(102, 205, 170, 0.1)' };
+  }
+  
+  // Default
+  return { icon: 'bi-briefcase', color: '#556B2F', bg: 'rgba(85, 107, 47, 0.1)' };
+};
+
 const Header = () => {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch(`${BASE_URL}/Categories?page=1&take=6`);
+        if (response.ok) {
+          const data = await response.json();
+          // Map styles to categories
+          const styledCategories = data.map(cat => ({
+            ...cat,
+            style: getCategoryStyle(cat.name)
+          }));
+          setCategories(styledCategories);
+        }
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
   const openRegisterModal = (e) => {
     e.preventDefault();
     if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
@@ -84,66 +136,72 @@ const Header = () => {
                       <ul className="dropdown-menu category-dropdown">
                         <li className="row gx-0">
                           <div className="col-lg-6">
-                            <Link to="/job-grid-v3" className="item d-flex align-items-center">
-                              <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s">
-                                <img src="/images/icon/icon_63.svg" alt="" className="lazy-img" />
-                              </div>
-                              <div className="ps-3 flex-fill">
-                                <div className="fw-500 text-dark">UI/UX Design</div>
-                                <div className="job-count">12k+ Jobs</div>
-                              </div>
-                            </Link>
-                            <Link to="/job-grid-v3" className="item d-flex align-items-center">
-                              <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s">
-                                <img src="/images/icon/icon_64.svg" alt="" className="lazy-img" />
-                              </div>
-                              <div className="ps-3 flex-fill">
-                                <div className="fw-500 text-dark">Development</div>
-                                <div className="job-count">7k+ Jobs</div>
-                              </div>
-                            </Link>
-                            <Link to="/job-grid-v3" className="item d-flex align-items-center">
-                              <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s">
-                                <img src="/images/icon/icon_65.svg" alt="" className="lazy-img" />
-                              </div>
-                              <div className="ps-3 flex-fill">
-                                <div className="fw-500 text-dark">Telemarketing</div>
-                                <div className="job-count">310+ Jobs</div>
-                              </div>
-                            </Link>
+                            {categories.slice(0, 3).map((cat) => (
+                               <Link to={`/job-grid-v3?categoryId=${cat.id}`} className="item d-flex align-items-center" key={cat.id}>
+                                 <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s" style={{backgroundColor: cat.style.bg, overflow: 'hidden'}}>
+                                    {cat.image ? (
+                                      <img 
+                                        src={`${BASE_URL}/assets/images/jobCategories/${cat.image}`} 
+                                        alt={cat.name} 
+                                        className="lazy-img" 
+                                        style={{width: '100%', height: '100%', objectFit: 'cover'}}
+                                        onError={(e) => {
+                                          e.target.style.display = 'none';
+                                          e.target.nextSibling.style.display = 'block';
+                                        }}
+                                      />
+                                    ) : null}
+                                    <i 
+                                      className={`bi ${cat.style.icon}`} 
+                                      style={{
+                                        color: cat.style.color, 
+                                        fontSize: '20px',
+                                        display: cat.image ? 'none' : 'block'
+                                      }}
+                                    ></i>
+                                 </div>
+                                 <div className="ps-3 flex-fill" style={{minWidth: 0}}>
+                                   <div className="fw-500 text-dark text-truncate">{cat.name}</div>
+                                   <div className="job-count">{cat.jobCount} Jobs</div>
+                                 </div>
+                               </Link>
+                             ))}
                           </div>
                           <div className="col-lg-6">
-                            <Link to="/job-grid-v3" className="item d-flex align-items-center">
-                              <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s">
-                                <img src="/images/icon/icon_68.svg" alt="" className="lazy-img" />
-                              </div>
-                              <div className="ps-3 flex-fill">
-                                <div className="fw-500 text-dark">Marketing</div>
-                                <div className="job-count">420+ Jobs</div>
-                              </div>
-                            </Link>
-                            <Link to="/job-grid-v3" className="item d-flex align-items-center">
-                              <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s">
-                                <img src="/images/icon/icon_66.svg" alt="" className="lazy-img" />
-                              </div>
-                              <div className="ps-3 flex-fill">
-                                <div className="fw-500 text-dark">Editing</div>
-                                <div className="job-count">3k+ Jobs</div>
-                              </div>
-                            </Link>
-                            <Link to="/job-grid-v3" className="item d-flex align-items-center">
-                              <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s">
-                                <img src="/images/icon/icon_67.svg" alt="" className="lazy-img" />
-                              </div>
-                              <div className="ps-3 flex-fill">
-                                <div className="fw-500 text-dark">Finance Accounting</div>
-                                <div className="job-count">150+ Jobs</div>
-                              </div>
-                            </Link>
+                            {categories.slice(3, 6).map((cat) => (
+                               <Link to={`/job-grid-v3?categoryId=${cat.id}`} className="item d-flex align-items-center" key={cat.id}>
+                                 <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s" style={{backgroundColor: cat.style.bg, overflow: 'hidden'}}>
+                                    {cat.image ? (
+                                      <img 
+                                        src={`${BASE_URL}/assets/images/jobCategories/${cat.image}`} 
+                                        alt={cat.name} 
+                                        className="lazy-img" 
+                                        style={{width: '100%', height: '100%', objectFit: 'cover'}}
+                                        onError={(e) => {
+                                          e.target.style.display = 'none';
+                                          e.target.nextSibling.style.display = 'block';
+                                        }}
+                                      />
+                                    ) : null}
+                                    <i 
+                                      className={`bi ${cat.style.icon}`} 
+                                      style={{
+                                        color: cat.style.color, 
+                                        fontSize: '20px',
+                                        display: cat.image ? 'none' : 'block'
+                                      }}
+                                    ></i>
+                                 </div>
+                                 <div className="ps-3 flex-fill" style={{minWidth: 0}}>
+                                   <div className="fw-500 text-dark text-truncate">{cat.name}</div>
+                                   <div className="job-count">{cat.jobCount} Jobs</div>
+                                 </div>
+                               </Link>
+                             ))}
                           </div>
                         </li>
                         <li>
-                          <Link to="/job-grid-v3" className="explore-all-btn d-flex align-items-center justify-content-between tran3s">
+                          <Link to="/job-categories" className="explore-all-btn d-flex align-items-center justify-content-between tran3s">
                             <span className="fw-500">Explore all fields</span>
                             <span className="icon"><i className="bi bi-chevron-right"></i></span>
                           </Link>

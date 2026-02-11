@@ -12,6 +12,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+
+//UserManager de esasen admin in idaresi ucun yaradiliib, ve burda cox funksianalliq yoxdur sade
+//sadece butun  userleri gore biler ve onlarin username,name ve surname, rollarin deyismek 
+//bacariqlarina malikdri.
 namespace JobSearch.Persistence.Implementations.Services
 {
     internal class UserManager : IUserManager
@@ -32,19 +36,23 @@ namespace JobSearch.Persistence.Implementations.Services
             _roleManager = roleManager;
             _context = context;
         }
-        public async Task<IReadOnlyList<GetUserItemDto>> GetAllUsersAsync()
+        public async Task<IReadOnlyList<GetUserItemDto>> GetAllUsersAsync(int page=0,int take=0)
         {
-            IReadOnlyList<AppUser> users = await _userManager.Users
-                        .ToListAsync();
-
-            return users.Select(u => new GetUserItemDto(
-                Id: u.Id,
-                 Name: u.Name,
-                 Surname: u.Surname,
-                 Profile: u.Profile,
-                 Email: u.Email,
-                 Username: u.UserName
-                 )).ToList();
+            IQueryable<AppUser> users = _userManager.Users.AsNoTracking();
+            if(page > 0 && take > 0)
+            {
+              users =  users.Skip((page-1)*take).Take(take);
+            }            
+            
+            
+            return await users.Select(u => new GetUserItemDto {
+                Id= u.Id,
+                 Name= u.Name,
+                 Surname= u.Surname,
+                 Profile= u.Profile,
+                 Email= u.Email,
+                 Username= u.UserName
+                 }).ToListAsync();
 
 
         }
@@ -114,7 +122,6 @@ namespace JobSearch.Persistence.Implementations.Services
             
 
             await _userManager.SetUserNameAsync(user, userDto.Username);
-
             user.Name = userDto.Name;
             if (userDto.Surname is not null)
                 user.Surname = userDto.Surname;

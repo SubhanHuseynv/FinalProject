@@ -1,5 +1,6 @@
 ﻿using JobSearch.Domain.Entities.common;
 using JobSearch.Domain.Entities.Resume;
+using JobSearch.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,8 +11,12 @@ namespace JobSearch.Domain.Entities
 {
     public class CandidateUser : BaseAccountable
     {
-        public string Headline { get; set; }
+        public string? Headline { get; set; }
         public bool IsShown { get; set; } = false;
+        public int? minExpectedSalary { get; set; }
+        public int? maxExpectedSalary { get; set; }
+        public int? Age { get; set; }
+        public Gender? Gender { get; set; }
 
         //relations
 
@@ -22,5 +27,10 @@ namespace JobSearch.Domain.Entities
 
         public AppUser AppUser { get; set; }
         public string AppUserId { get; set; }
+
+        public long? CityId { get; set; }
+        public City City { get; set; }
+
+        public ICollection<CandidateSkill> CandidateSkills { get; set; }
     }
 }

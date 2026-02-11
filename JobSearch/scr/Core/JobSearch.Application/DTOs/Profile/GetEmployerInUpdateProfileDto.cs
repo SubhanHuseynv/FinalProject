@@ -6,9 +6,12 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Profil
 {
-    public record GetCandidateInProfileDto(
-         string Headline,bool IsShown
+    public record GetEmployerInUpdateProfileDto
+    (
+        string About,
+        int CompanySize,
+        string? Addres,
+        string? MapAddress,
+        int CityId
         );
-    
-    
 }

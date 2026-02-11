@@ -8,7 +8,7 @@ namespace JobSearch.Domain.Enums
 {
     public enum Gender
     {
-        Male,
-        Female
+        Male=1,
+        Female=2
     }
 }

@@ -15,7 +15,7 @@
 //    {
 //        public UserManagerProfile()
 //        {
-//            CreateMap<GetUserDto, AppUser>();
+//            //CreateMap<GetUserDto, AppUser>();
 
 
 

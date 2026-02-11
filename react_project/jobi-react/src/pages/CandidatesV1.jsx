@@ -59,8 +59,8 @@ const CandidatesV1 = () => {
             </div>
           </div>
         </div>
-        <img src="/images/lazy.svg" data-src="/images/shape/shape_02.svg" alt="" className="lazy-img shapes shape_01" />
-        <img src="/images/lazy.svg" data-src="/images/shape/shape_03.svg" alt="" className="lazy-img shapes shape_02" />
+        <img src="/images/shape/shape_02.svg" alt="" className="shapes shape_01" />
+        <img src="/images/shape/shape_03.svg" alt="" className="shapes shape_02" />
       </div>
 
       <section className="candidates-profile pt-110 lg-pt-80 pb-160 xl-pb-150 lg-pb-80">
@@ -175,7 +175,7 @@ const CandidatesV1 = () => {
                     <div className="col-xxl-4 col-sm-6 d-flex">
                       <div className="candidate-profile-card favourite text-center grid-layout mb-25">
                         <a href="#" className="save-btn tran3s"><i className="bi bi-heart"></i></a>
-                        <div className="cadidate-avatar online position-relative d-block m-auto"><Link to="/candidate-profile-v1" className="rounded-circle"><img src="/images/lazy.svg" data-src="/images/candidates/img_01.jpg" alt="" className="lazy-img rounded-circle" /></Link></div>
+                        <div className="cadidate-avatar online position-relative d-block m-auto"><Link to="/candidate-profile-v1" className="rounded-circle"><img src="/images/candidates/img_01.jpg" alt="" className="rounded-circle" /></Link></div>
                         <h4 className="candidate-name mt-15 mb-0"><Link to="/candidate-profile-v1" className="tran3s">Julia Ark</Link></h4>
                         <div className="candidate-post">Graphic Designer</div>
                         <ul className="cadidate-skills style-none d-flex flex-wrap align-items-center justify-content-center justify-content-md-between pt-30 sm-pt-20 pb-10">
@@ -212,7 +212,7 @@ const CandidatesV1 = () => {
                     <div className="col-xxl-4 col-sm-6 d-flex">
                         <div className="candidate-profile-card text-center grid-layout mb-25">
                             <a href="#" className="save-btn tran3s"><i className="bi bi-heart"></i></a>
-                            <div className="cadidate-avatar position-relative d-block m-auto"><Link to="/candidate-profile-v1" className="rounded-circle"><img src="/images/lazy.svg" data-src="/images/candidates/img_02.jpg" alt="" className="lazy-img rounded-circle" /></Link></div>
+                            <div className="cadidate-avatar position-relative d-block m-auto"><Link to="/candidate-profile-v1" className="rounded-circle"><img src="/images/candidates/img_02.jpg" alt="" className="rounded-circle" /></Link></div>
                             <h4 className="candidate-name mt-15 mb-0"><Link to="/candidate-profile-v1" className="tran3s">Juan Marko</Link></h4>
                             <div className="candidate-post">Javascript Developer</div>
                             <ul className="cadidate-skills style-none d-flex flex-wrap align-items-center justify-content-center justify-content-md-between pt-30 sm-pt-20 pb-10">
@@ -249,7 +249,7 @@ const CandidatesV1 = () => {
                     <div className="col-xxl-4 col-sm-6 d-flex">
                         <div className="candidate-profile-card favourite text-center grid-layout mb-25">
                             <a href="#" className="save-btn tran3s"><i className="bi bi-heart"></i></a>
-                            <div className="cadidate-avatar position-relative d-block m-auto"><Link to="/candidate-profile-v1" className="rounded-circle"><img src="/images/lazy.svg" data-src="/images/candidates/img_03.jpg" alt="" className="lazy-img rounded-circle" /></Link></div>
+                            <div className="cadidate-avatar position-relative d-block m-auto"><Link to="/candidate-profile-v1" className="rounded-circle"><img src="/images/candidates/img_03.jpg" alt="" className="rounded-circle" /></Link></div>
                             <h4 className="candidate-name mt-15 mb-0"><Link to="/candidate-profile-v1" className="tran3s">Rashed ka</Link></h4>
                             <div className="candidate-post">UI/UX Designer</div>
                             <ul className="cadidate-skills style-none d-flex flex-wrap align-items-center justify-content-center justify-content-md-between pt-30 sm-pt-20 pb-10">

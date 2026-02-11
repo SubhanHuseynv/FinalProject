@@ -1,14 +1,63 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+const BASE_URL = "http://localhost:5183";
+
+// Smart mapping for icons, colors and groups based on keywords - GREEN THEME
+const getCategoryStyle = (name) => {
+  const lowerName = name.toLowerCase();
+  
+  if (lowerName.includes('developer') || lowerName.includes('software') || lowerName.includes('engineer')) {
+    return { icon: 'bi-code-slash', color: '#005500', bg: 'rgba(0, 85, 0, 0.1)' };
+  }
+  if (lowerName.includes('design') || lowerName.includes('ui') || lowerName.includes('ux') || lowerName.includes('art')) {
+    return { icon: 'bi-palette', color: '#2E8B57', bg: 'rgba(46, 139, 87, 0.1)' };
+  }
+  if (lowerName.includes('market') || lowerName.includes('sales') || lowerName.includes('business')) {
+    return { icon: 'bi-graph-up-arrow', color: '#3CB371', bg: 'rgba(60, 179, 113, 0.1)' };
+  }
+  if (lowerName.includes('data') || lowerName.includes('analyst')) {
+    return { icon: 'bi-bar-chart-fill', color: '#228B22', bg: 'rgba(34, 139, 34, 0.1)' };
+  }
+  if (lowerName.includes('manager') || lowerName.includes('lead')) {
+    return { icon: 'bi-people-fill', color: '#006400', bg: 'rgba(0, 100, 0, 0.1)' };
+  }
+  if (lowerName.includes('support') || lowerName.includes('help')) {
+    return { icon: 'bi-headset', color: '#66CDAA', bg: 'rgba(102, 205, 170, 0.1)' };
+  }
+  
+  // Default
+  return { icon: 'bi-briefcase', color: '#556B2F', bg: 'rgba(85, 107, 47, 0.1)' };
+};
+
 const Home = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [categories, setCategories] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     }
+
+    const fetchCategories = async () => {
+       try {
+         const response = await fetch(`${BASE_URL}/Categories?page=1&take=6`);
+         if (response.ok) {
+           const data = await response.json();
+           // Map styles to categories
+           const styledCategories = data.map(cat => ({
+             ...cat,
+             style: getCategoryStyle(cat.name)
+           }));
+           setCategories(styledCategories);
+         }
+       } catch (error) {
+         console.error("Error fetching categories:", error);
+       }
+     };
+
+    fetchCategories();
   }, []);
 
   const handleSearch = (e) => {
@@ -107,58 +156,42 @@ const Home = () => {
             </div>
           </div>
           <div className="card-wrapper row justify-content-center mt-75 lg-mt-40 md-mt-10">
-            <div className="card-style-one text-center mt-20 wow fadeInUp">
-              <Link to="/job-grid-v3" state={{ scrollTop: true }} className="bg wrapper active">
-                <div className="icon d-flex align-items-center justify-content-center"><img src="/images/icon/icon_01.svg" alt="" className="lazy-img" /></div>
-                <div className="title fw-500">UI/UX Design</div>
-                <div className="total-job">12k+ Jobs</div>
-              </Link>
-            </div>
-            {/* /.card-style-one */}
-            <div className="card-style-one text-center mt-20 wow fadeInUp" data-wow-delay="0.1s">
-              <Link to="/job-grid-v3" state={{ scrollTop: true }} className="bg wrapper">
-                <div className="icon d-flex align-items-center justify-content-center"><img src="/images/icon/icon_02.svg" alt="" className="lazy-img" /></div>
-                <div className="title fw-500">Development</div>
-                <div className="total-job">8k+ Jobs</div>
-              </Link>
-            </div>
-            {/* /.card-style-one */}
-            <div className="card-style-one text-center mt-20 wow fadeInUp" data-wow-delay="0.15s">
-              <Link to="/job-grid-v3" state={{ scrollTop: true }} className="bg wrapper">
-                <div className="icon d-flex align-items-center justify-content-center"><img src="/images/icon/icon_03.svg" alt="" className="lazy-img" /></div>
-                <div className="title fw-500">Marketing</div>
-                <div className="total-job">10k+ Jobs</div>
-              </Link>
-            </div>
-            {/* /.card-style-one */}
-            <div className="card-style-one text-center mt-20 wow fadeInUp" data-wow-delay="0.16s">
-              <Link to="/job-grid-v3" state={{ scrollTop: true }} className="bg wrapper">
-                <div className="icon d-flex align-items-center justify-content-center"><img src="/images/icon/icon_04.svg" alt="" className="lazy-img" /></div>
-                <div className="title fw-500">Telemarketing</div>
-                <div className="total-job">6k+ Jobs</div>
-              </Link>
-            </div>
-            {/* /.card-style-one */}
-            <div className="card-style-one text-center mt-20 wow fadeInUp" data-wow-delay="0.17s">
-              <Link to="/job-grid-v3" state={{ scrollTop: true }} className="bg wrapper">
-                <div className="icon d-flex align-items-center justify-content-center"><img src="/images/icon/icon_05.svg" alt="" className="lazy-img" /></div>
-                <div className="title fw-500">Editing</div>
-                <div className="total-job">7k+ Jobs</div>
-              </Link>
-            </div>
-            {/* /.card-style-one */}
-            <div className="card-style-one text-center mt-20 wow fadeInUp" data-wow-delay="0.18s">
-              <Link to="/job-grid-v3" className="bg wrapper">
-                <div className="icon d-flex align-items-center justify-content-center"><img src="/images/icon/icon_06.svg" alt="" className="lazy-img" /></div>
-                <div className="title fw-500">Accounting</div>
-                <div className="total-job">17k+ Jobs</div>
-              </Link>
-            </div>
-            {/* /.card-style-one */}
+            {categories.map((cat, index) => (
+              <div className="card-style-one text-center mt-20 wow fadeInUp" data-wow-delay={`${0.1 * index}s`} key={cat.id}>
+                <Link to={`/job-grid-v3?categoryId=${cat.id}`} state={{ scrollTop: true }} className="bg wrapper h-100 d-flex flex-column align-items-center justify-content-center">
+                  <div className="icon d-flex align-items-center justify-content-center rounded-circle" style={{backgroundColor: cat.style.bg, width: '80px', height: '80px', margin: '0 auto 20px', overflow: 'hidden'}}>
+                    {cat.image ? (
+                      <img 
+                        src={`${BASE_URL}/assets/images/jobCategories/${cat.image}`} 
+                        alt={cat.name} 
+                        className="lazy-img" 
+                        style={{width: '100%', height: '100%', objectFit: 'cover'}}
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                          e.target.nextSibling.style.display = 'block';
+                        }}
+                      />
+                    ) : null}
+                    <i 
+                      className={`bi ${cat.style.icon}`} 
+                      style={{
+                        color: cat.style.color, 
+                        fontSize: '32px',
+                        display: cat.image ? 'none' : 'block'
+                      }}
+                    ></i>
+                  </div>
+                  <div className="title fw-500">{cat.name}</div>
+                  <div className="total-job">{cat.jobCount} Jobs</div>
+                </Link>
+              </div>
+            ))}
           </div>
-          {/* /.card-wrapper */}
-          <div className="text-center mt-40 d-lg-none">
-            <Link to="/job-grid-v3" state={{ scrollTop: true }} className="btn-two">Explore all fields</Link>
+          <div className="text-center mt-40">
+            <Link to="/job-categories" className="btn-two d-inline-flex align-items-center justify-content-center">
+              <span className="me-2">View all categories</span>
+              <i className="bi bi-arrow-right"></i>
+            </Link>
           </div>
         </div>
         <img src="/images/shape/shape_05.svg" alt="" className="lazy-img shapes shape_01" />

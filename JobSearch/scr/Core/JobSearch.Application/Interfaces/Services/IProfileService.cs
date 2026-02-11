@@ -9,6 +9,7 @@ namespace JobSearch.Application.Interfaces.Services
 {
     public interface IProfileService
     {
-        Task<GetProfilDto> GetProfilAsync(string id);
+        Task<GetProfileDto> GetProfilAsync(string id);
+        Task UpdateProfileAsync(string id, UpdateProfilDto profileDto);
     }
 }

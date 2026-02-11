@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 
 const BASE_URL = "http://localhost:5183";
 
@@ -70,8 +68,7 @@ const JobCategories = () => {
 
   return (
     <div className="main-page-wrapper">
-      <Header />
-
+      
       {/* Inner Banner */}
       <div className="inner-banner-one position-relative">
         <div className="container">
@@ -192,7 +189,7 @@ const JobCategories = () => {
                                }}
                              ></i>
                           </div>
-                          <div className="fw-bold text-dark fs-5 mb-2 position-relative d-inline-block category-title" style={{fontFamily: "'Poppins', sans-serif"}}>
+                          <div className="fw-bold text-dark fs-5 mb-2 position-relative d-inline-block category-title" style={{fontFamily: "'Poppins', sans-serif", minHeight: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
                             {item.name}
                             <div className="title-underline" style={{
                               content: "''",
@@ -203,15 +200,21 @@ const JobCategories = () => {
                               borderRadius: "2px",
                               marginTop: "6px",
                               margin: "6px auto 0",
-                              transition: "all 0.3s ease"
+                              transition: "all 0.3s ease",
+                              position: 'absolute',
+                              bottom: '0',
+                              left: '0',
+                              right: '0'
                             }}></div>
                           </div>
                           
-                          {item.jobCount > 0 ? (
-                             <div className="job-count text-muted d-flex align-items-center justify-content-center" style={{fontSize: '14px', height: '26px'}}>{item.jobCount} Jobs Available</div>
-                          ) : (
-                             <div className="job-count fw-500 d-inline-flex align-items-center" style={{fontSize: '12px', color: item.style.color, background: item.style.bg, padding: '0 12px', borderRadius: '20px', letterSpacing: '0.5px', height: '26px'}}>Coming Soon</div>
-                          )}
+                          <div className="d-flex justify-content-center w-100">
+                            {item.jobCount > 0 ? (
+                               <div className="job-count text-muted d-flex align-items-center justify-content-center" style={{fontSize: '14px', height: '26px'}}>{item.jobCount} Jobs Available</div>
+                            ) : (
+                               <div className="job-count fw-500 d-inline-flex align-items-center" style={{fontSize: '12px', color: item.style.color, background: item.style.bg, padding: '0 12px', borderRadius: '20px', letterSpacing: '0.5px', height: '26px'}}>Coming Soon</div>
+                            )}
+                          </div>
                           
                           <div className="mt-4 pt-3 border-top d-flex justify-content-center">
                               <span className="view-jobs fw-500 d-flex align-items-center tran3s" style={{fontSize: '14px', color: '#6c757d'}}>
@@ -233,7 +236,6 @@ const JobCategories = () => {
         </div>
       </section>
 
-      <Footer />
     </div>
   );
 };

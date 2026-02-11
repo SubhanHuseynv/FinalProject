@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿using JobSearch.Application.DTOs.Skill;
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿using JobSearch.Application.DTOs.Skill;
 using System;
 using System.Collections.Generic;
 using System.Linq;

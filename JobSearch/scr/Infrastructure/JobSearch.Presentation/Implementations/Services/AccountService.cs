@@ -19,6 +19,8 @@ using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 
+
+//Burada ise yalniz login ve register emeliyyatlari icra olunur
 namespace JobSearch.Persistence.Implementations.Services
 {
     internal class AccountService : IAccountService
@@ -113,7 +115,7 @@ namespace JobSearch.Persistence.Implementations.Services
         }
         public async Task<TokenResponsesDto> LoginAsync(LoginDto userDto)
         {
-            AppUser user = await _userManager.Users.FirstOrDefaultAsync(u => u.UserName == userDto.UsernameOrEmail || u.Email == userDto.UsernameOrEmail);
+            AppUser? user = await _userManager.Users.FirstOrDefaultAsync(u => u.UserName == userDto.UsernameOrEmail || u.Email == userDto.UsernameOrEmail);
 
             //.Include(nameof(AppUser.Candidate)).Include(nameof(AppUser.Employer.City.Country))
 

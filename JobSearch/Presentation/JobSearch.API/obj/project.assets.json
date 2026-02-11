@@ -4512,11 +4512,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\presentation\\jobsearch.api\\JobSearch.API.csproj",
+      "projectUniqueName": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\Presentation\\JobSearch.API\\JobSearch.API.csproj",
       "projectName": "JobSearch.API",
-      "projectPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\presentation\\jobsearch.api\\JobSearch.API.csproj",
+      "projectPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\Presentation\\JobSearch.API\\JobSearch.API.csproj",
       "packagesPath": "C:\\Users\\TTS\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\presentation\\jobsearch.api\\obj\\",
+      "outputPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\Presentation\\JobSearch.API\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -4537,14 +4537,14 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj": {
-              "projectPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj"
+            "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj": {
+              "projectPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Core\\JobSearch.Application\\JobSearch.Application.csproj"
             },
-            "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Infrastructure\\JobSearch.Infrastructure\\JobSearch.Infrastructure.csproj": {
-              "projectPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Infrastructure\\JobSearch.Infrastructure\\JobSearch.Infrastructure.csproj"
+            "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Infrastructure\\JobSearch.Infrastructure\\JobSearch.Infrastructure.csproj": {
+              "projectPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Infrastructure\\JobSearch.Infrastructure\\JobSearch.Infrastructure.csproj"
             },
-            "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj": {
-              "projectPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\jobsearch\\scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj"
+            "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj": {
+              "projectPath": "C:\\Users\\TTS\\Desktop\\FinalProject\\JobSearch\\scr\\Infrastructure\\JobSearch.Presentation\\JobSearch.Persistence.csproj"
             }
           }
         }

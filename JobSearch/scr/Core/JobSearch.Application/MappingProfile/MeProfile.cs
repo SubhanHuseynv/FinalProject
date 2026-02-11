@@ -9,16 +9,15 @@
 
 //namespace JobSearch.Application.MappingProfile
 //{
-//    internal class MeProfile:Profile
+//    internal class MeProfile : Profile
 //    {
 //        public MeProfile()
 //        {
-//            CreateMap<AppUser, GetProfilDto>()
-//                .ForCtorParam(nameof(GetProfilDto.getEmployer),opt=>opt.MapFrom(p=>p.Employer))
-//                .ForCtorParam(nameof(GetProfilDto.getCandidate),opt=>opt.MapFrom(()=>(string)null);
-
-//            CreateMap<CandidateUser, GetCandidateInProfileDto>();
-//            CreateMap<EmployerUser, GetEmployerInProfilDto>();
+//            CreateMap<UpdateProfilDto, AppUser>()
+//                 .ForMember(nameof(AppUser.Employer), opt => opt.Ignore())
+//                 .ForMember(nameof(AppUser.Candidate),opt=>opt.Ignore())
+//                 .ForMember(nameof(AppUser.Profile),opt=>opt.Ignore())
+//                 .ForMember(nameof(AppUser.PasswordHash),opt=>opt.Ignore());
 //        }
 //    }
 //}

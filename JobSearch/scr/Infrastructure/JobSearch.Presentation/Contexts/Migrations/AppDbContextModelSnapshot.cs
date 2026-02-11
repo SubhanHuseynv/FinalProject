@@ -271,6 +271,21 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.ToTable("CandidateJobs");
                 });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.CandidateSkill", b =>
+                {
+                    b.Property<long>("SkillId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CandidateUserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("SkillId", "CandidateUserId");
+
+                    b.HasIndex("CandidateUserId");
+
+                    b.ToTable("CandidateSkill");
+                });
+
             modelBuilder.Entity("JobSearch.Domain.Entities.CandidateUser", b =>
                 {
                     b.Property<long>("Id")
@@ -279,9 +294,15 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<int?>("Age")
+                        .HasColumnType("int");
+
                     b.Property<string>("AppUserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<long?>("CityId")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -291,8 +312,10 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("Gender")
+                        .HasColumnType("int");
+
                     b.Property<string>("Headline")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
@@ -304,10 +327,18 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Property<DateTime?>("ModifiedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("maxExpectedSalary")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("minExpectedSalary")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AppUserId")
                         .IsUnique();
+
+                    b.HasIndex("CityId");
 
                     b.ToTable("CandidateUsers");
                 });
@@ -1015,6 +1046,25 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Navigation("Job");
                 });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.CandidateSkill", b =>
+                {
+                    b.HasOne("JobSearch.Domain.Entities.CandidateUser", "CandidateUser")
+                        .WithMany("CandidateSkills")
+                        .HasForeignKey("CandidateUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JobSearch.Domain.Entities.Skill", "Skill")
+                        .WithMany("CandidateSkills")
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CandidateUser");
+
+                    b.Navigation("Skill");
+                });
+
             modelBuilder.Entity("JobSearch.Domain.Entities.CandidateUser", b =>
                 {
                     b.HasOne("JobSearch.Domain.Entities.AppUser", "AppUser")
@@ -1023,7 +1073,13 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("JobSearch.Domain.Entities.City", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId");
+
                     b.Navigation("AppUser");
+
+                    b.Navigation("City");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.City", b =>
@@ -1238,6 +1294,8 @@ namespace JobSearch.Persistence.Contexts.Migrations
                 {
                     b.Navigation("CandidateJob");
 
+                    b.Navigation("CandidateSkills");
+
                     b.Navigation("EmployerCandidate");
 
                     b.Navigation("Resume")
@@ -1291,6 +1349,8 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Skill", b =>
                 {
+                    b.Navigation("CandidateSkills");
+
                     b.Navigation("JobSkill");
                 });
 #pragma warning restore 612, 618

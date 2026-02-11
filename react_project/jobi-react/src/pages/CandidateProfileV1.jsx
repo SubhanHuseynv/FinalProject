@@ -22,8 +22,8 @@ const CandidateProfileV1 = () => {
             </div>
           </div>
         </div>
-        <img src="/images/lazy.svg" data-src="/images/shape/shape_02.svg" alt="" className="lazy-img shapes shape_01" />
-        <img src="/images/lazy.svg" data-src="/images/shape/shape_03.svg" alt="" className="lazy-img shapes shape_02" />
+        <img src="/images/shape/shape_02.svg" alt="" className="shapes shape_01" />
+        <img src="/images/shape/shape_03.svg" alt="" className="shapes shape_02" />
       </div>
 
       <section className="candidates-profile pt-100 lg-pt-70 pb-150 lg-pb-80">
@@ -118,7 +118,7 @@ const CandidateProfileV1 = () => {
               <div className="cadidate-profile-sidebar ms-xl-5 ms-xxl-0 md-mt-60">
                 <div className="cadidate-bio bg-wrapper bg-color mb-60 md-mb-40">
                   <div className="pt-25">
-                    <div className="cadidate-avatar m-auto"><img src="/images/lazy.svg" data-src="/images/candidates/img_01.jpg" alt="" className="lazy-img rounded-circle w-100" /></div>
+                    <div className="cadidate-avatar m-auto"><img src="/images/candidates/img_01.jpg" alt="" className="rounded-circle w-100" /></div>
                   </div>
                   <h3 className="cadidate-name text-center">Rashed Kabir</h3>
                   <div className="text-center pb-25"><a href="#" className="invite-btn fw-500">Invite</a></div>
