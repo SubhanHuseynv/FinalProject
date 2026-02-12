@@ -5,12 +5,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JobSearch.Application.DTOs.Profil
+namespace JobSearch.Application.DTOs.Employer
 {
     public record GetEmployerInProfilDto(
         string About,
         int CompanySize,
-        string? Addres,
+        string? Address,
         string? MapAddress,
         string CityName,
         string CountryName

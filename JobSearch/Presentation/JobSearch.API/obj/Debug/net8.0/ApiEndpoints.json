@@ -365,6 +365,16 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "JobSearch.API.Controllers.CandidatesController",
+    "Method": "GetAll",
+    "RelativePath": "Candidates",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "JobSearch.API.Controllers.CategoriesController",
     "Method": "GetAll",
     "RelativePath": "Categories",
@@ -917,7 +927,23 @@
       },
       {
         "Name": "profilDto",
-        "Type": "JobSearch.Application.DTOs.Profil.UpdateProfilDto",
+        "Type": "JobSearch.Application.DTOs.Profil.UpdateProfileDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.ProfileController",
+    "Method": "Delete",
+    "RelativePath": "Profile/me/{id}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.String",
         "IsRequired": true
       }
     ],
@@ -1171,6 +1197,27 @@
         "Name": "Roles",
         "Type": "System.Collections.Generic.ICollection\u00601[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
         "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.UsersController",
+    "Method": "Block",
+    "RelativePath": "Users/{id}",
+    "HttpMethod": "PATCH",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "userDto",
+        "Type": "JobSearch.Application.DTOs.UserManager.BlockUserDto",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": []

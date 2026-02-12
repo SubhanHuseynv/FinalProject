@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JobSearch.Application.DTOs.Admin
+namespace JobSearch.Application.DTOs.UserManager
 {
     public record PutUserDto(
         string Name,

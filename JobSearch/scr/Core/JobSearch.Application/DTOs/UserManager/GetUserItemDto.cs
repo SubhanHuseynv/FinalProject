@@ -4,17 +4,18 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JobSearch.Application.DTOs.Admin
+namespace JobSearch.Application.DTOs.UserManager
 {
-    public class GetUserItemDto
-    {
-        public  string Id { get; set; }
-         public string Name { get; set; }
-        public string? Surname { get; set; }
-        public string Profile { get; set; }
-        public string Email { get; set; }
-        public string Username { get; set; }
-    }
+    public record GetUserItemDto
+    (
+          string Id,
+          string Name,
+         string? Surname,
+         string Profile,
+         string Email,
+         string Username,
+         bool IsBlocked
+    );
     
     //burda usermanager de istifade etdiyimiz ucun iqueruable de record olmadigi ucun gereklidir
 }

@@ -14,9 +14,9 @@ namespace JobSearch.Domain.Entities
         public List<string>? Links { get; set; }
         public string Name { get; set; }
         public string? Surname { get; set; }
-        //public bool IsBlock { get; set; } = false;
         public CandidateUser? Candidate { get; set; }
         public EmployerUser? Employer { get; set; }
+        public bool IsBlocked { get; set; } = false;
 
     }
 }

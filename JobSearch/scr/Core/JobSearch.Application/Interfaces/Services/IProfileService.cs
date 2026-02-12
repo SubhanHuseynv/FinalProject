@@ -10,6 +10,7 @@ namespace JobSearch.Application.Interfaces.Services
     public interface IProfileService
     {
         Task<GetProfileDto> GetProfilAsync(string id);
-        Task UpdateProfileAsync(string id, UpdateProfilDto profileDto);
+        Task UpdateProfileAsync(string id, UpdateProfileDto profileDto);
+        Task DeleteProfileAsync(string id);
     }
 }

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JobSearch.Application.DTOs.Admin
+namespace JobSearch.Application.DTOs.UserManager
 {
     public record GetUserDto(
         string Profile,
@@ -12,6 +12,7 @@ namespace JobSearch.Application.DTOs.Admin
         string? Surname,
         string Email,
         string Username,
+        bool IsBlocked,
         ICollection<string> Roles
 
         );

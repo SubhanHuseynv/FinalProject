@@ -11,7 +11,7 @@ namespace JobSearch.Domain.Entities.Resume
     {
         public string Email { get; set; }
         public string? Number { get; set; }
-        public ICollection<string>? Links { get; set; }
+        public List<string>? Links { get; set; }
         public string? Overview { get; set; }
         //relations
         public ICollection<CV> CVs { get; set; }

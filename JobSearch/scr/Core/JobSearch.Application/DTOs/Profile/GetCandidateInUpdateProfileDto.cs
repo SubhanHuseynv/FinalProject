@@ -11,11 +11,11 @@ namespace JobSearch.Application.DTOs.Profil
         string Headline,
         string Surname,
          bool IsShown,
-         int? minExpectedSalary,
-         int? maxExpectedSalery,
+         int? MinExpectedSalary,
+         int? MaxExpectedSalery,
          int? Age,
          int? Gender,
          int? CityId,
-         ICollection<long> SkillIds
+         ICollection<long>? SkillIds
     );
 }

@@ -44,6 +44,9 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsBlocked")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Links")
                         .HasColumnType("nvarchar(max)");
 
@@ -324,14 +327,14 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Property<bool>("IsShown")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("MaxExpectedSalary")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MinExpectedSalary")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ModifiedAt")
                         .HasColumnType("datetime2");
-
-                    b.Property<int?>("maxExpectedSalary")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("minExpectedSalary")
-                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -701,8 +704,8 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("EndDate")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
 
                     b.Property<bool>("IsCurrent")
                         .HasColumnType("bit");
@@ -716,8 +719,8 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Property<long>("ResumeId")
                         .HasColumnType("bigint");
 
-                    b.Property<DateTime>("StartDate")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
 
                     b.Property<string>("Title")
                         .IsRequired()

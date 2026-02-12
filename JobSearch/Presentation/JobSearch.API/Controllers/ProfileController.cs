@@ -22,9 +22,15 @@ namespace JobSearch.API.Controllers
             return Ok( await _service.GetProfilAsync(id));
         }
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(string id,[FromBody]UpdateProfilDto profilDto)
+        public async Task<IActionResult> Update(string id,[FromBody]UpdateProfileDto profilDto)
         {
             await _service.UpdateProfileAsync(id, profilDto);
+            return NoContent();
+        }
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(string id)
+        {
+            await _service.DeleteProfileAsync(id);
             return NoContent();
         }
     }

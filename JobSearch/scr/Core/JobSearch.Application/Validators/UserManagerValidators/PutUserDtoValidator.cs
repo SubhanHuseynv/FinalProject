@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using JobSearch.Application.DTOs.Admin;
+using JobSearch.Application.DTOs.UserManager;
 using JobSearch.Domain.Enums;
 using System;
 using System.Collections.Generic;

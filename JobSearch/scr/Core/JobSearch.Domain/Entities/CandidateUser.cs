@@ -13,8 +13,8 @@ namespace JobSearch.Domain.Entities
     {
         public string? Headline { get; set; }
         public bool IsShown { get; set; } = false;
-        public int? minExpectedSalary { get; set; }
-        public int? maxExpectedSalary { get; set; }
+        public int? MinExpectedSalary { get; set; }
+        public int? MaxExpectedSalary { get; set; }
         public int? Age { get; set; }
         public Gender? Gender { get; set; }
 

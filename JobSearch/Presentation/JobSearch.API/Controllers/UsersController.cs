@@ -1,7 +1,6 @@
-﻿using JobSearch.Application.DTOs.Admin;
+﻿
+using JobSearch.Application.DTOs.UserManager;
 using JobSearch.Application.Interfaces.Services;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JobSearch.API.Controllers
@@ -31,6 +30,12 @@ namespace JobSearch.API.Controllers
         {
 
             await _userManager.UpdateAsync(id, userDto);
+            return NoContent();
+        }
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> Block(string id,BlockUserDto userDto)
+        {
+            await _userManager.BlockAsync(id, userDto);
             return NoContent();
         }
 
