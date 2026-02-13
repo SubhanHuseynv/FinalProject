@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Domain.Entities.Resume
 {
-    public class CV:BaseEntity
+    public class CV:BaseAccountable
     {
-        public ICollection<string> CVs { get; set; }
+        public string CVs { get; set; }
         public bool IsPrimary { get; set; }
 
         //relations

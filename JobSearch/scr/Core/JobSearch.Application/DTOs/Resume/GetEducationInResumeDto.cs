@@ -8,6 +8,7 @@ namespace JobSearch.Application.DTOs.Resume
 {
     public record GetEducationInResumeDto
    (
+        long Id,
         string Degree,
         string Field,
         DateOnly StartDate,

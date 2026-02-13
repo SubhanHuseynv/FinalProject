@@ -1,3 +1,11 @@
+wwwroot\assets\cvs\07c2dd0b-bf00-4f65-9b23-cca19719a274.pdf
+wwwroot\assets\cvs\34f74d6a-487a-4461-a6d0-a39ad13be9b1.pdf
+wwwroot\assets\cvs\468c76c9-a58b-4917-86fa-b8725832dc18.pdf
+wwwroot\assets\cvs\6bfd2da2-9be6-4934-bd40-3a83e69ea4c4.pdf
+wwwroot\assets\cvs\85cee0fb-2c09-4be3-a499-07dc5585c44f.pdf
+wwwroot\assets\cvs\a4ea9736-7e37-4f59-8bc0-8948ed8f1190.pdf
+wwwroot\assets\cvs\be3314fa-ce53-4a82-b9e2-35d6d88c1613.pdf
+wwwroot\assets\cvs\c2e07345-ddca-44cc-8e45-f7d50e0dbb1f.pdf
 wwwroot\assets\images\blog\116f0552-4b66-46a3-b899-05250cd0fff3.jpg
 wwwroot\assets\images\blog\1cf653c1-f623-4653-b2e6-3b21aa47633b.png
 wwwroot\assets\images\blog\1d921023-63cf-492c-af59-1ea4943b13df.jpg

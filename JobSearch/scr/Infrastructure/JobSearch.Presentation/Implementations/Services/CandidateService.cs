@@ -37,7 +37,7 @@ namespace JobSearch.Persistence.Implementations.Services
         {
             AppUser? user = await _userManager.Users
                 .Include("Candidate.Resume.Experiences").Include("Candidate.Resume.Educations")
-                .Include("Candidate.CandidateSkills.Skill")
+                .Include("Candidate.CandidateSkills.Skill").Include("Candidate.Resume.Educations.School")
                 .FirstOrDefaultAsync(u=>u.Id == id);
 
             if (user is null)

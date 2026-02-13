@@ -12,7 +12,8 @@ namespace JobSearch.Application.DTOs.Education
         DateOnly StartDate,
         DateOnly EndDate,
         string? Description,
-        long SchoolId);
+        long SchoolId,
+        long ResumeId);
     
 }
 //public string? Degree { get; set; }

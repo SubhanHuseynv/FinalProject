@@ -20,10 +20,10 @@ namespace JobSearch.API.Controllers
         {
             return Ok(await _service.GetAllAsync());
         }
-        //[HttpGet("{id}")]
-        //public async Task<IActionResult> GetById(string id)
-        //{
-        //    return Ok(await _service.GetByIdAsync(id));
-        //}
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(string id)
+        {
+            return Ok(await _service.GetByIdAsync(id));
+        }
     }
 }

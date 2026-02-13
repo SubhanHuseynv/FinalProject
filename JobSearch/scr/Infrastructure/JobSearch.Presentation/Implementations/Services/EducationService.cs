@@ -16,16 +16,19 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly IEducationRepository _repository;
         private readonly IMapper _mapper;
         private readonly ISchoolRepository _schoolRepository;
+        private readonly IResumeRepository _resumeRepository;
 
         public EducationService(
             IEducationRepository repository,
             IMapper mapper,
-            ISchoolRepository schoolRepository
+            ISchoolRepository schoolRepository,
+            IResumeRepository resumeRepository
             )
         {
             _repository = repository;
             _mapper = mapper;
             _schoolRepository = schoolRepository;
+            _resumeRepository = resumeRepository;
         }
         public async Task<IReadOnlyList<GetEducationItemDto>> GetAllAsync()
         {
@@ -46,6 +49,9 @@ namespace JobSearch.Persistence.Implementations.Services
             bool result = await _schoolRepository.AnyAsync(s => s.Id == educationDto.SchoolId);
             if (!result)
                 throw new Exception("This School does not exists");
+
+            if (!await _resumeRepository.AnyAsync(r => r.Id == educationDto.ResumeId))
+                throw new Exception("Resume not found");
 
             _repository.Create(_mapper.Map<Education>(educationDto));
             await _repository.SaveChangesAsync();

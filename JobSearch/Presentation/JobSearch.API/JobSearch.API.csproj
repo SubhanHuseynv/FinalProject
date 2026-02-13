@@ -24,6 +24,7 @@
     <Folder Include="wwwroot\assets\images\blog\" />
     <Folder Include="wwwroot\assets\images\profile\" />
     <Folder Include="wwwroot\assets\images\school\" />
+    <Folder Include="wwwroot\assets\cvs\" />
   </ItemGroup>
 
 </Project>

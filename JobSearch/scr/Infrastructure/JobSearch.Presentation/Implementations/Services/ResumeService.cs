@@ -1,0 +1,38 @@
+﻿using AutoMapper;
+using JobSearch.Application.DTOs.Resume;
+using JobSearch.Application.Interfaces.Repositories;
+using JobSearch.Application.Interfaces.Services;
+using JobSearch.Application.Queries;
+using JobSearch.Domain.Entities.Resume;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JobSearch.Persistence.Implementations.Services
+{
+    internal class ResumeService : IResumeService
+    {
+        private readonly IResumeRepository _repository;
+        private readonly IMapper _mapper;
+
+        public ResumeService(IResumeRepository repository,
+            IMapper mapper)
+        {
+            _repository = repository;
+            _mapper = mapper;
+        }
+
+        public async Task<GetResumeDto> GetResumeAsync(long id)
+        {
+            MyResume resume = await _repository.GetByIdAsync(
+                id,includes:[nameof(MyResume.CVs),nameof(MyResume.Educations),nameof(MyResume.Experiences),"Educations.School"]);
+            if (resume is null)
+                throw new Exception("Resume not found");
+
+            return _mapper.Map<GetResumeDto>(resume);
+        }
+
+    }
+}

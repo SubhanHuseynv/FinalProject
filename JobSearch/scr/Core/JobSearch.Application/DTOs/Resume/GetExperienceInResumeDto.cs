@@ -8,6 +8,7 @@ namespace JobSearch.Application.DTOs.Resume
 {
     public record GetExperienceInResumeDto
     (
+        long Id,
         string Title,
         string Company,
         DateOnly StartDate,
