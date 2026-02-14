@@ -13,6 +13,8 @@ namespace JobSearch.Application.DTOs.Experience
         string Company,
         DateOnly StartDate,
         DateOnly EndDate,
-        bool IsRemote
+        bool IsCurrent,
+        bool IsRemote,
+        string Description
         );
 }

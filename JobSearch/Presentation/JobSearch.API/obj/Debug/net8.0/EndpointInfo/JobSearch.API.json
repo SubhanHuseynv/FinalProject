@@ -5,10 +5,10 @@
     "version": "v1"
   },
   "paths": {
-    "/Accounts": {
+    "/Auth": {
       "post": {
         "tags": [
-          "Accounts"
+          "Auth"
         ],
         "requestBody": {
           "content": {
@@ -36,10 +36,10 @@
         }
       }
     },
-    "/Accounts/Login": {
+    "/Auth/Login": {
       "post": {
         "tags": [
-          "Accounts"
+          "Auth"
         ],
         "requestBody": {
           "content": {
@@ -599,6 +599,24 @@
         "tags": [
           "Candidates"
         ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -617,7 +635,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int64"
             }
           }
         ],
@@ -1758,17 +1777,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateProfileDto"
+                "$ref": "#/components/schemas/PutProfileDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateProfileDto"
+                "$ref": "#/components/schemas/PutProfileDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateProfileDto"
+                "$ref": "#/components/schemas/PutProfileDto"
               }
             }
           }
@@ -1800,10 +1819,10 @@
         }
       }
     },
-    "/Resumes/{id}": {
+    "/Resume/{id}": {
       "get": {
         "tags": [
-          "Resumes"
+          "Resume"
         ],
         "parameters": [
           {
@@ -1816,6 +1835,46 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Resume"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutResumeDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutResumeDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutResumeDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK"
@@ -2290,75 +2349,7 @@
         },
         "additionalProperties": false
       },
-      "GetCandidateInUpdateProfileDto": {
-        "type": "object",
-        "properties": {
-          "headline": {
-            "type": "string",
-            "nullable": true
-          },
-          "surname": {
-            "type": "string",
-            "nullable": true
-          },
-          "isShown": {
-            "type": "boolean"
-          },
-          "minExpectedSalary": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "maxExpectedSalery": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "age": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "gender": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "cityId": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "skillIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "GetEmployerInRegisterDto": {
-        "type": "object",
-        "properties": {
-          "about": {
-            "type": "string",
-            "nullable": true
-          },
-          "companySize": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "cityId": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "additionalProperties": false
-      },
-      "GetEmployerInUpdateProfileDto": {
+      "GetEmployerInPutProfileDto": {
         "type": "object",
         "properties": {
           "about": {
@@ -2380,6 +2371,24 @@
           "cityId": {
             "type": "integer",
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetEmployerInRegisterDto": {
+        "type": "object",
+        "properties": {
+          "about": {
+            "type": "string",
+            "nullable": true
+          },
+          "companySize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cityId": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "additionalProperties": false
@@ -2554,6 +2563,59 @@
         },
         "additionalProperties": false
       },
+      "PutCandidateInPutProfileDto": {
+        "type": "object",
+        "properties": {
+          "headline": {
+            "type": "string",
+            "nullable": true
+          },
+          "surname": {
+            "type": "string",
+            "nullable": true
+          },
+          "isShown": {
+            "type": "boolean"
+          },
+          "minExpectedSalary": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "maxExpectedSalery": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "age": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "gender": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "cityId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "skillIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "putResume": {
+            "$ref": "#/components/schemas/PutResumeInPutProfile"
+          }
+        },
+        "additionalProperties": false
+      },
       "PutCityDto": {
         "type": "object",
         "properties": {
@@ -2690,6 +2752,120 @@
         },
         "additionalProperties": false
       },
+      "PutProfileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "username": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "password": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldPassword": {
+            "type": "string",
+            "nullable": true
+          },
+          "profile": {
+            "type": "string",
+            "format": "binary",
+            "nullable": true
+          },
+          "bio": {
+            "type": "string",
+            "nullable": true
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "getCandidate": {
+            "$ref": "#/components/schemas/PutCandidateInPutProfileDto"
+          },
+          "getEmployer": {
+            "$ref": "#/components/schemas/GetEmployerInPutProfileDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PutResumeDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "nullable": true
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PutResumeInPutProfile": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "nullable": true
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "getCV": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "getExperience": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "getEducation": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "PutSkillDto": {
         "type": "object",
         "properties": {
@@ -2754,54 +2930,6 @@
           },
           "isEmployer": {
             "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "UpdateProfileDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "username": {
-            "type": "string",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "password": {
-            "type": "string",
-            "nullable": true
-          },
-          "oldPassword": {
-            "type": "string",
-            "nullable": true
-          },
-          "profile": {
-            "type": "string",
-            "format": "binary",
-            "nullable": true
-          },
-          "bio": {
-            "type": "string",
-            "nullable": true
-          },
-          "links": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "getCandidate": {
-            "$ref": "#/components/schemas/GetCandidateInUpdateProfileDto"
-          },
-          "getEmployer": {
-            "$ref": "#/components/schemas/GetEmployerInUpdateProfileDto"
           }
         },
         "additionalProperties": false

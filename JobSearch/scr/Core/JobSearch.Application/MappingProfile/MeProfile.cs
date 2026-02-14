@@ -2,8 +2,10 @@
 using JobSearch.Application.DTOs.Candidate;
 using JobSearch.Application.DTOs.Employer;
 using JobSearch.Application.DTOs.Profil;
+using JobSearch.Application.DTOs.Resume;
 using JobSearch.Application.DTOs.Skill;
 using JobSearch.Domain.Entities;
+using JobSearch.Domain.Entities.Resume;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,9 +33,12 @@ namespace JobSearch.Application.MappingProfile
                 .ForMember(nameof(GetCandidateInProfileDto.GetSkills),opt=>opt.MapFrom(c=>c.CandidateSkills
                 .Select(cs=>new GetSkillInCandidateDto(cs.SkillId,cs.Skill.Name))));
 
+            CreateMap<MyResume, GetResumeDto>()
+                .ForCtorParam(nameof(GetResumeDto.GetExperience), opt => opt.MapFrom(r => r.Experiences))
+                .ForCtorParam(nameof(GetResumeDto.GetEducation), opt => opt.MapFrom(r => r.Educations))
+                .ForCtorParam(nameof(GetResumeDto.GetCV), opt => opt.MapFrom(r => r.CVs));
 
-
-            CreateMap<UpdateProfileDto, AppUser>()
+            CreateMap<PutProfileDto, AppUser>()
               .ForMember(nameof(AppUser.Candidate), opt =>
               {
                   opt.Condition((u, a) => a.Candidate != null);
@@ -47,8 +52,8 @@ namespace JobSearch.Application.MappingProfile
             .ForMember(nameof(AppUser.Profile), opt => opt.Ignore());
 
 
-            CreateMap<GetEmployerInUpdateProfileDto, EmployerUser>();
-            CreateMap<GetCandidateInUpdateProfileDto, CandidateUser>()
+            CreateMap<GetEmployerInPutProfileDto, EmployerUser>();
+            CreateMap<PutCandidateInPutProfileDto, CandidateUser>()
                 .ForMember(nameof(CandidateUser.CandidateSkills),opt=>opt.MapFrom(c=>c.SkillIds
                 .Select(si=> new CandidateSkill { SkillId =si })));
         }

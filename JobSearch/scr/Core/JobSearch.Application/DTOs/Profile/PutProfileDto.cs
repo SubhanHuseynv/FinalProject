@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Profil
 {
-    public class UpdateProfileDto
+    public class PutProfileDto
     {
         public string Name { get; set; }
         public string? Username { get; set; }
@@ -17,8 +17,8 @@ namespace JobSearch.Application.DTOs.Profil
         public IFormFile? Profile { get; set; }
         public string? Bio { get; set; }
         public ICollection<string>? Links { get; set; }
-        public GetCandidateInUpdateProfileDto? GetCandidate { get; set; }
-        public GetEmployerInUpdateProfileDto? GetEmployer { get; set; }
+        public PutCandidateInPutProfileDto? GetCandidate { get; set; }
+        public GetEmployerInPutProfileDto? GetEmployer { get; set; }
 
 
         };

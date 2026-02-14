@@ -1,4 +1,5 @@
-﻿using JobSearch.Application.DTOs.Skill;
+﻿using JobSearch.Application.DTOs.Resume;
+using JobSearch.Application.DTOs.Skill;
 using JobSearch.Domain.Enums;
 using System;
 using System.Collections.Generic;
@@ -10,6 +11,7 @@ namespace JobSearch.Application.DTOs.Candidate
 {
     public class GetCandidateInProfileDto
     {
+        public long Id { get; set; }
         public string Headline { get; set; }
         public string Surname { get; set; }
         public bool ISShown { get; set; }

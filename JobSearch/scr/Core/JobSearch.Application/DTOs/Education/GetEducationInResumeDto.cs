@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JobSearch.Application.DTOs.Resume
+namespace JobSearch.Application.DTOs.Education
 {
     public record GetEducationInResumeDto
    (

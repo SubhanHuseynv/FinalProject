@@ -10,5 +10,6 @@ namespace JobSearch.Application.Interfaces.Services
     public interface IResumeService
     {
         Task<GetResumeDto> GetResumeAsync(long id);
+        Task UpdateAsync(long id, PutResumeDto resumeDto);
     }
 }

@@ -10,6 +10,7 @@ namespace JobSearch.Application.DTOs.Candidate
     public record GetCandidateItemDto(
         string Name,
         string Surname,
+        string Profile,
         string Headline,
         int MinExpectedSalary,
         int MaxExpectedSalary,

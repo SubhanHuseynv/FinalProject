@@ -3,9 +3,7 @@ using JobSearch.Application.DTOs.Candidate;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
-using JobSearch.Persistence.Implementations.Repositories;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+using JobSearch.Domain.Entities.BlogPage;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,36 +12,41 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Persistence.Implementations.Services
 {
-    internal class CandidateService:ICandidateService
+    internal class CandidateService : ICandidateService
     {
-        private readonly UserManager<AppUser> _userManager;
+        private readonly ICandidateRepository _repository;
         private readonly IMapper _mapper;
 
-        public CandidateService(
-            UserManager<AppUser> userManager,
+        public CandidateService(ICandidateRepository repository,
             IMapper mapper)
         {
-           _userManager = userManager;
+            _repository = repository;
             _mapper = mapper;
         }
-        public async Task<IReadOnlyList<GetCandidateItemDto>> GetAllAsync()
+
+        public async Task<IReadOnlyList<GetCandidateItemDto>> GetAllAsync(int page,int take)
         {
-            IQueryable<AppUser> users = _userManager.Users.Include("Candidate.City.Country").Include("Candidate.CandidateSkills.Skill");
-            users = users.Where(u => u.Candidate != null);
-
-            return _mapper.Map<IReadOnlyList<GetCandidateItemDto>>(users);
+            IReadOnlyList<CandidateUser> candidateUsers =
+                await _repository.GetAllAsync(
+                page: page,
+                take: take,
+                filters: [c=>c.IsShown==true],
+                includes: [nameof(CandidateUser.City), nameof(CandidateUser.AppUser), "City.Country", "CandidateSkills.Skill"]
+            );
+            return _mapper.Map<IReadOnlyList<GetCandidateItemDto>>(candidateUsers);
         }
-        public async Task<GetCandidateDto> GetByIdAsync(string id)
+
+        public async Task<GetCandidateDto> GetByIdAsync(long id)
         {
-            AppUser? user = await _userManager.Users
-                .Include("Candidate.Resume.Experiences").Include("Candidate.Resume.Educations")
-                .Include("Candidate.CandidateSkills.Skill").Include("Candidate.Resume.Educations.School")
-                .FirstOrDefaultAsync(u=>u.Id == id);
+            CandidateUser candidate = await _repository.GetByIdAsync(id,
+                includes: [nameof(CandidateUser.AppUser),
+                    "City.Country","CandidateSkills.Skill","Resume.CVs","Resume.Experiences","Resume.Educations"]);
 
-            if (user is null)
-                throw new Exception("User not found");
+            if (candidate is null || candidate.IsShown==false)
+                throw new Exception("Candidate not found");
 
-            return _mapper.Map<GetCandidateDto>(user);
+            return _mapper.Map<GetCandidateDto>(candidate);
         }
+      
     }
 }

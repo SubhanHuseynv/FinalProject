@@ -44,23 +44,33 @@ namespace JobSearch.Persistence.Implementations.Services
         }
         public async Task<GetProfileDto> GetProfilAsync(string id)
         {
-
-            //AppUser? user = await _profileRepository.GetByIdAsync(id, includes: ["Candidate.CandidateSkills.Skill",
-            //   "Candidate.City.Country","Employer.City.Country",nameof(AppUser.Employer)]);
-
-            AppUser? user = await _userManager.Users
-                .Include("Candidate.CandidateSkills.Skill").Include("Candidate.City.Country")
-                .Include("Employer.City.Country").Include(nameof(AppUser.Employer))
-                .FirstOrDefaultAsync(u => u.Id == id);
+            AppUser? user = await _userManager.Users.FirstOrDefaultAsync(u => u.Id == id);
             if (user is null)
-            {
                 throw new Exception("This user not found");
+
+            if (await _userManager.IsInRoleAsync(user, nameof(Roles.Candidate)))
+            {
+                AppUser? appUser = await _userManager.Users
+                    .Include("Candidate.CandidateSkills.Skill").Include("Candidate.City.Country")
+                    .Include("Candidate.Resume.Educations").Include("Candidate.Resume.Experiences").Include("Candidate.Resume.CVs")
+                    .FirstOrDefaultAsync(u => u.Id == id);
+
+                return _mapper.Map<GetProfileDto>(appUser);
             }
+            if(await _userManager.IsInRoleAsync(user, nameof(Roles.Employer)))
+            {
+                AppUser? appUser=await _userManager.Users
+                    .Include("Employer.City.Country")
+                    .FirstOrDefaultAsync(c=>c.Id == id);
+
+                return _mapper.Map<GetProfileDto>(appUser);
+            }
+
             return _mapper.Map<GetProfileDto>(user);
         }
 
 
-        public async Task UpdateProfileAsync(string id, UpdateProfileDto profileDto)
+        public async Task UpdateProfileAsync(string id, PutProfileDto profileDto)
         {
             if (profileDto.Profile is not null)
             {
@@ -83,12 +93,12 @@ namespace JobSearch.Persistence.Implementations.Services
                 throw new Exception("This user not found");
             }
 
-           
+
 
             //burda her request olaraq her ikisin de gondere biler ama candidate ise bele deyilll
             if (user.Candidate is not null)
             {
-                if(profileDto.GetEmployer is not null)
+                if (profileDto.GetEmployer is not null)
                 {
                     throw new Exception("Role is invalid");
                 }
@@ -116,7 +126,7 @@ namespace JobSearch.Persistence.Implementations.Services
                 {
                     throw new Exception("Role is invalid");
                 }
-                bool resultCity = await _cityRepository.AnyAsync(c => c.Id ==profileDto.GetEmployer.CityId);
+                bool resultCity = await _cityRepository.AnyAsync(c => c.Id == profileDto.GetEmployer.CityId);
                 if (!resultCity)
                     throw new Exception("City not found");
             }

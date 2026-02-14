@@ -7,11 +7,11 @@ namespace JobSearch.API.Controllers
 {
     [Route("[controller]")]
     [ApiController]
-    public class AccountsController : ControllerBase
+    public class AuthController : ControllerBase
     {
         private readonly IAccountService _service;
 
-        public AccountsController(IAccountService service)
+        public AuthController(IAccountService service)
         {
             _service = service;
         }

@@ -13,19 +13,16 @@ namespace JobSearch.Application.DTOs.Candidate
         string Name,
         string Surname,
         string Headline,
-        string Overview,
         string CityName,
         string CountryName,
         string Profile,
         int Age,
-        string Email,
         string Gender,
         int MinExpectedSalary,
         int MaxExpectedSalary,
-        List<string> Links,
+        IEnumerable<string> Links,
         ICollection<GetSkillInCandidateDto> GetSkills,
-        ICollection<GetEducationInResumeDto> GetEducation,
-        ICollection<GetExperienceInResumeDto> GetExperience
+        GetResumeInCandidateDto GetResume
         );
     
 }

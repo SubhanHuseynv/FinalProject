@@ -16,8 +16,8 @@ namespace JobSearch.Application.DTOs.Profil
     public string Profil { get; set; }
     public string? Bio { get; set; }
     public ICollection<string> Links { get; set; }
-        public GetCandidateInProfileDto? GetCandidate { get; set; }
-        public GetEmployerInProfilDto? GetEmployer {  get; set; }
+    public GetCandidateInProfileDto? GetCandidate { get; set; }
+    public GetEmployerInProfilDto? GetEmployer {  get; set; }
     };
 
 }

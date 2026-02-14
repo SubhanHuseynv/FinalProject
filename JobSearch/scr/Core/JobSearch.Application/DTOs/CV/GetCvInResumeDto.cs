@@ -4,10 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JobSearch.Application.Queries
+namespace JobSearch.Application.DTOs.CV
 {
-    public sealed record  ExperienceQuery
+    public record GetCvInResumeDto
     (
-        long ResumeId
+        long Id,
+        string Cvs,
+        bool IsPrimary
         );
+    
 }

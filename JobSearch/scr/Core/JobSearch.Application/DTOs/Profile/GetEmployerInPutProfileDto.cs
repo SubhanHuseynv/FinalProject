@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Profil
 {
-    public record GetEmployerInUpdateProfileDto
+    public record GetEmployerInPutProfileDto
     (
         string About,
         int CompanySize,

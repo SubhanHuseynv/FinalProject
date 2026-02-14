@@ -10,9 +10,6 @@ namespace JobSearch.Application.DTOs.Resume
     (
         string Number,
         IEnumerable<string> Links,
-        string Overview,
-        ICollection<long> CvIds,
-        ICollection<long> ExperienceIds,
-        ICollection<long> EducationIds
+        string Overview
         );
 }
