@@ -594,6 +594,69 @@
         }
       }
     },
+    "/Candidate/profile/{id}": {
+      "get": {
+        "tags": [
+          "Candidate"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Candidate"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutCandidateProfileDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutCandidateProfileDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutCandidateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/Candidates": {
       "get": {
         "tags": [
@@ -1393,6 +1456,29 @@
         }
       }
     },
+    "/Employer/profile/{id}": {
+      "get": {
+        "tags": [
+          "Employer"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/Experiences": {
       "get": {
         "tags": [
@@ -1777,17 +1863,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PutProfileDto"
+                "$ref": "#/components/schemas/PutProfdfdileDto"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/PutProfileDto"
+                "$ref": "#/components/schemas/PutProfdfdileDto"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/PutProfileDto"
+                "$ref": "#/components/schemas/PutProfdfdileDto"
               }
             }
           }
@@ -2609,9 +2695,52 @@
               "format": "int64"
             },
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PutCandidateProfileDto": {
+        "type": "object",
+        "properties": {
+          "headline": {
+            "type": "string",
+            "nullable": true
           },
-          "putResume": {
-            "$ref": "#/components/schemas/PutResumeInPutProfile"
+          "isShown": {
+            "type": "boolean"
+          },
+          "minExpectedSalary": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "maxExpectedSalary": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "age": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "gender": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "cityId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "skillIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -2752,7 +2881,7 @@
         },
         "additionalProperties": false
       },
-      "PutProfileDto": {
+      "PutProfdfdileDto": {
         "type": "object",
         "properties": {
           "name": {
@@ -2816,51 +2945,6 @@
           },
           "overview": {
             "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PutResumeInPutProfile": {
-        "type": "object",
-        "properties": {
-          "number": {
-            "type": "string",
-            "nullable": true
-          },
-          "links": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "overview": {
-            "type": "string",
-            "nullable": true
-          },
-          "getCV": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "nullable": true
-          },
-          "getExperience": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "nullable": true
-          },
-          "getEducation": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
             "nullable": true
           }
         },

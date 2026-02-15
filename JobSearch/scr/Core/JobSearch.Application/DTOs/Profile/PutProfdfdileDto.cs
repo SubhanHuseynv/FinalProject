@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Profil
 {
-    public class PutProfileDto
+    public class PutProfdfdileDto
     {
         public string Name { get; set; }
         public string? Username { get; set; }

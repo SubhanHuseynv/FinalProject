@@ -70,7 +70,7 @@ namespace JobSearch.Persistence.Implementations.Services
         }
 
 
-        public async Task UpdateProfileAsync(string id, PutProfileDto profileDto)
+        public async Task UpdateProfileAsync(string id, PutProfdfdileDto profileDto)
         {
             if (profileDto.Profile is not null)
             {

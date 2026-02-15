@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.Validators.Profile
 {
-    public class UpdateProfileValidator : AbstractValidator<PutProfileDto>
+    public class UpdateProfileValidator : AbstractValidator<PutProfdfdileDto>
     {
         //Bunu fronta idare ede bilersen, yeni hansinin nullable oldugun hans
         public UpdateProfileValidator()
@@ -31,8 +31,8 @@ namespace JobSearch.Application.Validators.Profile
                     .WithMessage("your account is shown, Gender field must not be empty");
                     RuleFor(p => p.GetCandidate.CityId).NotEmpty().GreaterThan(0)
                     .WithMessage("your account is shown, City field must not be empty");
-                    RuleFor(p => p.GetCandidate.PutResume.GetCV).NotEmpty()
-                    .WithMessage("your account is shown, CV field must not be empty");
+                    //RuleFor(p => p.GetCandidate.PutResume.GetCV).NotEmpty()
+                    //.WithMessage("your account is shown, CV field must not be empty");
                 });
                 When(p => p.GetCandidate.MinExpectedSalary is not null, () => RuleFor(p => p.GetCandidate.MinExpectedSalary).GreaterThan(0));
                 When(p => p.GetCandidate.MaxExpectedSalery is not null, () => RuleFor(p => p.GetCandidate.MaxExpectedSalery).GreaterThan(0));

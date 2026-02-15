@@ -38,7 +38,7 @@ namespace JobSearch.Application.MappingProfile
                 .ForCtorParam(nameof(GetResumeDto.GetEducation), opt => opt.MapFrom(r => r.Educations))
                 .ForCtorParam(nameof(GetResumeDto.GetCV), opt => opt.MapFrom(r => r.CVs));
 
-            CreateMap<PutProfileDto, AppUser>()
+            CreateMap<PutProfdfdileDto, AppUser>()
               .ForMember(nameof(AppUser.Candidate), opt =>
               {
                   opt.Condition((u, a) => a.Candidate != null);

@@ -1,6 +1,5 @@
 ﻿using JobSearch.Application.DTOs.Resume;
 using JobSearch.Application.Interfaces.Services;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JobSearch.API.Controllers

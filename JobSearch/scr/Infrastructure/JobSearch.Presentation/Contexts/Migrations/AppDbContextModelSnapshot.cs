@@ -319,6 +319,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Headline")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")

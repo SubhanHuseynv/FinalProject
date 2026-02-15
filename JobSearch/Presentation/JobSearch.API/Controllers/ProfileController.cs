@@ -13,16 +13,16 @@ namespace JobSearch.API.Controllers
 
         public ProfileController(IProfileService service)
         {
-           _service = service;
+            _service = service;
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetMe(string id)
         {
-            return Ok( await _service.GetProfilAsync(id));
+            return Ok(await _service.GetProfilAsync(id));
         }
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(string id,[FromBody]PutProfileDto profilDto)
+        public async Task<IActionResult> Update(string id, [FromBody] PutProfdfdileDto profilDto)
         {
             await _service.UpdateProfileAsync(id, profilDto);
             return NoContent();

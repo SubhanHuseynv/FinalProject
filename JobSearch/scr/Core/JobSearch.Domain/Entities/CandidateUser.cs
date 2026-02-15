@@ -11,7 +11,7 @@ namespace JobSearch.Domain.Entities
 {
     public class CandidateUser : BaseAccountable
     {
-        public string? Headline { get; set; }
+        public string Headline { get; set; }
         public bool IsShown { get; set; } = false;
         public int? MinExpectedSalary { get; set; }
         public int? MaxExpectedSalary { get; set; }
