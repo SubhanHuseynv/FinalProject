@@ -21,6 +21,8 @@ namespace JobSearch.Application.MappingProfile
                 .ForCtorParam(nameof(GetEmployerProfileDto.IsBlocked),opt=>opt.MapFrom(e=>e.AppUser.IsBlocked))
                 .ForCtorParam(nameof(GetEmployerProfileDto.CityName),opt=>opt.MapFrom(e=>e.City.Name))
                 .ForCtorParam(nameof(GetEmployerProfileDto.CountryName),opt=>opt.MapFrom(e=>e.City.Country.Name));
+
+            CreateMap<PutEmployerProfileDto, EmployerUser>();
         }
     }
 }

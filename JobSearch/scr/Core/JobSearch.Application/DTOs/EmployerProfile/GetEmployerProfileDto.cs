@@ -19,7 +19,7 @@ namespace JobSearch.Application.DTOs.EmployerProfile
         string About,
         int CompanySize,
         string Address,
-        string MapAddress,
+        string MapAddress,  
         string CityName,
         string CountryName
 

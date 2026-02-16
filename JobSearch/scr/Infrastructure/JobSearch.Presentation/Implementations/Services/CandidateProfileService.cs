@@ -4,6 +4,7 @@ using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
 using JobSearch.Domain.Enums;
+using Microsoft.AspNetCore.Identity;
 
 namespace JobSearch.Persistence.Implementations.Services
 {
@@ -13,17 +14,20 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly IMapper _mapper;
         private readonly ICityRepository _cityRepository;
         private readonly ISkillRepository _skillRepository;
+        private readonly UserManager<AppUser> _userManager;
 
         public CandidateProfileService(
             ICandidateRepository repository,
             IMapper mapper,
             ICityRepository cityRepository,
-            ISkillRepository skillRepository)
+            ISkillRepository skillRepository,
+            UserManager<AppUser> userManager)
         {
             _repository = repository;
             _mapper = mapper;
           _cityRepository = cityRepository;
             _skillRepository = skillRepository;
+            _userManager = userManager;
         }
         public async Task<GetCandidateProfileDto> GetProfileAsync(long id)
         {
@@ -47,6 +51,11 @@ namespace JobSearch.Persistence.Implementations.Services
             if (user is null)
                 throw new Exception("User not found");
 
+            if (user.AppUser.IsBlocked == true)
+            {
+                throw new Exception("Account has been blocked");
+            }
+
             if(!await _cityRepository.AnyAsync(c => c.Id == userDto.CityId))
             {
                 throw new Exception("City not found");
@@ -58,8 +67,11 @@ namespace JobSearch.Persistence.Implementations.Services
                 throw new Exception("Skills not found");
             }
 
+            
             _repository.Update(_mapper.Map(userDto, user));
             await _repository.SaveChangesAsync();
         }
+
+
     }
 }

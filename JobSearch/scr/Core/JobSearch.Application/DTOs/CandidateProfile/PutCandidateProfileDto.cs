@@ -12,6 +12,7 @@ namespace JobSearch.Application.DTOs.CandidateProfile
     public record PutCandidateProfileDto
     (
          string Headline,
+         string Surname,
          bool IsShown,
          int? MinExpectedSalary,
          int? MaxExpectedSalary,

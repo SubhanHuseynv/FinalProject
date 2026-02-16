@@ -1,4 +1,7 @@
-﻿using JobSearch.Application.DTOs.Resume;
+﻿using JobSearch.Application.DTOs.CV;
+using JobSearch.Application.DTOs.Education;
+using JobSearch.Application.DTOs.Experience;
+using JobSearch.Application.DTOs.Resume;
 using JobSearch.Application.DTOs.Skill;
 using System;
 using System.Collections.Generic;
@@ -22,7 +25,12 @@ namespace JobSearch.Application.DTOs.Candidate
         int MaxExpectedSalary,
         IEnumerable<string> Links,
         ICollection<GetSkillInCandidateDto> GetSkills,
-        GetResumeInCandidateDto GetResume
+
+        string Email,
+        string Overview,
+        string Cv,
+        ICollection<GetExperienceInResumeDto> GetExperience,
+        ICollection<GetEducationInResumeDto> GetEducation
         );
     
 }

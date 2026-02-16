@@ -1,0 +1,35 @@
+﻿using AutoMapper;
+using JobSearch.Application.DTOs.Employer;
+using JobSearch.Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace JobSearch.Application.MappingProfile
+{
+    internal class EmployerProfile:Profile
+    {
+        public EmployerProfile()
+        {
+            CreateMap<EmployerUser, GetEmployerItemDto>()
+                .ForCtorParam(nameof(GetEmployerItemDto.Profile),opt=>opt.MapFrom(e=>e.AppUser.Profile))
+                .ForCtorParam(nameof(GetEmployerItemDto.Name),opt=>opt.MapFrom(e=>e.AppUser.Name))
+                .ForCtorParam(nameof(GetEmployerItemDto.CityName), opt => opt.MapFrom(e => e.City.Name))
+                .ForCtorParam(nameof(GetEmployerItemDto.CountryName), opt => opt.MapFrom(e => e.City.Country.Name))
+                .ForCtorParam(nameof(GetEmployerItemDto.JobCount),opt=>opt.MapFrom(e=>e.Jobs.Count()));
+
+            CreateMap<EmployerUser, GetEmployerDto>()
+                .ForCtorParam(nameof(GetEmployerDto.Name), opt => opt.MapFrom(e => e.AppUser.Name))
+                .ForCtorParam(nameof(GetEmployerDto.Profile), opt => opt.MapFrom(e => e.AppUser.Profile))
+                .ForCtorParam(nameof(GetEmployerDto.Email), opt => opt.MapFrom(e => e.AppUser.Email))
+                .ForCtorParam(nameof(GetEmployerDto.Links), opt => opt.MapFrom(e => e.AppUser.Links))
+                .ForCtorParam(nameof(GetEmployerDto.CityName), opt => opt.MapFrom(e => e.City.Name))
+                .ForCtorParam(nameof(GetEmployerDto.CountryName), opt => opt.MapFrom(e => e.City.Country.Name))
+                .ForCtorParam(nameof(GetEmployerDto.CreatedAt),opt=>opt.MapFrom(e=>e.CreatedAt))
+                .ForCtorParam(nameof(GetEmployerDto.Jobs),opt=>opt.MapFrom(e=>e.Jobs));
+
+        }
+    }
+}

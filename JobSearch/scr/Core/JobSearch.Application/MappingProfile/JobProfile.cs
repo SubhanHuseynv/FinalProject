@@ -2,6 +2,7 @@ using AutoMapper;
 using JobSearch.Application.DTOs.Skill;
 using JobSearch.Application.DTOs.Job;
 using JobSearch.Domain.Entities;
+using JobSearch.Application.DTOs.BlogPage.Tag;
 
 
 namespace JobSearch.Application.MappingProfile
@@ -52,7 +53,12 @@ namespace JobSearch.Application.MappingProfile
                 .Select(si => new JobSkill { SkillId = si })));
 
 
-
+            CreateMap<Job, GetJobInEmployerDto>()
+                .ForCtorParam(nameof(GetJobInEmployerDto.CityName), opt => opt.MapFrom(j => j.Employer.City.Name))
+                .ForCtorParam(nameof(GetJobInEmployerDto.CountryName), opt => opt.MapFrom(j => j.Employer.City.Country.Name))
+                .ForCtorParam(nameof(GetJobInEmployerDto.CreatedAt),opt=>opt.MapFrom(j=>j.CreatedAt.Date))
+                .ForCtorParam(nameof(GetJobInEmployerDto.Skills), opt => opt.MapFrom(j => j.JobSkill
+                .Select(js => new GetTagDto(js.SkillId, js.Skill.Name))));
         }
     }
 }

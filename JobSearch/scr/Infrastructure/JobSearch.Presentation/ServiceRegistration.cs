@@ -95,7 +95,9 @@ namespace JobSearch.Persistence
 
             services.AddScoped<IEmployerProfileService, EmployerProfileService>();
             services.AddScoped<IEmployerRepository, EmployerRepository>();
+            services.AddScoped<IEmployerService, EmployerService>();
 
+            services.AddScoped<IUserProfileService, UserProfileService>();
 
             services.AddScoped<ICandidateService, CandidateService>();
 

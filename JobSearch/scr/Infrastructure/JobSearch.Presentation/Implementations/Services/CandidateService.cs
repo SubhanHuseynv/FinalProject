@@ -40,7 +40,7 @@ namespace JobSearch.Persistence.Implementations.Services
         {
             CandidateUser candidate = await _repository.GetByIdAsync(id,
                 includes: [nameof(CandidateUser.AppUser),
-                    "City.Country","CandidateSkills.Skill","Resume.CVs","Resume.Experiences","Resume.Educations"]);
+                    "City.Country","CandidateSkills.Skill","Resume.CVs","Resume.Experiences","Resume.Educations.School"]);
 
             if (candidate is null || candidate.IsShown==false)
                 throw new Exception("Candidate not found");

@@ -54,5 +54,7 @@ wwwroot\assets\images\jobCategories\91caffcb-2660-458a-aa8a-d9e5422c1191.png
 wwwroot\assets\images\jobCategories\e586f5c3-08df-40d0-8f0f-0dbb23777180.png
 wwwroot\assets\images\jobCategories\komp.jpg
 wwwroot\assets\images\jobCategories\pen.jpg
+wwwroot\assets\images\profile\8fde7b0d-10b5-4ada-9822-f6b8fbb79886.png
+wwwroot\assets\images\profile\a2fa798b-9e26-4853-bbc4-498f12cb8db7.png
 wwwroot\assets\images\profile\avatar2.png
 wwwroot\assets\images\school\95d13351-e869-4f9f-853d-cc52d2743b24.png

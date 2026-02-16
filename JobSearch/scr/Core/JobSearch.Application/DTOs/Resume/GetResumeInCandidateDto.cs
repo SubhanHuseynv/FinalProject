@@ -11,13 +11,6 @@ namespace JobSearch.Application.DTOs.Resume
 {
     public record GetResumeInCandidateDto
     (
-         long Id,
-        string Email,
-        string Number,
-        IEnumerable<string> Links,
-        string Overview,
-        GetCvInResumeDto GetCV,
-        ICollection<GetExperienceInResumeDto> GetExperience,
-        ICollection<GetEducationInResumeDto> GetEducation
+       
         );
 }
