@@ -10,11 +10,6 @@ namespace JobSearch.Application.MappingProfile
         public UserManagerProfile()
         {
             CreateMap<AppUser, GetUserItemDto>();
-               
-
-
-            //CreateMap<CandidateUser, GetCandidateInRegisterDto>();
-            //CreateMap<EmployerUser, GetEmployerInRegisterDto>();
 
         }
     }

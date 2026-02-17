@@ -11,7 +11,6 @@ namespace JobSearch.Domain.Entities
     {
         //relations
         public ICollection<EmployerUser> Employers { get; set; }
-        //Seherde sirketler yeni employerler yerlesir, employer ler in seheri olur ve seherin de country si
         public Country Country { get; set; }
         public long CountryId { get; set; }
     }

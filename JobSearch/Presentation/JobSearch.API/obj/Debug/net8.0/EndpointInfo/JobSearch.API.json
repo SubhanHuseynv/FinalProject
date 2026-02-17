@@ -5,26 +5,150 @@
     "version": "v1"
   },
   "paths": {
-    "/Auth": {
+    "/Auth/Candidate": {
       "post": {
         "tags": [
           "Auth"
         ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/RegisterDto"
+                "type": "object",
+                "properties": {
+                  "Name": {
+                    "type": "string"
+                  },
+                  "Surname": {
+                    "type": "string"
+                  },
+                  "Username": {
+                    "type": "string"
+                  },
+                  "Email": {
+                    "type": "string"
+                  },
+                  "Password": {
+                    "type": "string"
+                  },
+                  "ConfirmPassword": {
+                    "type": "string"
+                  },
+                  "Headline": {
+                    "type": "string"
+                  },
+                  "Profile": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "Bio": {
+                    "type": "string"
+                  }
+                }
+              },
+              "encoding": {
+                "Name": {
+                  "style": "form"
+                },
+                "Surname": {
+                  "style": "form"
+                },
+                "Username": {
+                  "style": "form"
+                },
+                "Email": {
+                  "style": "form"
+                },
+                "Password": {
+                  "style": "form"
+                },
+                "ConfirmPassword": {
+                  "style": "form"
+                },
+                "Headline": {
+                  "style": "form"
+                },
+                "Profile": {
+                  "style": "form"
+                },
+                "Bio": {
+                  "style": "form"
+                }
               }
-            },
-            "text/json": {
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Auth/Employer": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/RegisterDto"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/RegisterDto"
+                "type": "object",
+                "properties": {
+                  "Name": {
+                    "type": "string"
+                  },
+                  "Username": {
+                    "type": "string"
+                  },
+                  "Email": {
+                    "type": "string"
+                  },
+                  "Password": {
+                    "type": "string"
+                  },
+                  "ConfirmPassword": {
+                    "type": "string"
+                  },
+                  "Bio": {
+                    "type": "string"
+                  },
+                  "CityId": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "Profile": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "Name": {
+                  "style": "form"
+                },
+                "Username": {
+                  "style": "form"
+                },
+                "Email": {
+                  "style": "form"
+                },
+                "Password": {
+                  "style": "form"
+                },
+                "ConfirmPassword": {
+                  "style": "form"
+                },
+                "Bio": {
+                  "style": "form"
+                },
+                "CityId": {
+                  "style": "form"
+                },
+                "Profile": {
+                  "style": "form"
+                }
               }
             }
           }
@@ -1917,87 +2041,6 @@
         }
       }
     },
-    "/Profile/me/{id}": {
-      "get": {
-        "tags": [
-          "Profile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Profile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutProfdfdileDto"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutProfdfdileDto"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/PutProfdfdileDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Profile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
     "/Resume/{id}": {
       "get": {
         "tags": [
@@ -2618,63 +2661,6 @@
         "type": "integer",
         "format": "int32"
       },
-      "GetCandidateInRegisterDto": {
-        "type": "object",
-        "properties": {
-          "headline": {
-            "type": "string",
-            "nullable": true
-          },
-          "isShown": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "GetEmployerInPutProfileDto": {
-        "type": "object",
-        "properties": {
-          "about": {
-            "type": "string",
-            "nullable": true
-          },
-          "companySize": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "addres": {
-            "type": "string",
-            "nullable": true
-          },
-          "mapAddress": {
-            "type": "string",
-            "nullable": true
-          },
-          "cityId": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
-      "GetEmployerInRegisterDto": {
-        "type": "object",
-        "properties": {
-          "about": {
-            "type": "string",
-            "nullable": true
-          },
-          "companySize": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "cityId": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "additionalProperties": false
-      },
       "JobSort": {
         "enum": [
           0,
@@ -2840,56 +2826,6 @@
         "properties": {
           "name": {
             "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "PutCandidateInPutProfileDto": {
-        "type": "object",
-        "properties": {
-          "headline": {
-            "type": "string",
-            "nullable": true
-          },
-          "surname": {
-            "type": "string",
-            "nullable": true
-          },
-          "isShown": {
-            "type": "boolean"
-          },
-          "minExpectedSalary": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "maxExpectedSalery": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "age": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "gender": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "cityId": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "skillIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
             "nullable": true
           }
         },
@@ -3107,54 +3043,6 @@
         },
         "additionalProperties": false
       },
-      "PutProfdfdileDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "username": {
-            "type": "string",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "password": {
-            "type": "string",
-            "nullable": true
-          },
-          "oldPassword": {
-            "type": "string",
-            "nullable": true
-          },
-          "profile": {
-            "type": "string",
-            "format": "binary",
-            "nullable": true
-          },
-          "bio": {
-            "type": "string",
-            "nullable": true
-          },
-          "links": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "getCandidate": {
-            "$ref": "#/components/schemas/PutCandidateInPutProfileDto"
-          },
-          "getEmployer": {
-            "$ref": "#/components/schemas/GetEmployerInPutProfileDto"
-          }
-        },
-        "additionalProperties": false
-      },
       "PutResumeDto": {
         "type": "object",
         "properties": {
@@ -3192,54 +3080,6 @@
           "name": {
             "type": "string",
             "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "RegisterDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "surname": {
-            "type": "string",
-            "nullable": true
-          },
-          "profile": {
-            "type": "string",
-            "format": "binary",
-            "nullable": true
-          },
-          "bio": {
-            "type": "string",
-            "nullable": true
-          },
-          "userName": {
-            "type": "string",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "password": {
-            "type": "string",
-            "nullable": true
-          },
-          "confirmPassword": {
-            "type": "string",
-            "nullable": true
-          },
-          "getEmployer": {
-            "$ref": "#/components/schemas/GetEmployerInRegisterDto"
-          },
-          "getCandidate": {
-            "$ref": "#/components/schemas/GetCandidateInRegisterDto"
-          },
-          "isEmployer": {
-            "type": "boolean"
           }
         },
         "additionalProperties": false

@@ -9,7 +9,7 @@ namespace JobSearch.Domain.Entities
 {
     public class AppUser:IdentityUser
     {
-        public string? Profile  { get; set; }
+        public string? Profile { get; set; } = "avatar2.png";
         public string? Bio { get; set; }
         public List<string>? Links { get; set; }
         public string Name { get; set; }

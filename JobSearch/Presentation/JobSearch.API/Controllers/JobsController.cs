@@ -2,6 +2,7 @@
 using JobSearch.Application.DTOs.Job;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Application.Queries;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -33,18 +34,21 @@ namespace JobSearch.API.Controllers
             }
            return Ok(await _service.GetByIdAsync(id.Value));
         }
+        [Authorize(Roles = "Employer")]
         [HttpPost]
         public async Task<IActionResult> Post([FromBody]PostJobDto jobDto)
         {
            await _service.CreateAsync(jobDto);
             return Created();
         }
+        [Authorize(Roles = "Employer")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(long id,[FromBody]PutJobDto jobDto)
         {
             await _service.UpdateAsync(id, jobDto);
             return NoContent();
         }
+        [Authorize(Roles = "Employer,Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(long? id)
         {

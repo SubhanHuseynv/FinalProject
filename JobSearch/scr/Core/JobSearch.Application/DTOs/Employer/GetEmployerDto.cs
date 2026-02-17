@@ -20,7 +20,7 @@ namespace JobSearch.Application.DTOs.Employer
         string About,
 
         ICollection<Job.GetJobInEmployerDto> Jobs
-        
+
         );
 }
 //public string About { get; set; }

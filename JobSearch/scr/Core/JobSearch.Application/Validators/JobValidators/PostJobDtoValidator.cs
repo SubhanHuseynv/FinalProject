@@ -93,27 +93,3 @@ namespace JobSearch.Application.Validators.JobValidators
         }
     }
 }
-//{/
-////    "name": "string",
-////  "description": "string",
-////  "range": 1,
-////  "minSalary": 1000,
-////  "maxSalary": 1230,
-////  "expertise": 1,
-////  "jobType": 1,
-////  "experience": 1,
-////  "categoryId": 1,
-////  "employerUserId": 1,
-////  "benefits": [
-////    "string"
-////  ],
-////  "requiredSkills": [
-////    "string"
-////  ],
-////  "responsibilities": [
-////    "string"
-////  ],
-////  "skillIds": [
-////    1
-////  ]
-////}

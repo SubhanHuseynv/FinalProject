@@ -10,12 +10,13 @@ namespace JobSearch.Application.DTOs.Job
 {
     public record GetJobInEmployerDto
     (
+        long Id,
         string Name,
-        DateOnly CreatedAt,
+        DateTime CreatedAt,
         string CreatedBy,
         string Type,
         string CityName,
         string CountryName,
-        ICollection<GetSkillDto> Skills
+        string Expertise
         );
 }

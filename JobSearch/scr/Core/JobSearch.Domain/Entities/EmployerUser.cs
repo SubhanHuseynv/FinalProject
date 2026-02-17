@@ -30,4 +30,3 @@ namespace JobSearch.Domain.Entities
 
     }
 }
-//Employer - jobs, submit job, saved candidate, website, company size, about, adres location

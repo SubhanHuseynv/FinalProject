@@ -1,12 +1,16 @@
 ﻿
 using JobSearch.Application.DTOs.UserManager;
 using JobSearch.Application.Interfaces.Services;
+using JobSearch.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JobSearch.API.Controllers
 {
+    [Authorize(Roles = "Admin")]
     [Route("[controller]")]
     [ApiController]
+    
     public class UsersController : ControllerBase
     {
         private readonly IUserManager _userManager;
@@ -15,6 +19,7 @@ namespace JobSearch.API.Controllers
         {
             _userManager = userManager;
         }
+        
         [HttpGet]
         public async Task<IActionResult> GetAll(int page,int take)
         {

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using JobSearch.Application.DTOs.Employer;
+using JobSearch.Application.DTOs.Job;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;

@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JobSearch.Application.DTOs.Skill
+namespace JobSearch.Application.Interfaces.Services
 {
-    public record GetSkillInCandidateDto(long id,string Name);
-    
-    
+    public interface ICandidateAccountService
+    {
+    }
 }

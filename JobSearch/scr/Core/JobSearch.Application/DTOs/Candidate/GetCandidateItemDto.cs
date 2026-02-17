@@ -16,7 +16,7 @@ namespace JobSearch.Application.DTOs.Candidate
         int MaxExpectedSalary,
         string CityName,
         string CountryName,
-       ICollection<GetSkillInCandidateDto> GetSkills
+       ICollection<GetSkillDto> GetSkills
         );
     
     

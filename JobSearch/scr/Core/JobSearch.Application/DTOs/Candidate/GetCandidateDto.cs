@@ -24,7 +24,7 @@ namespace JobSearch.Application.DTOs.Candidate
         int MinExpectedSalary,
         int MaxExpectedSalary,
         IEnumerable<string> Links,
-        ICollection<GetSkillInCandidateDto> GetSkills,
+        ICollection<GetSkillDto> GetSkills,
 
         string Email,
         string Overview,

@@ -26,6 +26,15 @@ namespace JobSearch.Application.MappingProfile
                 .ForMember(nameof(Experience.EndDate),opt=>
                 opt.MapFrom(src => src.IsCurrent ? null : src.EndDate));
 
+
+
+
+
+
+
+            CreateMap<Experience, GetExperienceDto>();
+
+            CreateMap<Experience, GetExperienceInResumeDto>();
         }
     }
 }

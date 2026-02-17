@@ -28,7 +28,3 @@ namespace JobSearch.Application.Validators.UserManagerValidators
         }
     }
 }
-//string Name,
-//        string? Surname,
-//        string Username,
-//    ICollection<string> Roles

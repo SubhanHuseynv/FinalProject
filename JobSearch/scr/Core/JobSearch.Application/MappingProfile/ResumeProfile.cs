@@ -25,13 +25,8 @@ namespace JobSearch.Application.MappingProfile
                 
 
 
-
-            CreateMap<Education, GetEducationInResumeDto>()
-                .ForCtorParam(nameof(GetEducationInResumeDto.SchoolName),opt=>opt.MapFrom(e=>e.School.Name))
-                .ForCtorParam(nameof(GetEducationInResumeDto.SchoolProfile), opt => opt.MapFrom(e => e.School.Image));
-
-            CreateMap<Experience, GetExperienceInResumeDto>();
-            CreateMap<CV,GetCvInResumeDto>();
+           
+           
         }
     }
 }

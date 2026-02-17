@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JobSearch.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9f0b25fdd23beaec9b0f2390e4fb1fd5fd7d45e3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f1a16dad96e0b8437ce8d46dca87492ac7cc5997")]
 [assembly: System.Reflection.AssemblyProductAttribute("JobSearch.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JobSearch.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

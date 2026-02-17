@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JobSearch.Persistence.Configurations.BlogPage
+namespace JobSearch.Persistence.Configurations.Relations
 {
     internal class BlogTagConfiguration : IEntityTypeConfiguration<BlogTag>
     {

@@ -15,6 +15,13 @@ namespace JobSearch.Application.MappingProfile
         {
             CreateMap<CV, GetCVItemDto>();
             CreateMap<CV,GetCVDto>();
+
+
+
+
+
+
+            CreateMap<CV, GetCvInResumeDto>();
         }
     }
 }

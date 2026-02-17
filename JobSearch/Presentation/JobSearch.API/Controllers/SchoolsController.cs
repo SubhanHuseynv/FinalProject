@@ -1,10 +1,12 @@
 ﻿using JobSearch.Application.DTOs.School;
 using JobSearch.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JobSearch.API.Controllers
 {
+    [Authorize(Roles ="Admin")]
     [Route("[controller]")]
     [ApiController]
     public class SchoolsController : ControllerBase

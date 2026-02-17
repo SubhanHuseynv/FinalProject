@@ -16,12 +16,20 @@ namespace JobSearch.API.Controllers
             _service = service;
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Register(RegisterDto userDto)
+        [HttpPost("Candidate")]
+        public async Task<IActionResult> CandidateRegister([FromForm]CandidateRegisterDto userDto)
         {
-            await _service.RegisterAsync(userDto);
+            await _service.CandidateRegisterAsync(userDto);
             return Created();
         }
+
+        [HttpPost("Employer")]
+        public async Task<IActionResult> EmployerRegister([FromForm]EmployerRegisterDto userDto)
+        {
+            await _service.EmployerRegisterAsync(userDto);
+            return Created();
+        }
+
         [HttpPost("Login")]
         public async Task<IActionResult> Login([FromForm]LoginDto userDto)
         {

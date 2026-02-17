@@ -10,7 +10,8 @@ namespace JobSearch.Application.Interfaces.Services
 {
     public interface IAccountService
     {
-        Task RegisterAsync(RegisterDto userDto);
+        Task CandidateRegisterAsync(CandidateRegisterDto userDto);
+        Task EmployerRegisterAsync(EmployerRegisterDto userDto);
          Task<TokenResponsesDto> LoginAsync(LoginDto userDto);
     }
 }

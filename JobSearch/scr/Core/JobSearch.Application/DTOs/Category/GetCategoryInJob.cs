@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JobSearch.Application.DTOs
+namespace JobSearch.Application.DTOs.Category
 {
     public record GetCategoryInJob(long Id,string Name);
     
