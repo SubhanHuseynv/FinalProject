@@ -18,3 +18,46 @@ body {
   outline: none;
   box-shadow: 0 0 0 0.25rem rgba(22, 163, 74, 0.35);
 }
+
+/* Blog detail main content */
+.blog-content {
+  font-size: 24px;
+  font-weight: 470;
+}
+
+/* Candidates list – eyni olcu, ellipsis */
+.candidate-profile-card.fixed-size-card {
+  height: 375px;
+  min-height: 375px;
+  overflow: hidden;
+}
+
+.candidate-profile-card.fixed-size-card .candidate-name a,
+.candidate-profile-card.fixed-size-card .candidate-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: block;
+}
+
+.candidate-profile-card.fixed-size-card .candidate-post {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.candidate-profile-card.fixed-size-card .cadidate-skills li {
+  max-width: 5em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.candidate-profile-card.fixed-size-card .candidate-info div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}

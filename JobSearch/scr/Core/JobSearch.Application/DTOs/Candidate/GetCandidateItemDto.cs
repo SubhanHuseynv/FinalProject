@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.DTOs.Skill;
+using JobSearch.Application.DTOs.Skill;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 namespace JobSearch.Application.DTOs.Candidate
 {
     public record GetCandidateItemDto(
+        long Id,
         string Name,
         string Surname,
         string Profile,

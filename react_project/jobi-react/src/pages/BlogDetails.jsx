@@ -2,18 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 
+const API_BASE = 'http://localhost:5183';
+const SORT_NEWEST_FIRST = 0;
+
 const BlogDetails = () => {
   const { id } = useParams();
   const [blog, setBlog] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [recentBlogs, setRecentBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [blogRes, categoriesRes] = await Promise.all([
-          fetch(`http://localhost:5183/Blogs/${id}`),
-          fetch('http://localhost:5183/BlogCategories')
+          fetch(`${API_BASE}/Blogs/${id}`),
+          fetch(`${API_BASE}/BlogCategories`)
         ]);
 
         if (blogRes.ok) {
@@ -33,20 +37,108 @@ const BlogDetails = () => {
     fetchData();
   }, [id]);
 
-  if (loading) return <div className="container pt-100">Loading...</div>;
-  if (!blog) return <div className="container pt-100">Blog not found</div>;
+  // Recent News – cari blogdan başqa ən yeni 3 blog (blogun özü göstərilmir)
+  useEffect(() => {
+    const fetchRecentBlogs = async () => {
+      try {
+        const params = new URLSearchParams({ page: '1', take: '6', Sort: String(SORT_NEWEST_FIRST) });
+        const res = await fetch(`${API_BASE}/Blogs?${params}`);
+        if (res.ok) {
+          const data = await res.json();
+          const items = data.items || [];
+          const currentId = String(id);
+          const others = items.filter((b) => String(b.id) !== currentId).slice(0, 3);
+          setRecentBlogs(others);
+        }
+      } catch (err) {
+        console.error("Error fetching recent blogs:", err);
+      }
+    };
+    fetchRecentBlogs();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="main-page-wrapper">
+          <div className="inner-banner-one position-relative">
+            <div className="container-fluid px-xxl-5 px-xl-4" style={{ maxWidth: '1600px', margin: '0 auto' }}>
+              <div className="position-relative">
+                <div className="row">
+                  <div className="col-xl-7 m-auto text-center">
+                    <div className="title-two">
+                      <h2 className="text-white mb-3" style={{ letterSpacing: '-0.02em', fontWeight: 700 }}>Blog</h2>
+                    </div>
+                    <p className="text-lg text-white mt-30 lg-mt-20 mb-0" style={{ opacity: 0.95 }}>Read our blog from top talents</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <img src="/images/shape/shape_02.svg" alt="" className="lazy-img shapes shape_01" />
+            <img src="/images/shape/shape_03.svg" alt="" className="lazy-img shapes shape_02" />
+          </div>
+          <section className="position-relative pt-100 lg-pt-80 pb-100 lg-pb-70" style={{ background: 'linear-gradient(180deg, #f8fdf9 0%, #f0faf4 35%, #fcfefc 100%)' }}>
+            <div className="container text-center py-5">
+              <div className="spinner-border" role="status" style={{ width: '2.5rem', height: '2.5rem', color: '#059669', borderWidth: '3px' }}>
+                <span className="visually-hidden">Loading...</span>
+              </div>
+              <p className="text-muted mt-3 mb-0" style={{ fontSize: '15px' }}>Loading post...</p>
+            </div>
+          </section>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!blog) {
+    return (
+      <Layout>
+        <div className="main-page-wrapper">
+          <div className="inner-banner-one position-relative">
+            <div className="container-fluid px-xxl-5 px-xl-4" style={{ maxWidth: '1600px', margin: '0 auto' }}>
+              <div className="position-relative">
+                <div className="row">
+                  <div className="col-xl-7 m-auto text-center">
+                    <div className="title-two">
+                      <h2 className="text-white mb-3" style={{ letterSpacing: '-0.02em', fontWeight: 700 }}>Blog</h2>
+                    </div>
+                    <p className="text-lg text-white mt-30 lg-mt-20 mb-0" style={{ opacity: 0.95 }}>Read our blog from top talents</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <img src="/images/shape/shape_02.svg" alt="" className="lazy-img shapes shape_01" />
+            <img src="/images/shape/shape_03.svg" alt="" className="lazy-img shapes shape_02" />
+          </div>
+          <section className="position-relative pt-100 lg-pt-80 pb-100 lg-pb-70" style={{ background: 'linear-gradient(180deg, #f8fdf9 0%, #f0faf4 35%, #fcfefc 100%)' }}>
+            <div className="container text-center py-5">
+              <div className="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style={{ width: '80px', height: '80px', background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
+                <i className="bi bi-journal-x fs-1" />
+              </div>
+              <h4 className="fw-600 text-dark mb-2">Blog not found</h4>
+              <p className="text-muted mb-0" style={{ fontSize: '15px' }}>The post may have been removed or the link is incorrect.</p>
+              <Link to="/blog-v1" className="btn btn-success mt-3" style={{ backgroundColor: '#059669', borderColor: '#059669' }}>Back to Blog</Link>
+            </div>
+          </section>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>
+      <div className="main-page-wrapper">
       <div className="inner-banner-one position-relative">
-        <div className="container">
+        <div className="container-fluid px-xxl-5 px-xl-4" style={{ maxWidth: '1600px', margin: '0 auto' }}>
           <div className="position-relative">
             <div className="row">
-              <div className="col-xl-6 m-auto text-center">
+              <div className="col-xl-7 m-auto text-center">
                 <div className="title-two">
-                  <h2 className="text-white">Blog</h2>
+                  <h2 className="text-white mb-3" style={{ letterSpacing: '-0.02em', fontWeight: 700 }}>Blog</h2>
                 </div>
-                <p className="text-lg text-white mt-30 lg-mt-20">Read our blog from top talents</p>
+                <p className="text-lg text-white mt-30 lg-mt-20 mb-0" style={{ opacity: 0.95, maxWidth: '420px', margin: '0 auto' }}>
+                  Read our blog from top talents
+                </p>
               </div>
             </div>
           </div>
@@ -55,36 +147,65 @@ const BlogDetails = () => {
         <img src="/images/shape/shape_03.svg" alt="" className="lazy-img shapes shape_02" />
       </div>
 
-      <section className="blog-section pt-100 lg-pt-80">
+      <section className="blog-section position-relative pt-100 lg-pt-80 pb-100 lg-pb-80" style={{ background: 'linear-gradient(180deg, #f8fdf9 0%, #f0faf4 35%, #fcfefc 100%)' }}>
         <div className="container">
-          <div className="border-bottom pb-160 xl-pb-130 lg-pb-80">
+          <div className="border-bottom pb-160 xl-pb-130 lg-pb-80" style={{ borderColor: 'rgba(16, 185, 129, 0.15)' }}>
             <div className="row">
               <div className="col-lg-8">
                 <div className="blog-details-page pe-xxl-5 me-xxl-3">
                   <article className="blog-details-meta">
-                    <div className="blog-pubish-date">{blog.getTags && blog.getTags.length > 0 ? blog.getTags[0].name : 'General'} . {new Date(blog.createdAt).toDateString()} . By <a href="#">{blog.createdBy}</a></div>
-                    <h2 className="blog-heading">{blog.name}</h2>
-                    <div className="img-meta mb-15"><img src={blog.images && blog.images.length > 0 ? `http://localhost:5183/assets/images/blog/${blog.images[0]}` : "/images/blog/blog_img_32.jpg"} alt="" className="lazy-img" /></div>
-                    <div className="blog-content" dangerouslySetInnerHTML={{ __html: blog.mainContent }} />
+                    <div className="blog-pubish-date" style={{ fontSize: '18px', color: '#6b7280' }}>{new Date(blog.createdAt).toDateString()} · By <span style={{ color: '#059669' }}>{blog.createdBy}</span></div>
+                    <h2 className="blog-heading" style={{ fontSize: '28px', fontWeight: 700, color: '#111827', marginTop: '8px' }}>{blog.name}</h2>
+                    <div className="img-meta mb-15 rounded-3 overflow-hidden" style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}>
+                      <img src={blog.images && blog.images.length > 0 ? `http://localhost:5183/assets/images/blog/${blog.images[0]}` : "/images/blog/blog_img_32.jpg"} alt={blog.name || 'Blog'} className="lazy-img w-100" style={{ maxHeight: '420px', objectFit: 'cover', objectPosition: 'center' }} />
+                    </div>
+                    {(() => {
+                      const content = blog.mainContent || blog.MainContent;
+                      if (content && content !== 'string' && content.trim() !== '') {
+                        return <div className="blog-content" dangerouslySetInnerHTML={{ __html: content }} />;
+                      }
+                      return null;
+                    })()}
                     
-                    <div className="bottom-widget border-bottom d-sm-flex align-items-center justify-content-between">
-                      <ul className="d-flex tags style-none pb-20">
-                        <li>Tag:</li>
-                        {blog.getTags && blog.getTags.map((tag, index) => (
-                          <li key={index}><a href="#">{tag.name},</a></li>
-                        ))}
+                    <div className="bottom-widget border-bottom d-sm-flex align-items-center justify-content-between" style={{ borderColor: 'rgba(16, 185, 129, 0.15)', paddingBottom: '24px' }}>
+                      <ul className="d-flex tags style-none pb-20 mb-0 flex-wrap gap-2 align-items-center" style={{ fontSize: '19px' }}>
+                        <li className="fw-500" style={{ color: '#6b7280' }}>Category:</li>
+                        <li>
+                          {(() => {
+                            // Try camelCase first
+                            const category = blog.getCategory || blog.GetCategory;
+                            if (category && category.name) {
+                              return (
+                                <Link to={`/blog-v1?categoryId=${category.id}`} style={{ color: '#059669' }}>{category.name}</Link>
+                              );
+                            }
+                            // If no category in blog object, try to find it from categories list by categoryId
+                            if (blog.categoryId && categories.length > 0) {
+                              const foundCategory = categories.find(cat => cat.id === blog.categoryId || cat.id === blog.CategoryId);
+                              if (foundCategory && foundCategory.name) {
+                                return (
+                                  <Link to={`/blog-v1?categoryId=${foundCategory.id}`} style={{ color: '#059669' }}>{foundCategory.name}</Link>
+                                );
+                              }
+                            }
+                            // Return null if no category found
+                            return null;
+                          })()}
+                        </li>
                       </ul>
-                      <ul className="d-flex share-icon align-items-center style-none pb-20">
-                        <li>Share:</li>
-                        <li><a href="#"><i className="bi bi-google"></i></a></li>
-                        <li><a href="#"><i className="bi bi-twitter"></i></a></li>
-                        <li><a href="#"><i className="bi bi-instagram"></i></a></li>
-                      </ul>
+                      {typeof window !== 'undefined' && localStorage.getItem('isAuthenticated') === 'true' && (
+                        <ul className="d-flex share-icon align-items-center style-none pb-20 mb-0">
+                          <li className="fw-500 me-2" style={{ color: '#6b7280' }}>Share:</li>
+                          <li><a href="#" style={{ color: '#059669' }}><i className="bi bi-google"></i></a></li>
+                          <li><a href="#" style={{ color: '#059669' }}><i className="bi bi-twitter"></i></a></li>
+                          <li><a href="#" style={{ color: '#059669' }}><i className="bi bi-instagram"></i></a></li>
+                        </ul>
+                      )}
                     </div>
                   </article>
 
                   <div className="blog-comment-area">
-                    <h3 className="blog-inner-title pb-15">2 Comments</h3>
+                    <h3 className="blog-inner-title pb-15" style={{ fontSize: '1.25rem', fontWeight: 600, color: '#0f766e' }}>2 Comments</h3>
                     <div className="comment d-flex">
                       <img src="/images/blog/avatar_01.jpg" alt="" className="lazy-img user-avatar rounded-circle" />
                       <div className="comment-text">
@@ -106,21 +227,21 @@ const BlogDetails = () => {
                   </div>
 
                   <div className="blog-comment-form">
-                    <h3 className="blog-inner-title">Leave A Comment</h3>
-                    <p><Link to="/signup" className="text-decoration-underline">Sign</Link> in to post your comment or signup if you don't have any account.</p>
+                    <h3 className="blog-inner-title" style={{ fontSize: '1.25rem', fontWeight: 600, color: '#0f766e' }}>Leave A Comment</h3>
+                    <p style={{ color: '#6b7280', fontSize: '15px' }}><Link to="/signup" className="text-decoration-underline" style={{ color: '#059669' }}>Sign</Link> in to post your comment or signup if you don't have any account.</p>
                     <form action="#" className="mt-30">
                       <div className="input-wrapper mb-35">
-                        <label>Name*</label>
-                        <input type="text" placeholder="Rashed Kabir" />
+                        <label style={{ fontWeight: 500, color: '#374151' }}>Name*</label>
+                        <input type="text" placeholder="Rashed Kabir" style={{ borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.2)' }} />
                       </div>
                       <div className="input-wrapper mb-40">
-                        <label>Email*</label>
-                        <input type="email" placeholder="rshdkabir@gmail.com" />
+                        <label style={{ fontWeight: 500, color: '#374151' }}>Email*</label>
+                        <input type="email" placeholder="rshdkabir@gmail.com" style={{ borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.2)' }} />
                       </div>
                       <div className="input-wrapper mb-30">
-                        <textarea placeholder="Your Comment"></textarea>
+                        <textarea placeholder="Your Comment" style={{ borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.2)' }}></textarea>
                       </div>
-                      <button className="btn-ten fw-500 text-white text-center pe-5 ps-5 tran3s">Post Comment</button>
+                      <button className="btn-ten fw-500 text-white text-center pe-5 ps-5 tran3s" style={{ backgroundColor: '#059669', borderColor: '#059669', borderRadius: '10px' }}>Post Comment</button>
                     </form>
                   </div>
                 </div>
@@ -128,53 +249,60 @@ const BlogDetails = () => {
 
               <div className="col-lg-4">
                 <div className="blog-sidebar ps-xl-4 md-mt-60">
-                  <form action="#" className="search-form position-relative mb-50 lg-mb-40">
-                    <input type="text" placeholder="Search..." />
-                    <button><i className="bi bi-search"></i></button>
-                  </form>
-
                   <div className="category-list mb-60 lg-mb-40">
-                    <h3 className="sidebar-title">Category</h3>
-                    <ul className="style-none">
+                    <h3 className="sidebar-title mb-2" style={{ fontSize: '1.1rem', fontWeight: 600, color: '#0f766e' }}>Category</h3>
+                    <div className="mb-3" style={{ width: '100%', borderBottom: '2px solid rgba(16, 185, 129, 0.3)', height: 0 }} aria-hidden="true" />
+                    <ul className="style-none ps-0 mb-0">
+                      <li>
+                        <Link to="/blog-v1" style={{ color: '#374151' }}>All Categories</Link>
+                      </li>
                       {categories.map((category) => (
                         <li key={category.id}>
-                          <a href="#">{category.name} <span className="float-end">({category.getBlogs ? category.getBlogs.length : 0})</span></a>
+                          <Link to={`/blog-v1?categoryId=${category.id}`} style={{ color: '#374151' }}>
+                            {category.name || 'Unnamed'} <span className="float-end" style={{ color: '#6b7280' }}>({category.blogCount ?? 0})</span>
+                          </Link>
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div className="sidebar-recent-news mb-60 lg-mb-40">
-                    <h4 className="sidebar-title">Recent News</h4>
-                    <div className="news-block d-flex align-items-center pt-20 pb-20 border-top">
-                      <div><img src="/images/blog/blog_img_15.jpg" alt="" className="lazy-img" /></div>
-                      <div className="post ps-4">
-                        <h4 className="mb-5"><Link to="/blog-details" className="title tran3s">10 days quick challange forboost visitors.</Link></h4>
-                        <div className="date">23 July, 2022</div>
+                    <h4 className="sidebar-title" style={{ fontSize: '1.1rem', fontWeight: 600, color: '#0f766e' }}>Recent News</h4>
+                    {recentBlogs.length > 0 ? recentBlogs.map((item, index) => (
+                      <div
+                        key={item.id}
+                        className="news-block d-flex align-items-center pt-20 pb-20 border-top"
+                        style={{ borderColor: 'rgba(16, 185, 129, 0.15)', borderBottom: index === recentBlogs.length - 1 ? '1px solid rgba(16, 185, 129, 0.15)' : undefined }}
+                      >
+                        <div className="rounded-3 overflow-hidden flex-shrink-0" style={{ width: '80px', height: '80px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+                          <img
+                            src={item.image ? `${API_BASE}/assets/images/blog/${item.image}` : '/images/blog/blog_img_15.jpg'}
+                            alt={item.name || 'Blog'}
+                            className="lazy-img w-100 h-100"
+                            style={{ objectFit: 'cover', objectPosition: 'center' }}
+                            onError={(e) => { e.target.src = '/images/blog/blog_img_15.jpg'; }}
+                          />
+                        </div>
+                        <div className="post ps-4">
+                          <h4 className="mb-5" style={{ fontSize: '1rem' }}>
+                            <Link to={`/blog-details/${item.id}`} className="title tran3s" style={{ color: '#111827' }}>{item.name}</Link>
+                          </h4>
+                          <div className="date" style={{ fontSize: '13px', color: '#6b7280' }}>{item.createdAt ? new Date(item.createdAt).toDateString() : ''}</div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="news-block d-flex align-items-center pt-20 pb-20 border-top">
-                      <div><img src="/images/blog/blog_img_16.jpg" alt="" className="lazy-img" /></div>
-                      <div className="post ps-4">
-                        <h4 className="mb-5"><Link to="/blog-details" className="title tran3s">Easy way to boost your business.</Link></h4>
-                        <div className="date">23 July, 2022</div>
-                      </div>
-                    </div>
-                    <div className="news-block d-flex align-items-center pt-20 pb-20 border-top border-bottom">
-                      <div><img src="/images/blog/blog_img_17.jpg" alt="" className="lazy-img" /></div>
-                      <div className="post ps-4">
-                        <h4 className="mb-5"><Link to="/blog-details" className="title tran3s">Introducing new tools for your design.</Link></h4>
-                        <div className="date">23 July, 2022</div>
-                      </div>
-                    </div>
+                    )) : (
+                      <p className="text-muted mb-0 pt-3" style={{ fontSize: '14px' }}>No other posts yet.</p>
+                    )}
                   </div>
                   <div className="sidebar-keyword">
-                    <h4 className="sidebar-title">Keywords</h4>
-                    <ul className="style-none d-flex flex-wrap">
-                      <li><a href="#">Ideas</a></li>
-                      <li><a href="#">Education</a></li>
-                      <li><a href="#">Design</a></li>
-                      <li><a href="#">Development</a></li>
-                      <li><a href="#">Branding</a></li>
+                    <h4 className="sidebar-title" style={{ fontSize: '1.1rem', fontWeight: 600, color: '#0f766e' }}>Keywords</h4>
+                    <ul className="style-none d-flex flex-wrap gap-2">
+                      {blog.getTags && blog.getTags.length > 0 ? (
+                        blog.getTags.map((tag, index) => (
+                          <li key={index}><Link to="/blog-v1" className="rounded-pill px-3 py-1" style={{ fontSize: '14px', backgroundColor: 'rgba(16, 185, 129, 0.1)', color: '#047857' }}>{tag.name}</Link></li>
+                        ))
+                      ) : (
+                        <li><span className="rounded-pill px-3 py-1 text-muted" style={{ fontSize: '14px' }}>No tags</span></li>
+                      )}
                     </ul>
                   </div>
                 </div>
@@ -196,7 +324,7 @@ const BlogDetails = () => {
               </div>
               <div className="col-lg-5">
                 <ul className="btn-group style-none d-flex flex-wrap justify-content-center justify-content-lg-end">
-                  <li className="me-2"><Link to="/job-list-v1" className="btn-three">Looking for job?</Link></li>
+                  <li className="me-2"><Link to="/job-grid-v3" className="btn-three">Looking for job?</Link></li>
                   <li className="ms-2"><Link to="/signup" className="btn-four">Post a job</Link></li>
                 </ul>
               </div>
@@ -204,6 +332,7 @@ const BlogDetails = () => {
           </div>
         </div>
       </section>
+      </div>
     </Layout>
   );
 };

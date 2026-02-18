@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿using JobSearch.Application.DTOs.Skill;
+using JobSearch.Application.DTOs.Skill;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,9 +22,13 @@ namespace JobSearch.Application.DTOs.Job
         string Category,
         string Country,
         string City,
-        List<string> Benefits,
-        List<string> RequiredSkills,
-        List<string> Responsibilities,
+        string EmployerName,
+        string EmployerProfile,
+        string EmployerLinks,
+        string English,
+        IEnumerable<string> Benefits,
+        IEnumerable<string> RequiredSkills,
+        IEnumerable<string> Responsibilities,
         ICollection<GetSkillInJobDto> getSkills
 
         );

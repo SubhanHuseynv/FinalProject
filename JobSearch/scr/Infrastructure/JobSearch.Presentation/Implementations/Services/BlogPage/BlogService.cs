@@ -66,11 +66,11 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             {
                 case BlogSort.Newest:
                     sort = b => b.CreatedAt;
-                    isDesc = false;
+                    isDesc = true;  // yeni əvvəl (descending)
                     break;
                 case BlogSort.Oldest:
                     sort = b => b.CreatedAt;
-                    isDesc = true;
+                    isDesc = false; // köhnə əvvəl (ascending)
                     break;
             }
 
@@ -93,7 +93,7 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
         }
         public async Task<GetBlogDto> GetByIdAsync(long id)
         {
-            Blog blog = await _repository.GetByIdAsync(id, includes: [nameof(Blog.BlogImages), "BlogTags.Tag","EmployerUser.AppUser"]);
+            Blog blog = await _repository.GetByIdAsync(id, includes: [nameof(Blog.BlogImages), nameof(Blog.Category), "BlogTags.Tag", "EmployerUser.AppUser"]);
             if (blog is null)
                 throw new Exception("This entity does not exists");
 

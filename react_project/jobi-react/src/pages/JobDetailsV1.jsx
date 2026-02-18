@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 
 const BASE_URL = "http://localhost:5183";
+const EMPLOYER_IMAGE_BASE = `${BASE_URL}/assets/images/profile/`;
 
 const JobDetailsV1 = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [relatedJobs, setRelatedJobs] = useState([]);
@@ -110,19 +112,23 @@ const JobDetailsV1 = () => {
   const handleApplyClick = (e) => {
     e.preventDefault();
     const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
-    
+
     if (!isAuthenticated) {
-      if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
+      const openLoginModal = () => {
+        if (typeof window === 'undefined') return;
         const loginEl = document.getElementById('loginModal');
-        if (loginEl) {
-          const modal = window.bootstrap.Modal.getOrCreateInstance(loginEl);
-          modal.show();
+        if (loginEl && window.bootstrap?.Modal) {
+          window.bootstrap.Modal.getOrCreateInstance(loginEl).show();
+          return true;
         }
-      } else {
-        console.error("Bootstrap modal is not available");
-      }
+        return false;
+      };
+      setTimeout(() => {
+        if (!openLoginModal()) {
+          navigate('/', { state: { openLoginModal: true }, replace: false });
+        }
+      }, 0);
     } else {
-      // Logic for authenticated users (e.g., submit application)
       alert("Application submitted! (Mock action)");
     }
   };
@@ -134,6 +140,9 @@ const JobDetailsV1 = () => {
   if (!job) {
     return <div className="container pt-100 pb-100 text-center"><h2>Job not found</h2></div>;
   }
+
+  const employerLink = job.employerLinks && String(job.employerLinks).trim();
+  const visitWebsiteHref = employerLink ? (employerLink.startsWith('http') ? employerLink : `https://${employerLink}`) : '#';
 
   return (
     <div className="main-page-wrapper">
@@ -169,8 +178,8 @@ const JobDetailsV1 = () => {
             <div className="col-xxl-9 col-xl-8">
               <div className="details-post-data me-xxl-5 pe-xxl-4">
                 <h3 className="post-title" style={{ wordWrap: 'break-word', overflowWrap: 'break-word' }}>
-                  <span className="d-block fs-6 fw-normal text-muted mb-2">
-                     Created at: {job.createdAt ? new Date(job.createdAt).toLocaleDateString() : "Recently"}
+                  <span className="d-block mb-2" style={{ fontSize: '20px', color: '#9ca3af', fontWeight: 430 }}>
+                    Create: {job.createdAt ? new Date(job.createdAt).toLocaleDateString() : '—'} · End: {job.endedAt ? new Date(job.endedAt).toLocaleDateString() : '—'}
                   </span>
                   {job.name}
                 </h3>
@@ -230,49 +239,82 @@ const JobDetailsV1 = () => {
 
             <div className="col-xxl-3 col-xl-4">
               <div className="job-company-info ms-xl-5 ms-xxl-0 lg-mt-50">
-                <img src="/images/logo/media_37.png" alt="" className="m-auto logo" />
-                <div className="text-md text-dark text-center mt-15 mb-20" style={{ fontSize: '22px' }}>{job.employerName || "Unknown"}</div>
-                <a href="#" className="website-btn tran3s" style={{ fontSize: '16px' }}>Visit website</a>
+                <img
+                  src={job.employerProfile ? `${BASE_URL}/assets/images/profile/${job.employerProfile}` : '/images/logo/media_37.png'}
+                  alt={job.employerName || 'Employer'}
+                  className="m-auto logo"
+                  style={{ width: '120px', height: '120px', objectFit: 'cover', borderRadius: '50%' }}
+                  onError={(e) => { e.currentTarget.src = '/images/logo/media_37.png'; }}
+                />
+                <div className="text-md text-dark text-center mt-15 mb-20" style={{ fontSize: '24px' }}>{job.employerName || '—'}</div>
+                <a
+                  href={visitWebsiteHref}
+                  target={employerLink ? '_blank' : undefined}
+                  rel={employerLink ? 'noopener noreferrer' : undefined}
+                  className="website-btn tran3s"
+                  style={{ fontSize: '16px' }}
+                >
+                  Visit website
+                </a>
 
                 <div className="border-top mt-40 pt-40">
                   <ul className="job-meta-data row style-none">
-                    <li className="col-xl-7 col-md-4 col-sm-6">
-                      <span style={{ fontSize: '16px' }}>Salary</span>
-                      <div style={{ fontSize: '18px' }}>${job.minSalary}-${job.maxSalary}/{job.range}</div>
+                    <li className="col-12" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span style={{ fontSize: '17px', display: 'block' }}>Salary</span>
+                      <div style={{ fontSize: '20px' }}>${job.minSalary}-${job.maxSalary}/{job.range}</div>
                     </li>
-                    <li className="col-xl-5 col-md-4 col-sm-6">
-                      <span style={{ fontSize: '16px' }}>Expertise</span>
-                      <div style={{ fontSize: '18px' }}>{job.expertise}</div>
+                    <li className="col-12" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span style={{ fontSize: '17px', display: 'block' }}>Expertise</span>
+                      <div style={{ fontSize: '19px' }}>{job.expertise}</div>
                     </li>
-                    <li className="col-xl-7 col-md-4 col-sm-6">
-                      <span style={{ fontSize: '16px' }}>Location</span>
-                      <div style={{ fontSize: '18px' }}>{job.country}, {job.city}</div>
+                    <li className="col-xl-7 col-md-4 col-sm-6" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span style={{ fontSize: '17px', display: 'block' }}>English</span>
+                      <div style={{ fontSize: '19px' }}>{job.english && String(job.english).trim() && job.english !== '0' ? job.english : '—'}</div>
                     </li>
-                    <li className="col-xl-5 col-md-4 col-sm-6">
-                      <span style={{ fontSize: '16px' }}>Job Type</span>
-                      <div style={{ fontSize: '18px' }}>{job.jobType}</div>
+                    <li className="col-xl-7 col-md-4 col-sm-6" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span style={{ fontSize: '17px', display: 'block' }}>Location</span>
+                      <div style={{ fontSize: '19px' }}>{job.country}, {job.city}</div>
                     </li>
-                    <li className="col-xl-7 col-md-4 col-sm-6">
-                      <span style={{ fontSize: '16px' }}>Experience</span>
-                      <div style={{ fontSize: '18px' }}>{job.experienceDemand} Years</div>
+                    <li className="col-xl-5 col-md-4 col-sm-6" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span style={{ fontSize: '17px', display: 'block' }}>Job Type</span>
+                      <div style={{ fontSize: '19px', color: '#b91c1c' }}>{job.jobType}</div>
                     </li>
-                    <li className="col-xl-5 col-md-4 col-sm-6">
-                      <span style={{ fontSize: '16px' }}>Category</span>
-                      <div style={{ fontSize: '18px' }}>{job.category}</div>
+                    <li className="col-xl-7 col-md-4 col-sm-6" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span style={{ fontSize: '17px', display: 'block' }}>Experience</span>
+                      <div style={{ fontSize: '19px' }}>{job.experienceDemand} Years</div>
+                    </li>
+                    <li className="col-xl-5 col-md-4 col-sm-6" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span style={{ fontSize: '17px', display: 'block' }}>Category</span>
+                      <div style={{ fontSize: '19px' }}>{job.category}</div>
                     </li>
                   </ul>
-                  <div className="job-tags d-flex flex-wrap pt-15">
-                    {job.getSkills && job.getSkills.length > 0 ? (
-                      job.getSkills.map((skill) => (
-                        <a href="#" key={skill.id} style={{ fontSize: '16px' }}>{skill.name}</a>
-                      ))
-                    ) : (
-                      job.requiredSkills && job.requiredSkills.slice(0, 5).map((skill, index) => (
-                         <a href="#" key={index} style={{ fontSize: '16px' }}>{skill}</a>
-                      ))
-                    )}
-                  </div>
-                  <a href="#" className="btn-one w-100 mt-25" onClick={handleApplyClick} style={{ fontSize: '18px' }}>Apply Now</a>
+                  {job.getSkills && job.getSkills.length > 0 && (
+                    <div className="d-flex flex-wrap gap-2 pt-15" style={{ rowGap: '8px' }}>
+                      {job.getSkills.map((skill) => (
+                        <span
+                          key={skill.id}
+                          className="d-inline-block px-3 py-2 rounded-pill"
+                          style={{ fontSize: '14px', backgroundColor: 'rgba(16, 185, 129, 0.12)', color: '#047857', border: '1px solid rgba(16, 185, 129, 0.25)' }}
+                        >
+                          {skill.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <a
+                    href="#"
+                    className="btn-one w-100 mt-25"
+                    onClick={handleApplyClick}
+                    style={{
+                      fontSize: '18px',
+                      borderRadius: '999px',
+                      backgroundColor: '#10b981',
+                      border: '1px solid #059669',
+                      boxShadow: '0 10px 24px rgba(16, 185, 129, 0.35)',
+                    }}
+                  >
+                    Apply Now
+                  </a>
                 </div>
               </div>
               {/* /.job-company-info */}
@@ -325,88 +367,135 @@ const JobDetailsV1 = () => {
                 userSelect: 'none' 
               }}
             >
-              {relatedJobs.map((relatedJob) => (
-                <div 
-                  className="col-xxl-3 col-xl-4 col-lg-4 col-md-6 mb-30 flex-shrink-0" 
+              {relatedJobs.map((relatedJob) => {
+                const statusMap = { Active: '🟢 Active', Aktiv: '🟢 Aktiv', EndingSoon: '⏳ Ending soon', LastDay: '⚠️ Last day', Expired: '❌ Expired', 1: '⏳ Ending soon', 2: '⚠️ Last day', 3: '❌ Expired', 4: '🟢 Active' };
+                const statusLabel = statusMap[relatedJob.deadlineStatus] ?? (typeof relatedJob.deadlineStatus === 'string' ? relatedJob.deadlineStatus : '');
+                const statusKey = typeof relatedJob.deadlineStatus === 'number' ? [null, 'EndingSoon', 'LastDay', 'Expired', 'Active'][relatedJob.deadlineStatus] : relatedJob.deadlineStatus;
+                const statusColor = statusKey === 'Expired' ? '#b91c1c' : statusKey === 'EndingSoon' || statusKey === 'LastDay' ? '#d97706' : '#047857';
+                return (
+                <div
+                  className="col-xxl-3 col-xl-4 col-lg-4 col-md-6 mb-30 flex-shrink-0"
                   key={relatedJob.id}
-                  onMouseEnter={(e) => {
-                    const card = e.currentTarget.querySelector('.job-list-two');
-                    if (card) {
-                      card.style.borderColor = '#005500';
-                      card.style.boxShadow = '0 0 15px rgba(0, 85, 0, 0.1)';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    const card = e.currentTarget.querySelector('.job-list-two');
-                    if (card) {
-                      card.style.borderColor = 'transparent'; // Or original border color if any
-                      card.style.boxShadow = 'none';
-                    }
-                  }}
+                  style={{ paddingLeft: '12px', paddingRight: '12px' }}
                 >
-                  <div className="job-list-two position-relative" style={{ transition: 'all 0.3s ease', border: '1px solid transparent' }}>
-                    <Link to={`/job-details-v1/${relatedJob.id}`} className="logo">
-                      <img src="/images/logo/media_22.png" alt="" className="m-auto" />
-                    </Link>
-                    <div style={{ marginBottom: '10px' }}>
-                      <Link to={`/job-details-v1/${relatedJob.id}`} className="job-duration fw-500 me-2" style={{ 
-                        color: '#005500', 
-                        background: 'rgba(0, 85, 0, 0.05)', 
-                        padding: '5px 15px', 
-                        borderRadius: '30px', 
-                        fontSize: '16px', 
-                        display: 'inline-block' 
-                      }}>
-                        {relatedJob.expertise}
-                      </Link>
-                      <Link to={`/job-details-v1/${relatedJob.id}`} className="job-duration fw-500" style={{ 
-                         color: '#ff0000', 
-                         background: 'rgba(255, 0, 0, 0.05)', 
-                         padding: '5px 15px', 
-                         borderRadius: '30px', 
-                         fontSize: '16px', 
-                         display: 'inline-block' 
-                       }}>
-                         {relatedJob.jobType}
-                       </Link>
+                  <div
+                    className="job-list-two position-relative"
+                    style={{
+                      borderRadius: '8px',
+                      padding: '3px 6px',
+                      background: 'linear-gradient(145deg, #f9fffb 0%, #e7f5ec 50%, #dff0e6 100%)',
+                      border: '1px solid rgba(16, 185, 129, 0.2)',
+                      boxShadow: '0 5px 15px rgba(15, 118, 110, 0.14)',
+                      height: '380px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '3px',
+                      transition: 'transform 0.18s ease-out, box-shadow 0.18s ease-out, border-color 0.18s ease-out',
+                      lineHeight: 1.5,
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-4px)';
+                      e.currentTarget.style.boxShadow = '0 18px 45px rgba(15, 118, 110, 0.26)';
+                      e.currentTarget.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.boxShadow = '0 14px 35px rgba(15, 118, 110, 0.18)';
+                      e.currentTarget.style.borderColor = 'rgba(16, 185, 129, 0.18)';
+                    }}
+                  >
+                    <div className="d-flex align-items-center justify-content-between mb-2">
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                        <Link to={`/job-details-v1/${relatedJob.id}`} className="logo me-2">
+                          <img
+                            src={relatedJob.employerProfile ? `${EMPLOYER_IMAGE_BASE}${relatedJob.employerProfile}` : '/images/logo/media_22.png'}
+                            alt={relatedJob.employerName || 'Employer'}
+                            className="m-auto rounded-circle"
+                            style={{ width: '44px', height: '44px', objectFit: 'cover' }}
+                            onError={(e) => { e.currentTarget.src = '/images/logo/media_22.png'; }}
+                          />
+                        </Link>
+                        {relatedJob.employerName && (
+                          <Link
+                            to={`/job-details-v1/${relatedJob.id}`}
+                            style={{ marginTop: '3px', fontSize: '15px', fontWeight: 600, color: '#000000', textDecoration: 'none', maxWidth: '120px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                            onMouseEnter={(e) => (e.currentTarget.style.color = '#15803d')}
+                            onMouseLeave={(e) => (e.currentTarget.style.color = '#000000')}
+                          >
+                            {relatedJob.employerName}
+                          </Link>
+                        )}
+                      </div>
+                      {relatedJob.endedAt && new Date(relatedJob.endedAt).getFullYear() > 2000 && (
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontSize: '18px', color: statusColor, fontWeight: 600, marginBottom: '2px' }}>{statusLabel}</div>
+                          <div style={{ fontSize: '12px', color: '#4b5563' }}>
+                            Deadline: <span style={{ color: '#047857', fontWeight: 600, fontSize: '11px' }}>{new Date(relatedJob.endedAt).toLocaleDateString()}</span>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <div>
-                      <Link 
-                        to={`/job-details-v1/${relatedJob.id}`} 
+                    <div style={{ marginTop: '4px', marginBottom: '4px' }}>
+                      <div style={{ marginBottom: '2px' }}>
+                        <span style={{ fontSize: '16px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.03em', lineHeight: '24px' }}>Experience:</span>{' '}
+                        <span style={{ fontSize: '14px', fontWeight: 500, color: '#005500' }}>{relatedJob.expertise}</span>
+                      </div>
+                      <div style={{ marginBottom: '2px' }}>
+                        <span style={{ fontSize: '16px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Job Type:</span>{' '}
+                        <span style={{ fontSize: '14px', fontWeight: 500, color: '#b91c1c' }}>{relatedJob.jobType}</span>
+                      </div>
+                      {relatedJob.english && relatedJob.english !== '0' && (
+                        <div>
+                          <span style={{ fontSize: '16px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.03em' }}>English:</span>{' '}
+                          <span style={{ fontSize: '14px', fontWeight: 500, color: '#047857' }}>{relatedJob.english}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="mb-1" style={{ marginTop: '2px' }}>
+                      <Link
+                        to={`/job-details-v1/${relatedJob.id}`}
                         className="title fw-500 tran3s"
-                        style={{ 
-                          color: '#000', 
-                          fontSize: '34px',
-                          display: '-webkit-box',
-                          WebkitLineClamp: '2',
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis'
-                        }}
-                        onMouseEnter={(e) => e.target.style.color = '#005500'}
-                        onMouseLeave={(e) => e.target.style.color = '#000'}
+                        style={{ fontSize: '25px', color: '#022c22', display: '-webkit-box', WebkitLineClamp: '2', WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                        onMouseEnter={(e) => (e.target.style.color = '#15803d')}
+                        onMouseLeave={(e) => (e.target.style.color = '#022c22')}
                       >
                         {relatedJob.name}
                       </Link>
                     </div>
-                    <div className="job-salary" style={{ fontSize: '18px' }}>
-                      <span className="fw-500 text-dark" style={{ fontSize: '20px' }}>
-                        ${relatedJob.minSalary}-${relatedJob.maxSalary}
-                      </span> / {relatedJob.range}
+                    <div className="job-salary" style={{ fontSize: '13px', color: '#065f46', fontFamily: 'Consolas' }}>
+                      <span className="fw-600 text-dark" style={{ fontSize: '19px', color: '#047857' }}>${relatedJob.minSalary}-{relatedJob.maxSalary}</span>{' '}
+                      <span style={{ color: 'var(--bs-gray)', fontSize: '18px' }}>/ {relatedJob.range}</span>
                     </div>
-                    <div className="d-flex align-items-center justify-content-between mt-auto">
-                      <div className="job-location" style={{ fontSize: '18px' }}>
-                        <Link to={`/job-details-v1/${relatedJob.id}`}>
-                          {relatedJob.country}, {relatedJob.city}
-                        </Link>
+                    <div style={{ flex: 1, minHeight: 0 }} aria-hidden="true" />
+                    <div className="d-flex align-items-center justify-content-between" style={{ marginTop: '0px', justifyContent: 'flex-end', alignItems: 'flex-end' }}>
+                      <div className="job-location" style={{ fontSize: '13px', color: '#065f46' }}>
+                        <div style={{ display: 'flex', gap: '16px', flexFlow: 'row', alignItems: 'center' }}>
+                          <div>
+                            <span style={{ display: 'block', fontSize: '12px', letterSpacing: '0.03em', textTransform: 'uppercase', color: 'var(--bs-dark)' }}>Country</span>
+                            <Link to={`/job-details-v1/${relatedJob.id}`} style={{ display: 'block', fontWeight: 600, color: '#047857', fontSize: '12px', textDecoration: 'none' }}>{relatedJob.country}</Link>
+                          </div>
+                          <div>
+                            <span style={{ display: 'block', fontSize: '12px', letterSpacing: '0.03em', textTransform: 'uppercase', color: 'var(--bs-dark)' }}>City</span>
+                            <Link to={`/job-details-v1/${relatedJob.id}`} style={{ display: 'block', fontWeight: 600, color: '#047857', fontSize: '12px', textDecoration: 'none' }}>{relatedJob.city}</Link>
+                          </div>
+                        </div>
                       </div>
-                      <Link to={`/job-details-v1/${relatedJob.id}`} className="apply-btn text-center tran3s" style={{ fontSize: '16px' }}>
+                      <Link
+                        to={`/job-details-v1/${relatedJob.id}`}
+                        className="apply-btn text-center tran3s"
+                        style={{
+                          fontSize: '13px', padding: '6px 14px', minWidth: '80px', height: '41px', borderRadius: '999px',
+                          backgroundColor: '#10b981', border: '1px solid #059669', color: '#ecfdf5',
+                          boxShadow: '0 6px 14px rgba(16, 185, 129, 0.3)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                        }}
+                      >
                         APPLY
                       </Link>
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>

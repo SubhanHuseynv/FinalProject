@@ -28,8 +28,8 @@ namespace JobSearch.Persistence.Implementations.Repository
         public async Task <IReadOnlyList<T>> GetAllAsync(
             List<Expression<Func<T, bool>>>? filters=null,
             Expression<Func<T, object>>? sort = null,
-            int page=1,
-            int take=18,
+            int page=0,
+            int take=0,
             bool isDesc=false,
             params string[] includes
             )

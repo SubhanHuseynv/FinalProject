@@ -30,7 +30,7 @@ function App() {
           <Route path="faq" element={<Faq />} />
           <Route path="blog-v1" element={<BlogV1 />} />
           <Route path="blog-details/:id" element={<BlogDetails />} />
-          <Route path="candidate-profile-v1" element={<CandidateProfileV1 />} />
+          <Route path="candidate-profile-v1/:id?" element={<CandidateProfileV1 />} />
           <Route path="candidates-v1" element={<CandidatesV1 />} />
           <Route path="company-details" element={<CompanyDetails />} />
           <Route path="company-v2" element={<CompanyV2 />} />

@@ -106,13 +106,15 @@ namespace JobSearch.Persistence.Implementations.Services
 
             IReadOnlyList<Job> jobs = await _repository
                 .GetAllAsync(
-                take: query.take,
-                isDesc: isDesc,
-                page: query.page,
-                includes: [nameof(Job.Category), "Employer.City.Country"],
-                sort: sort,
-                filters: filters
+                    take: query.take,
+                    isDesc: isDesc,
+                    page: query.page,
+                    includes: [nameof(Job.Category), nameof(Job.Employer), "Employer.City", "Employer.City.Country", "Employer.AppUser"],
+                    sort: sort,
+                    filters: filters
                 );
+
+           
 
             int totalCount = await _repository.GetCountAsync(filters);
 
@@ -125,7 +127,7 @@ namespace JobSearch.Persistence.Implementations.Services
 
         public async Task<GetJobDto> GetByIdAsync(long id)
         {
-            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), "Employer.City.Country", "Employer.AppUser"]);
+            Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(Job.Category), nameof(Job.Employer), "Employer.City", "Employer.City.Country", "Employer.AppUser"]);
             if (job is null)
             {
                 throw new Exception("This entity does not exists");
@@ -157,8 +159,7 @@ namespace JobSearch.Persistence.Implementations.Services
 
             IReadOnlyList<Skill> existingSkills = await _skillRepository.GetAllAsync(filters: [s => jobDto.SkillIds.Contains(s.Id)]);
             if (existingSkills.Count != jobDto.SkillIds.Count)
-                throw new Exception("Skill Ids does not exists");
-
+                throw new Exception("Skill Ids does not exists");    
 
 
             _repository.Create(_mapper.Map<Job>(jobDto));

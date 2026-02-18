@@ -9,8 +9,8 @@ namespace JobSearch.Application.Queries
         ICollection<int>? Experience,
         int? CountryId,
         int? CityId,
-         int page = 1,
-        int take = 18,
+         int page = 0,
+        int take = 0,
         int minSalary = 0,
         int maxSalary = 20000,
         JobSort? Sort = JobSort.Newest

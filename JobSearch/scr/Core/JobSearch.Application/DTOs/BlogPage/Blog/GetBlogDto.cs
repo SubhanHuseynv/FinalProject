@@ -1,4 +1,5 @@
-﻿using JobSearch.Application.DTOs.BlogPage.Tag;
+using JobSearch.Application.DTOs.BlogPage.Category;
+using JobSearch.Application.DTOs.BlogPage.Tag;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +15,8 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
         DateTime CreatedAt,
         ICollection<string> Images,
         string MainContent,
-        ICollection<GetTagInBlog> GetTags
+        ICollection<GetTagInBlog> GetTags,
+        GetCategoryInBlogDto? GetCategory
         );
     
 }

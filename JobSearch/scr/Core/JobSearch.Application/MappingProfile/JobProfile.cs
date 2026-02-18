@@ -14,21 +14,34 @@ namespace JobSearch.Application.MappingProfile
             CreateMap<Job, GetJobInCategoryDto>();
 
             CreateMap<Job, GetJobItemDto>()
-                .ForCtorParam(nameof(GetJobItemDto.Country),opt=>opt.MapFrom(c=>c.Employer.City.Country.Name))
+                .ForCtorParam(nameof(GetJobItemDto.Country), opt => opt.MapFrom(c => c.Employer != null && c.Employer.City != null && c.Employer.City.Country != null ? c.Employer.City.Country.Name : ""))
                 .ForCtorParam(nameof(GetJobItemDto.CategoryName), opt => opt.MapFrom(c => c.Category.Name))
-                .ForCtorParam(nameof(GetJobItemDto.City), opt => opt.MapFrom(c => c.Employer.City.Name))
+                .ForCtorParam(nameof(GetJobItemDto.City), opt => opt.MapFrom(c => c.Employer != null && c.Employer.City != null ? c.Employer.City.Name : ""))
                 .ForCtorParam(nameof(GetJobItemDto.Range), opt => opt.MapFrom(c => c.Range))
                 .ForCtorParam(nameof(GetJobItemDto.Expertise), opt => opt.MapFrom(c => c.Expertise))
-                .ForCtorParam(nameof(GetJobItemDto.JobType),opt=>opt.MapFrom(c=>c.Type))
-                ;
+                .ForCtorParam(nameof(GetJobItemDto.JobType), opt => opt.MapFrom(c => c.Type))
+                .ForCtorParam(nameof(GetJobItemDto.EndedAt), opt => opt.MapFrom(c => c.EndDate))
+                .ForCtorParam(nameof(GetJobItemDto.EmployerName), opt => opt.MapFrom(c => c.Employer.AppUser.Name))
+                .ForCtorParam(nameof(GetJobItemDto.EmployerProfile), opt => opt.MapFrom(c => c.Employer.AppUser.Profile))
+                .ForCtorParam(nameof(GetJobItemDto.English), opt => opt.MapFrom(c => c.English.ToString()))
+                .ForCtorParam(nameof(GetJobItemDto.DeadlineStatus), opt => opt.MapFrom(c => 
+                    (c.EndDate - DateTime.UtcNow).Days < 0 ? "Expired" :
+                    (c.EndDate - DateTime.UtcNow).Days == 0 ? "LastDay" :
+                    (c.EndDate - DateTime.UtcNow).Days < 5 ? "EndingSoon" :
+                    "Aktiv"
+                ));
 
             CreateMap<Job, GetJobDto>()
               
                   .ForCtorParam(nameof(GetJobDto.ExperienceDemand), opt => opt.MapFrom(j => j.Experience))
                    .ForCtorParam(nameof(GetJobDto.JobType), opt => opt.MapFrom(j => j.Type))
                   .ForCtorParam(nameof(GetJobDto.Category), opt => opt.MapFrom(j => j.Category.Name))
-                  .ForCtorParam(nameof(GetJobDto.Country), opt => opt.MapFrom(j => j.Employer.City.Country.Name))
-                  .ForCtorParam(nameof(GetJobDto.City), opt => opt.MapFrom(j => j.Employer.City.Name))
+                  .ForCtorParam(nameof(GetJobDto.Country), opt => opt.MapFrom(j => j.Employer != null && j.Employer.City != null && j.Employer.City.Country != null ? j.Employer.City.Country.Name : ""))
+                  .ForCtorParam(nameof(GetJobDto.City), opt => opt.MapFrom(j => j.Employer != null && j.Employer.City != null ? j.Employer.City.Name : ""))
+                  .ForCtorParam(nameof(GetJobDto.EmployerName), opt => opt.MapFrom(j => j.Employer != null && j.Employer.AppUser != null ? j.Employer.AppUser.Name : ""))
+                  .ForCtorParam(nameof(GetJobDto.EmployerProfile), opt => opt.MapFrom(j =>  j.Employer.AppUser.Profile))
+                  .ForCtorParam(nameof(GetJobDto.EmployerLinks), opt => opt.MapFrom(j => j.Employer.AppUser.Links.FirstOrDefault()))
+                  .ForCtorParam(nameof(GetJobDto.English), opt => opt.MapFrom(j => j.English.ToString()))
                   .ForCtorParam(nameof(GetJobDto.CreatedAt), opt => opt.MapFrom(j => j.CreatedAt))
                    .ForCtorParam(nameof(GetJobDto.CreatedBy), opt => opt.MapFrom(j => j.Employer.AppUserId))
                    .ForCtorParam(nameof(GetJobDto.EndedAt),opt=>opt.MapFrom(j=>j.EndDate))
@@ -54,8 +67,8 @@ namespace JobSearch.Application.MappingProfile
 
 
             CreateMap<Job, GetJobInEmployerDto>()
-                .ForCtorParam(nameof(GetJobInEmployerDto.CityName), opt => opt.MapFrom(j => j.Employer.City.Name))
-                .ForCtorParam(nameof(GetJobInEmployerDto.CountryName), opt => opt.MapFrom(j => j.Employer.City.Country.Name))
+                .ForCtorParam(nameof(GetJobInEmployerDto.CityName), opt => opt.MapFrom(j => j.Employer != null && j.Employer.City != null ? j.Employer.City.Name : ""))
+                .ForCtorParam(nameof(GetJobInEmployerDto.CountryName), opt => opt.MapFrom(j => j.Employer != null && j.Employer.City != null && j.Employer.City.Country != null ? j.Employer.City.Country.Name : ""))
                 .ForCtorParam(nameof(GetJobInEmployerDto.CreatedAt), opt => opt.MapFrom(j => j.CreatedAt))
                 .ForCtorParam(nameof(GetJobInEmployerDto.CreatedBy), opt => opt.MapFrom(j => j.Employer.AppUser.Name));
         }

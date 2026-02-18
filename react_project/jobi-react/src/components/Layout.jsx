@@ -1,11 +1,26 @@
 import React, { useEffect, useRef } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
 
 const Layout = ({ children, footerVariant = 'full' }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const lastPathRef = useRef(location.pathname);
+
+  useEffect(() => {
+    if (location.state?.openLoginModal && typeof window !== 'undefined' && window.bootstrap?.Modal) {
+      const t = setTimeout(() => {
+        const loginEl = document.getElementById('loginModal');
+        if (loginEl) {
+          window.bootstrap.Modal.getOrCreateInstance(loginEl).show();
+        }
+        navigate(location.pathname, { replace: true, state: {} });
+      }, 100);
+      return () => clearTimeout(t);
+    }
+  }, [location.state?.openLoginModal, location.pathname, navigate]);
+
   useEffect(() => {
     const key = 'scroll:' + location.pathname;
     const saved = sessionStorage.getItem(key);

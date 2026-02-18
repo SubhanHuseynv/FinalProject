@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.Candidate;
 using JobSearch.Application.DTOs.Education;
 using JobSearch.Application.DTOs.Experience;

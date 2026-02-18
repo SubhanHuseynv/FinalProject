@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 
 const BASE_URL = "http://localhost:5183";
+const EMPLOYER_IMAGE_BASE = `${BASE_URL}/assets/images/profile/`;
 
 const JobGridV3 = () => {
 
@@ -52,7 +53,7 @@ const JobGridV3 = () => {
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 18;
+  const itemsPerPage = 20;
   const [totalJobsCount, setTotalJobsCount] = useState(0);
 
   const [selectedJobTypes, setSelectedJobTypes] = useState([]);
@@ -109,6 +110,31 @@ const JobGridV3 = () => {
     setSelectedJobTypes(tempJobTypes);
     setSelectedExperience(tempExperience);
     setSalaryRange(tempSalaryRange);
+  };
+
+  const handleResetFilters = () => {
+    setSearchTerm("");
+    setActiveCategory("");
+    setActiveCountry("");
+    setActiveCity("");
+    setSelectedJobTypes([]);
+    setSelectedExperience([]);
+    setSalaryRange({ min: 0, max: 20000 });
+    setModalKeyword("");
+    setTempCategory("");
+    setTempCountry("");
+    setTempCity("");
+    setTempJobTypes([]);
+    setTempExperience([]);
+    setTempSalaryRange({ min: 0, max: 20000 });
+    setCurrentPage(1);
+    if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
+      const modalEl = document.getElementById('filterPopUp');
+      if (modalEl) {
+        const modal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.hide();
+      }
+    }
   };
 
   useEffect(() => {
@@ -184,7 +210,10 @@ const JobGridV3 = () => {
         }
 
         if (activeCity) {
-          const city = cities.find(c => c.name === activeCity);
+          const city = cities.find(c =>
+            c.name === activeCity &&
+            (!activeCountry || (c.countryName || '').toLowerCase() === (activeCountry || '').toLowerCase())
+          );
           if (city) params.append("CityId", city.id);
         }
 
@@ -433,133 +462,428 @@ const JobGridV3 = () => {
         <div className="container-fluid" style={{ maxWidth: '1800px' }}>
           <div className="row ps-xxl-5 ps-xl-4 pe-xxl-5 pe-xl-4">
             <div className="col-12">
-              <div className="job-post-item-wrapper">
+              <div
+                className="job-post-item-wrapper"
+                style={{
+                  background: 'linear-gradient(135deg, #064e3b 0%, #059669 40%, #10b981 100%)',
+                  borderRadius: '18px',
+                  padding: '24px 22px 26px',
+                  boxShadow: '0 22px 55px rgba(16, 185, 129, 0.55)',
+                  color: '#ecfdf5',
+                }}
+              >
                 <div className="upper-filter d-flex justify-content-between align-items-start align-items-md-center mb-25">
                   <div className="d-md-flex justify-content-between align-items-center">
-                    <button type="button" className="filter-btn fw-500 tran3s me-3" data-bs-toggle="modal" data-bs-target="#filterPopUp">
+                    <button
+                      type="button"
+                      className="filter-btn fw-500 tran3s me-3"
+                      data-bs-toggle="modal"
+                      data-bs-target="#filterPopUp"
+                      style={{
+                        color: '#ecfdf5',
+                        borderColor: 'rgba(209, 250, 229, 0.6)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.18)',
+                      }}
+                    >
                       <i className="bi bi-funnel"></i>
                       Filter
                     </button>
-                    <div className="total-job-found md-mt-10">All <span className="text-dark fw-500">{totalJobsCount}</span> jobs found</div>
+                    <div className="total-job-found md-mt-10" style={{ color: '#f9fafb' }}>
+                      All{' '}
+                      <span className="fw-500" style={{ color: '#ffffff' }}>
+                        {totalJobsCount}
+                      </span>{' '}
+                      jobs found
+                    </div>
                   </div>
                   <div className="d-flex justify-content-between align-items-center">
                     <div className="short-filter d-flex align-items-center">
-                      <div className="text-dark fw-500 me-2">Short by:</div>
-                      <div 
-                        className={`nice-select ${isSortOpen ? 'open' : ''}`} 
+                      <div className="fw-500 me-2" style={{ color: '#ffffff' }}>
+                        Short by:
+                      </div>
+                      <div
+                        className={`nice-select ${isSortOpen ? 'open' : ''}`}
                         tabIndex="0"
                         onClick={() => setIsSortOpen(!isSortOpen)}
                         onBlur={() => setTimeout(() => setIsSortOpen(false), 200)}
+                        style={{ color: '#f9fafb', borderColor: 'rgba(209, 250, 229, 0.4)', backgroundColor: 'rgba(6, 95, 70, 0.45)' }}
                       >
-                         <span className="current">{sortOptions.find(o => o.value === sort)?.label}</span>
-                         <ul className="list">
-                            {sortOptions.map(option => (
-                               <li 
-                                 key={option.value} 
-                                 className={`option ${sort === option.value ? 'selected focus' : ''}`}
-                                 onClick={() => setSort(option.value)}
-                               >
-                                 {option.label}
-                               </li>
-                            ))}
-                         </ul>
+                        <span className="current">{sortOptions.find(o => o.value === sort)?.label}</span>
+                        <ul className="list">
+                          {sortOptions.map(option => (
+                            <li
+                              key={option.value}
+                              className={`option ${sort === option.value ? 'selected focus' : ''}`}
+                              onClick={() => setSort(option.value)}
+                              style={{ color: '#022c22', backgroundColor: sort === option.value ? '#bbf7d0' : '#ecfdf5' }}
+                            >
+                              {option.label}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     </div>
-                    <button className="style-changer-btn text-center rounded-circle tran3s ms-2 grid-btn active" title="Active Grid"><i className="bi bi-grid"></i></button>
+                    <button
+                      className="style-changer-btn text-center rounded-circle tran3s ms-2 grid-btn active"
+                      title="Active Grid"
+                      style={{ color: '#ecfdf5', borderColor: 'rgba(209, 250, 229, 0.6)', backgroundColor: 'rgba(16, 185, 129, 0.18)' }}
+                    >
+                      <i className="bi bi-grid"></i>
+                    </button>
                   </div>
                 </div>
                 {/* /.upper-filter */}
 
                 <div className="accordion-box grid-style show">
-                  <div className="row">
+                  <div className="row" style={{ rowGap: '28px' }}>
                     {currentJobs.length > 0 ? (
                       currentJobs.map((job) => (
-                        <div className="col-xl-4 col-lg-4 col-md-6 mb-30" key={job.id}>
-                          <div className="job-list-two position-relative">
-                            <Link to={`/job-details-v1/${job.id}`} className="logo"><img src="images/logo/media_22.png" alt="" className="m-auto" /></Link>
-                            <div className="d-flex align-items-center mb-2">
-                              <Link to={`/job-details-v1/${job.id}`} className="job-duration fw-500 me-2" style={{ 
-                                color: '#005500', 
-                                background: 'rgba(0, 85, 0, 0.05)', 
-                                padding: '3px 10px', 
-                                borderRadius: '30px', 
-                                fontSize: '13px', 
-                                display: 'inline-block' 
-                              }}>
-                                {job.expertise}
-                              </Link>
-                              <Link to={`/job-details-v1/${job.id}`} className="job-duration fw-500" style={{ 
-                                color: '#ff0000', 
-                                background: 'rgba(255, 0, 0, 0.05)', 
-                                padding: '3px 10px', 
-                                borderRadius: '30px', 
-                                fontSize: '13px', 
-                                display: 'inline-block' 
-                              }}>
-                                {job.jobType}
-                              </Link>
+                        <div
+                          className="col-xl-3 col-lg-4 col-md-6 mb-25"
+                          key={job.id}
+                          style={{ marginBottom: '24px', paddingLeft: '12px', paddingRight: '12px' }}
+                        >
+                          <div
+                            className="job-list-two position-relative"
+                            style={{
+                              borderRadius: '8px',
+                              padding: '3px 6px',
+                              background: 'linear-gradient(145deg, #f9fffb 0%, #e7f5ec 50%, #dff0e6 100%)',
+                              border: '1px solid rgba(16, 185, 129, 0.2)',
+                              boxShadow: '0 5px 15px rgba(15, 118, 110, 0.14)',
+                              height: '365px',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '3px',
+                              transition: 'transform 0.18s ease-out, box-shadow 0.18s ease-out, border-color 0.18s ease-out',
+                              lineHeight: 1.5,
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.transform = 'translateY(-4px)';
+                              e.currentTarget.style.boxShadow = '0 18px 45px rgba(15, 118, 110, 0.26)';
+                              e.currentTarget.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.transform = 'translateY(0)';
+                              e.currentTarget.style.boxShadow = '0 14px 35px rgba(15, 118, 110, 0.18)';
+                              e.currentTarget.style.borderColor = 'rgba(16, 185, 129, 0.18)';
+                            }}
+                          >
+                            <div className="d-flex align-items-center justify-content-between mb-2">
+                              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                                <Link to={`/job-details-v1/${job.id}`} className="logo me-2">
+                                  <img
+                                    src={
+                                      job.employerProfile
+                                        ? `${EMPLOYER_IMAGE_BASE}${job.employerProfile}`
+                                        : 'images/logo/media_22.png'
+                                    }
+                                    alt={job.employerName || 'Employer'}
+                                    className="m-auto rounded-circle"
+                                    style={{ width: '44px', height: '44px', objectFit: 'cover' }}
+                                    onError={(e) => {
+                                      e.currentTarget.src = 'images/logo/media_22.png';
+                                    }}
+                                  />
+                                </Link>
+                                {job.employerName && (
+                                  <Link
+                                    to={`/job-details-v1/${job.id}`}
+                                    style={{
+                                      marginTop: '3px',
+                                      fontSize: '15px',
+                                      fontWeight: 600,
+                                      color: '#000000',
+                                      textDecoration: 'none',
+                                      maxWidth: '120px',
+                                      whiteSpace: 'nowrap',
+                                      overflow: 'hidden',
+                                      textOverflow: 'ellipsis',
+                                    }}
+                                    onMouseEnter={(e) => (e.currentTarget.style.color = '#15803d')}
+                                    onMouseLeave={(e) => (e.currentTarget.style.color = '#000000')}
+                                  >
+                                    {job.employerName}
+                                  </Link>
+                                )}
+                              </div>
+                              {job.endedAt && new Date(job.endedAt).getFullYear() > 2000 && (
+                                (() => {
+                                  const statusMap = { Active: '🟢 Active', EndingSoon: '⏳ Ending soon', LastDay: '⚠️ Last day', Expired: '❌ Expired', 1: '⏳ Ending soon', 2: '⚠️ Last day', 3: '❌ Expired', 4: '🟢 Active' };
+                                  const statusLabel = statusMap[job.deadlineStatus] ?? (typeof job.deadlineStatus === 'string' ? job.deadlineStatus : '');
+                                  const statusKey = typeof job.deadlineStatus === 'number' ? [null, 'EndingSoon', 'LastDay', 'Expired', 'Active'][job.deadlineStatus] : job.deadlineStatus;
+                                  const statusColor = statusKey === 'Expired' ? '#b91c1c' : statusKey === 'EndingSoon' || statusKey === 'LastDay' ? '#d97706' : '#047857';
+                                  return (
+                                    <div style={{ textAlign: 'right' }}>
+                                      <div style={{ fontSize: '18px', color: statusColor, fontWeight: 600, marginBottom: '2px' }}>
+                                        {statusLabel}
+                                      </div>
+                                      <div style={{ fontSize: '12px', color: '#4b5563' }}>
+                                        Deadline:{' '}
+                                        <span style={{ color: '#047857', fontWeight: 600, fontSize: '11px' }}>
+                                          {new Date(job.endedAt).toLocaleDateString()}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  );
+                                })()
+                              )}
                             </div>
-                            <div className="mb-2">
-                              <Link 
+                            <div style={{ marginTop: '4px', marginBottom: '4px' }}>
+                              <div style={{ marginBottom: '2px' }}>
+                                <span style={{ fontSize: '16px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.03em', lineHeight: '24px' }}>
+                                  Experience:
+                                </span>{' '}
+                                <span style={{ fontSize: '14px', fontWeight: 500, color: '#005500' }}>
+                                  {job.expertise}
+                                </span>
+                              </div>
+                              <div style={{ marginBottom: '2px' }}>
+                                <span style={{ fontSize: '16px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                                  Job Type:
+                                </span>{' '}
+                                <span style={{ fontSize: '14px', fontWeight: 500, color: '#b91c1c' }}>
+                                  {job.jobType}
+                                </span>
+                              </div>
+                              {job.english && job.english !== '0' && (
+                                <div>
+                                  <span style={{ fontSize: '16px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                                    English:
+                                  </span>{' '}
+                                  <span style={{ fontSize: '14px', fontWeight: 500, color: '#047857' }}>
+                                    {job.english}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                            <div className="mb-1" style={{ marginTop: '2px' }}>
+                            <Link 
                                 to={`/job-details-v1/${job.id}`} 
-                                className="title fw-500 tran3s" 
-                                style={{ 
-                                  fontSize: '22px', 
-                                  color: '#000',
+                                className="title fw-500 tran3s"
+                                style={{
+                                  fontSize: '25px',
+                                  color: '#022c22',
                                   display: '-webkit-box',
                                   WebkitLineClamp: '2',
                                   WebkitBoxOrient: 'vertical',
                                   overflow: 'hidden',
                                   textOverflow: 'ellipsis'
                                 }}
-                                onMouseEnter={(e) => e.target.style.color = '#005500'}
-                                onMouseLeave={(e) => e.target.style.color = '#000'}
+                                onMouseEnter={(e) => e.target.style.color = '#15803d'}
+                                onMouseLeave={(e) => e.target.style.color = '#022c22'}
                               >
                                 {job.name}
                               </Link>
                             </div>
-                            <div className="job-salary" style={{ fontSize: '16px' }}>
-                              <span className="fw-500 text-dark" style={{ fontSize: '18px' }}>${job.minSalary}-${job.maxSalary}</span> / {job.range}
+                            <div className="job-salary" style={{ fontSize: '13px', color: '#065f46', fontFamily: 'Consolas' }}>
+                              <span className="fw-600 text-dark" style={{ fontSize: '19px', color: '#047857' }}>
+                                ${job.minSalary}-{job.maxSalary}
+                              </span>{' '}
+                              <span
+                                style={{
+                                  color: 'var(--bs-gray)',
+                                  fontSize: '18px',
+                                  flexWrap: 'nowrap',
+                                  width: '64px',
+                                  backgroundClip: 'unset',
+                                  WebkitBackgroundClip: 'unset',
+                                }}
+                              >
+                                / {job.range}
+                              </span>
                             </div>
-                            <div className="d-flex align-items-center justify-content-between mt-auto">
-                              <div className="job-location">
-                                <Link to={`/job-details-v1/${job.id}`} style={{ fontSize: '14px' }}>
-                                  {job.country}, {job.city}
-                                </Link>
+                            <div
+                              className="d-flex align-items-center justify-content-between"
+                              style={{
+                                marginTop: '0px',
+                                display: 'flex',
+                                flexFlow: 'row',
+                                justifyContent: 'flex-end',
+                                alignItems: 'flex-start',
+                                gap: '0px',
+                                height: '0px',
+                              }}
+                            >
+                              <div className="job-location" style={{ fontSize: '13px', color: '#065f46' }}>
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    gap: '16px',
+                                    flexFlow: 'row',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                  }}
+                                >
+                                  <div>
+                                    <span
+                                      style={{
+                                        display: 'block',
+                                        fontSize: '12px',
+                                        letterSpacing: '0.03em',
+                                        textTransform: 'uppercase',
+                                        color: 'var(--bs-dark)',
+                                        verticalAlign: 'bottom',
+                                        textAlign: 'right',
+                                      }}
+                                    >
+                                      Country
+                                    </span>
+                                    <button
+                                      type="button"
+                                      className="border-0 bg-transparent p-0 text-start w-100"
+                                      style={{
+                                        display: 'block',
+                                        fontWeight: 600,
+                                        color: '#047857',
+                                        fontSize: '12px',
+                                        cursor: 'pointer',
+                                        textDecoration: 'none',
+                                      }}
+                                      onClick={() => {
+                                        setActiveCountry(job.country || '');
+                                        setActiveCity('');
+                                        setCurrentPage(1);
+                                      }}
+                                      onMouseEnter={(e) => {
+                                        e.currentTarget.style.color = '#065f46';
+                                        e.currentTarget.style.textDecoration = 'underline';
+                                      }}
+                                      onMouseLeave={(e) => {
+                                        e.currentTarget.style.color = '#047857';
+                                        e.currentTarget.style.textDecoration = 'none';
+                                      }}
+                                    >
+                                      {job.country}
+                                    </button>
+                                  </div>
+                                  <div>
+                                    <span
+                                      style={{
+                                        display: 'block',
+                                        fontSize: '12px',
+                                        letterSpacing: '0.03em',
+                                        textTransform: 'uppercase',
+                                        color: 'var(--bs-dark)',
+                                        verticalAlign: 'bottom',
+                                        textAlign: 'right',
+                                      }}
+                                    >
+                                      City
+                                    </span>
+                                    <button
+                                      type="button"
+                                      className="border-0 bg-transparent p-0 text-start w-100"
+                                      style={{
+                                        display: 'block',
+                                        fontWeight: 600,
+                                        color: '#047857',
+                                        fontSize: '12px',
+                                        cursor: 'pointer',
+                                        textDecoration: 'none',
+                                      }}
+                                      onClick={() => {
+                                        setActiveCountry(job.country || '');
+                                        setActiveCity(job.city || '');
+                                        setCurrentPage(1);
+                                      }}
+                                      onMouseEnter={(e) => {
+                                        e.currentTarget.style.color = '#065f46';
+                                        e.currentTarget.style.textDecoration = 'underline';
+                                      }}
+                                      onMouseLeave={(e) => {
+                                        e.currentTarget.style.color = '#047857';
+                                        e.currentTarget.style.textDecoration = 'none';
+                                      }}
+                                    >
+                                      {job.city}
+                                    </button>
+                                  </div>
+                                </div>
                               </div>
-                              <Link to={`/job-details-v1/${job.id}`} className="apply-btn text-center tran3s" style={{ fontSize: '14px' }}>APPLY</Link>
+                              <Link
+                                to={`/job-details-v1/${job.id}`}
+                                className="apply-btn text-center tran3s"
+                                style={{
+                                  fontSize: '13px',
+                                  padding: '6px 14px',
+                                  minWidth: '80px',
+                                  height: '41px',
+                                  borderRadius: '999px',
+                                  backgroundColor: '#10b981',
+                                  border: '1px solid #059669',
+                                  color: '#ecfdf5',
+                                  boxShadow: '0 6px 14px rgba(16, 185, 129, 0.3)',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                APPLY
+                              </Link>
                             </div>
                           </div>
                         </div>
                       ))
                     ) : (
-                      <p>No jobs found.</p>
+                      <p style={{ color: '#f9fafb' }}>No jobs found.</p>
                     )}
                   </div>
                 </div>
                 {/* /.accordion-box */}
 
                 <div className="pt-30 lg-pt-20 d-sm-flex align-items-center justify-content-between">
-                  <p className="m0 order-sm-last text-center text-sm-start xs-pb-20">
-                    Showing <span className="text-dark fw-500">{totalJobsCount === 0 ? 0 : indexOfFirstJob + 1} to {Math.min(indexOfLastJob, totalJobsCount)}</span> of <span className="text-dark fw-500">{totalJobsCount}</span>
+                  <p className="m0 order-sm-last text-center text-sm-start xs-pb-20" style={{ color: '#f9fafb' }}>
+                    Showing{' '}
+                    <span className="fw-500" style={{ color: '#ffffff' }}>
+                      {totalJobsCount === 0 ? 0 : indexOfFirstJob + 1} to {Math.min(indexOfLastJob, totalJobsCount)}
+                    </span>{' '}
+                    of{' '}
+                    <span className="fw-500" style={{ color: '#ffffff' }}>
+                      {totalJobsCount}
+                    </span>
                   </p>
                   {totalPages > 1 && (
                     <ul className="pagination-one d-flex align-items-center justify-content-center justify-content-sm-start style-none">
                       {currentPage > 1 && (
                         <li>
-                          <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage - 1); }}>
+                          <a
+                            href="#"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handlePageChange(currentPage - 1);
+                            }}
+                            style={{ color: '#ecfdf5' }}
+                          >
                             <i className="bi bi-chevron-left"></i>
                           </a>
                         </li>
                       )}
                       {Array.from({ length: totalPages }, (_, i) => i + 1).map((number) => (
                         <li key={number} className={currentPage === number ? "active" : ""}>
-                          <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(number); }}>{number}</a>
+                          <a
+                            href="#"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handlePageChange(number);
+                            }}
+                            style={{ color: '#ecfdf5' }}
+                          >
+                            {number}
+                          </a>
                         </li>
                       ))}
                       {currentPage < totalPages && (
                         <li>
-                          <a href="#" onClick={(e) => { e.preventDefault(); handlePageChange(currentPage + 1); }} style={{ width: '35px', height: '35px', lineHeight: '35px' }}>
+                          <a
+                            href="#"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handlePageChange(currentPage + 1);
+                            }}
+                            style={{ width: '35px', height: '35px', lineHeight: '35px', color: '#ecfdf5' }}
+                          >
                             <i className="bi bi-chevron-right"></i>
                           </a>
                         </li>
@@ -843,9 +1167,10 @@ const JobGridV3 = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="row">
-                    <div className="col-xl-2 m-auto">
-                      <button onClick={handleApplyFilter} className="btn-ten fw-500 text-white w-100 text-center tran3s mt-30 md-mt-10" data-bs-dismiss="modal">Apply Filter</button>
+                  <div className="row mt-30 md-mt-10">
+                    <div className="col-12 d-flex flex-wrap justify-content-center gap-3">
+                      <button onClick={handleApplyFilter} className="btn-ten fw-500 text-white text-center tran3s px-4" data-bs-dismiss="modal">Apply Filter</button>
+                      <button type="button" onClick={handleResetFilters} className="btn-ten fw-500 text-white text-center tran3s px-4">Reset filters</button>
                     </div>
                   </div>
                 </div>

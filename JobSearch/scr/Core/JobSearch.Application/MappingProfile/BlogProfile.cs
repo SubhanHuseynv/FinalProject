@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.BlogPage.Blog;
 using JobSearch.Application.DTOs.BlogPage.Tag;
 using JobSearch.Domain.Entities.BlogPage;
@@ -31,7 +31,8 @@ namespace JobSearch.Application.MappingProfile
                 .Select(bi=>bi.ImageName)))
                 .ForCtorParam(nameof(GetBlogDto.GetTags), opt => opt.MapFrom(b => b.BlogTags
                 .Select(bt => bt.Tag)))
-                .ForCtorParam(nameof(GetBlogDto.CreatedBy),opt=>opt.MapFrom(b=>b.EmployerUser.AppUser.Name));
+                .ForCtorParam(nameof(GetBlogDto.CreatedBy),opt=>opt.MapFrom(b=>b.EmployerUser.AppUser.Name))
+                .ForCtorParam(nameof(GetBlogDto.GetCategory), opt => opt.MapFrom(b => b.Category));
 
             CreateMap<PutBlogDto, Blog>()
                 .ForMember(nameof(Blog.BlogTags), opt => opt.MapFrom(pb => pb.TagIds
