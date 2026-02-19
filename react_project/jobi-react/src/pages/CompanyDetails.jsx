@@ -20,8 +20,8 @@ const CompanyDetails = () => {
             </div>
           </div>
         </div>
-        <img src="images/lazy.svg" data-src="images/shape/shape_02.svg" alt="" className="lazy-img shapes shape_01" />
-        <img src="images/lazy.svg" data-src="images/shape/shape_03.svg" alt="" className="lazy-img shapes shape_02" />
+        <img src="/images/shape/shape_02.svg" alt="" className="shapes shape_01" />
+        <img src="/images/shape/shape_03.svg" alt="" className="shapes shape_02" />
       </div>
       {/* /.inner-banner-one */}
 
@@ -33,7 +33,7 @@ const CompanyDetails = () => {
           <div className="row">
             <div className="col-xxl-3 col-xl-4 order-xl-last">
               <div className="job-company-info ms-xl-5 ms-xxl-0 lg-mb-50">
-                <img src="images/lazy.svg" data-src="images/logo/media_37.png" alt="" className="lazy-img m-auto logo" />
+                <img src="/images/logo/media_37.png" alt="" className="m-auto logo" />
                 <div className="text-md text-dark text-center mt-15 mb-20 lg-mb-10">Adobe Inc.</div>
                 <div className="text-center"><a href="#" className="website-btn-two tran3s" target="_blank" rel="noreferrer">Visit our website</a></div>
 
@@ -109,7 +109,7 @@ const CompanyDetails = () => {
                         </div>
                         <blockquote>It's a well created theme without much overhead. The created was very responsive and helpful.</blockquote>
                         <div className="d-flex align-items-center">
-                          <img src="images/assets/img_14.jpg" alt="" className="author-img rounded-circle" />
+                          <img src="/images/assets/img_14.jpg" alt="" className="author-img rounded-circle" />
                           <div className="ms-3">
                             <div className="name fw-500 text-dark">Zubayer Al Hasan</div>
                             <span className="opacity-50">Dhaka</span>
@@ -132,7 +132,7 @@ const CompanyDetails = () => {
                         </div>
                         <blockquote>Very impressed with the jobi template. The designs/layouts are modern and professional with quaintly..</blockquote>
                         <div className="d-flex align-items-center">
-                          <img src="images/assets/img_15.jpg" alt="" className="author-img rounded-circle" />
+                          <img src="/images/assets/img_15.jpg" alt="" className="author-img rounded-circle" />
                           <div className="ms-3">
                             <div className="name fw-500 text-dark">Rashed Ka</div>
                             <span className="opacity-50">Italy</span>
@@ -155,7 +155,7 @@ const CompanyDetails = () => {
                         </div>
                         <blockquote>Very impressed with the jobi template. The designs/layouts are modern and professional with quaintly..</blockquote>
                         <div className="d-flex align-items-center">
-                          <img src="images/assets/img_22.jpg" alt="" className="author-img rounded-circle" />
+                          <img src="/images/assets/img_22.jpg" alt="" className="author-img rounded-circle" />
                           <div className="ms-3">
                             <div className="name fw-500 text-dark">Martin Jonas</div>
                             <span className="opacity-50">USA</span>
@@ -204,7 +204,7 @@ const CompanyDetails = () => {
               <div className="row justify-content-between align-items-center">
                 <div className="col-xxl-3 col-lg-4">
                   <div className="job-title d-flex align-items-center">
-                    <Link to="/job-details-v1" className="logo"><img src="images/lazy.svg" data-src="images/logo/media_22.png" alt="" className="lazy-img m-auto" /></Link>
+                    <Link to="/job-details-v1" className="logo"><img src="/images/logo/media_22.png" alt="" className="m-auto" /></Link>
                     <Link to="/job-details-v1" className="title fw-500 tran3s">Developer & expert in java c++</Link>
                   </div>
                 </div>
@@ -234,7 +234,7 @@ const CompanyDetails = () => {
               <div className="row justify-content-between align-items-center">
                 <div className="col-xxl-3 col-lg-4">
                   <div className="job-title d-flex align-items-center">
-                    <Link to="/job-details-v1" className="logo"><img src="images/lazy.svg" data-src="images/logo/media_23.png" alt="" className="lazy-img m-auto" /></Link>
+                    <Link to="/job-details-v1" className="logo"><img src="/images/logo/media_23.png" alt="" className="m-auto" /></Link>
                     <Link to="/job-details-v1" className="title fw-500 tran3s">Animator & Expert in maya 3D </Link>
                   </div>
                 </div>
@@ -264,7 +264,7 @@ const CompanyDetails = () => {
               <div className="row justify-content-between align-items-center">
                 <div className="col-xxl-3 col-lg-4">
                   <div className="job-title d-flex align-items-center">
-                    <Link to="/job-details-v1" className="logo"><img src="images/lazy.svg" data-src="images/logo/media_24.png" alt="" className="lazy-img m-auto" /></Link>
+                    <Link to="/job-details-v1" className="logo"><img src="/images/logo/media_24.png" alt="" className="m-auto" /></Link>
                     <Link to="/job-details-v1" className="title fw-500 tran3s">Marketing Specialist in SEO & SMM</Link>
                   </div>
                 </div>
@@ -294,7 +294,7 @@ const CompanyDetails = () => {
               <div className="row justify-content-between align-items-center">
                 <div className="col-xxl-3 col-lg-4">
                   <div className="job-title d-flex align-items-center">
-                    <Link to="/job-details-v1" className="logo"><img src="images/lazy.svg" data-src="images/logo/media_25.png" alt="" className="lazy-img m-auto" /></Link>
+                    <Link to="/job-details-v1" className="logo"><img src="/images/logo/media_25.png" alt="" className="m-auto" /></Link>
                     <Link to="/job-details-v1" className="title fw-500 tran3s">Developer & Expert in java c++.</Link>
                   </div>
                 </div>

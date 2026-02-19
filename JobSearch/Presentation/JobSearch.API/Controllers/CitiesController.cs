@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.DTOs.Location.City;
+using JobSearch.Application.DTOs.Location.City;
 using JobSearch.Application.DTOs.Skill;
 using JobSearch.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
@@ -17,9 +17,9 @@ namespace JobSearch.API.Controllers
             _service = service;
         }
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll([FromQuery] long countryId)
         {
-            return Ok(await _service.GetAllAsync());
+            return Ok(await _service.GetAllAsync(countryId));
         }
         [HttpGet("id")]
         public async Task<IActionResult> GetById(long? id)

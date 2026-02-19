@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 
 const BASE_URL = "http://localhost:5183";
@@ -30,6 +30,7 @@ const JobGridV3 = () => {
   const [modalKeyword, setModalKeyword] = useState("");
   const [activeCountry, setActiveCountry] = useState("");
   const [activeCity, setActiveCity] = useState("");
+  const [activeEmployerId, setActiveEmployerId] = useState("");
   
   // Sort state
   const [sort, setSort] = useState(0); // 0: Newest
@@ -117,6 +118,7 @@ const JobGridV3 = () => {
     setActiveCategory("");
     setActiveCountry("");
     setActiveCity("");
+    setActiveEmployerId("");
     setSelectedJobTypes([]);
     setSelectedExperience([]);
     setSalaryRange({ min: 0, max: 20000 });
@@ -128,6 +130,7 @@ const JobGridV3 = () => {
     setTempExperience([]);
     setTempSalaryRange({ min: 0, max: 20000 });
     setCurrentPage(1);
+    if (location.search) navigate('/job-grid-v3', { replace: true });
     if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
       const modalEl = document.getElementById('filterPopUp');
       if (modalEl) {
@@ -148,6 +151,15 @@ const JobGridV3 = () => {
   }, [searchTerm, activeCategory, activeCountry, activeCity, selectedJobTypes, selectedExperience, salaryRange]);
 
   const location = useLocation();
+  const navigate = useNavigate();
+
+  // Read employerId from URL (e.g. from CompanyV2 "View Jobs")
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const employerId = searchParams.get("employerId") || "";
+    setActiveEmployerId(employerId);
+  }, [location.search]);
+
   useEffect(() => {
     if (location?.state) {
       if (location.state.scrollTop && typeof window !== 'undefined') {
@@ -229,7 +241,7 @@ const JobGridV3 = () => {
         params.append("maxSalary", salaryRange.max);
         params.append("Sort", sort);
 
-        // Sort param can be added if needed, defaulting to Newest in backend
+        if (activeEmployerId) params.append("EmployerId", activeEmployerId);
 
         const response = await fetch(`${BASE_URL}/Jobs?${params.toString()}`);
         if (response.ok) {
@@ -254,7 +266,7 @@ const JobGridV3 = () => {
     };
 
     fetchJobs();
-  }, [currentPage, searchTerm, activeCategory, activeCountry, activeCity, selectedJobTypes, selectedExperience, salaryRange, sort, categories, countries, cities]);
+  }, [currentPage, searchTerm, activeCategory, activeCountry, activeCity, activeEmployerId, selectedJobTypes, selectedExperience, salaryRange, sort, categories, countries, cities]);
 
   // Initial Data Fetch
   useEffect(() => {
@@ -450,8 +462,8 @@ const JobGridV3 = () => {
             </div>
           </div>
         </div>
-        <img src="images/shape/shape_02.svg" alt="" className="shapes shape_01" />
-        <img src="images/shape/shape_03.svg" alt="" className="shapes shape_02" />
+        <img src="/images/shape/shape_02.svg" alt="" className="shapes shape_01" />
+        <img src="/images/shape/shape_03.svg" alt="" className="shapes shape_02" />
       </div>
       {/* /.inner-banner-one */}
 

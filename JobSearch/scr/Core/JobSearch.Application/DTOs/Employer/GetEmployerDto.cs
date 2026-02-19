@@ -10,7 +10,8 @@ namespace JobSearch.Application.DTOs.Employer
         string Profile,
         string Email,
         DateTime CreatedAt,
-        IEnumerable<string> Links,
+        string Link,
+        
 
         string CityName,
         string CountryName,
@@ -19,8 +20,8 @@ namespace JobSearch.Application.DTOs.Employer
         int CompanySize,
         string About,
 
-        ICollection<Job.GetJobInEmployerDto> Jobs
-
+        ICollection<Job.GetJobInEmployerDto> Jobs,
+        IEnumerable<string> Links
         );
 }
 //public string About { get; set; }

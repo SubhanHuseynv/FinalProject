@@ -29,9 +29,16 @@ namespace JobSearch.Persistence.Implementations.Services
         }
 
 
-        public async Task<IReadOnlyList<GetCityItemDto>> GetAllAsync()
+        public async Task<IReadOnlyList<GetCityItemDto>> GetAllAsync(long countryId = 0)
         {
-            IReadOnlyList<City> cities = await _repository.GetAllAsync(includes:nameof(City.Country));
+            var filters = new List<Expression<Func<City, bool>>>();
+            if(countryId > 0)
+            {
+                filters.Add(c=>c.CountryId == countryId);
+            }
+            IReadOnlyList<City> cities = await _repository.GetAllAsync(
+                includes:nameof(City.Country),
+                filters:filters);
             return _mapper.Map<IReadOnlyList<GetCityItemDto>>(cities);
         }
         public async Task<GetCityDto> GetByIdAsync(long id)

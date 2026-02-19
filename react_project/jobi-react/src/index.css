@@ -3,6 +3,25 @@ body {
   margin: 0;
   padding: 0;
 }
+
+/* Umumi ekran – PC-da container daha genis (kenarlar boyudulur) */
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1240px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1380px;
+  }
+}
+
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1520px;
+  }
+}
 /* Home search inputs hover */
 .search-input {
   transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -25,18 +44,18 @@ body {
   font-weight: 470;
 }
 
-/* Candidates list – eyni olcu, ellipsis */
+/* Candidates list – eyni olcu; ad tam gosterilir, skill yoxda yer tutulmur */
 .candidate-profile-card.fixed-size-card {
-  height: 375px;
   min-height: 375px;
   overflow: hidden;
 }
 
 .candidate-profile-card.fixed-size-card .candidate-name a,
 .candidate-profile-card.fixed-size-card .candidate-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  overflow: visible;
   max-width: 100%;
   display: block;
 }
@@ -48,11 +67,23 @@ body {
   max-width: 100%;
 }
 
+.candidate-profile-card.fixed-size-card .cadidate-skills {
+  max-height: 52px;
+  overflow: hidden;
+  margin: 0;
+  line-height: 1.3;
+  justify-content: flex-start;
+}
+
 .candidate-profile-card.fixed-size-card .cadidate-skills li {
-  max-width: 5em;
+  max-width: 6em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 12px;
+  padding: 4px 10px !important;
+  margin: 0 2px 4px !important;
+  line-height: 1.4 !important;
 }
 
 .candidate-profile-card.fixed-size-card .candidate-info div {
@@ -60,4 +91,233 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+}
+
+/* CompanyV2 – şirkət adı linki (a.tran3s) font ölçüsü */
+.company-profiles .candidate-profile-card .candidate-name,
+.company-profiles .candidate-profile-card .candidate-name a {
+  font-size: 24px;
+}
+
+/* CompanyV2 – label və value font ölçüləri */
+.company-profiles .candidate-profile-card .candidate-info span {
+  font-size: 21px;
+}
+.company-profiles .candidate-profile-card .candidate-info div {
+  font-size: 18px;
+}
+
+/* Profil şəkilləri – tam yumru və səliqəli */
+.candidate-profile-card.fixed-size-card .cadidate-avatar.candidate-avatar-elegant {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+}
+.candidate-profile-card.fixed-size-card .cadidate-avatar.candidate-avatar-elegant .candidate-avatar-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.candidate-profile-card.fixed-size-card .cadidate-avatar.candidate-avatar-elegant .candidate-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.3s ease;
+}
+.candidate-profile-card.fixed-size-card .cadidate-avatar.candidate-avatar-elegant .candidate-avatar-link:hover .candidate-avatar-img {
+  transform: scale(1.05);
+}
+
+@media (max-width: 767px) {
+  .candidate-profile-card.fixed-size-card .cadidate-avatar.candidate-avatar-elegant {
+    width: 90px;
+    height: 90px;
+  }
+}
+
+@media (max-width: 575px) {
+  .candidate-profile-card.fixed-size-card .cadidate-avatar.candidate-avatar-elegant {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+/* PC ekran – candidates daha boyuk */
+@media (min-width: 1200px) {
+
+  .candidate-profile-card.fixed-size-card {
+    min-height: 420px;
+    padding: 30px 22px 35px !important;
+  }
+
+  .candidate-profile-card.fixed-size-card .cadidate-avatar.candidate-avatar-elegant {
+    width: 110px;
+    height: 110px;
+  }
+
+  .candidate-profile-card.fixed-size-card .candidate-name,
+  .candidate-profile-card.fixed-size-card .candidate-name a {
+    font-size: 1.15rem;
+  }
+
+  .candidate-profile-card.fixed-size-card .candidate-post {
+    font-size: 15px;
+  }
+
+  .candidate-profile-card.fixed-size-card .cadidate-skills li {
+    font-size: 12px;
+  }
+
+  .candidate-profile-card.fixed-size-card .candidate-info div {
+    font-size: 14px;
+  }
+
+  .company-profiles .candidate-profile-card .candidate-info div {
+    font-size: 18px;
+  }
+
+  .company-profiles .candidate-profile-card .candidate-name,
+  .company-profiles .candidate-profile-card .candidate-name a {
+    font-size: 24px;
+  }
+
+  .candidate-profile-card.fixed-size-card .profile-btn,
+  .candidate-profile-card.fixed-size-card .msg-btn {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+}
+
+@media (min-width: 1400px) {
+
+  .candidate-profile-card.fixed-size-card {
+    min-height: 450px;
+    padding: 32px 24px 38px !important;
+  }
+
+  .candidate-profile-card.fixed-size-card .cadidate-avatar.candidate-avatar-elegant {
+    width: 120px;
+    height: 120px;
+  }
+
+  .candidate-profile-card.fixed-size-card .candidate-name,
+  .candidate-profile-card.fixed-size-card .candidate-name a {
+    font-size: 1.2rem;
+  }
+
+  .company-profiles .candidate-profile-card .candidate-name,
+  .company-profiles .candidate-profile-card .candidate-name a {
+    font-size: 24px;
+  }
+}
+
+/* Filter – Skills siyahisi scroll olunsun, cox yer tutmasin */
+#collapseSkills .main-body .filter-input {
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+
+#collapseSkills .main-body .filter-input::-webkit-scrollbar {
+  width: 5px;
+}
+
+#collapseSkills .main-body .filter-input::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.2);
+  border-radius: 4px;
+}
+
+#collapseSkills .main-body .filter-input li {
+  font-size: 13px;
+  padding: 2px 0;
+}
+
+#collapseSkills .main-body .filter-input li label {
+  cursor: pointer;
+}
+
+/* Header dropdown menyuları – səliqəli və zərif */
+@media screen and (min-width: 992px) {
+  .theme-main-menu .navbar .dropdown-menu {
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1), 0 2px 12px rgba(0, 0, 0, 0.06);
+    padding: 8px 6px;
+    min-width: 220px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+  .theme-main-menu .navbar .dropdown-menu .dropdown-item {
+    padding: 10px 14px;
+    line-height: 1.4;
+    border-radius: 8px;
+    margin: 2px 4px;
+    transition: all 0.2s ease;
+  }
+  .theme-main-menu .navbar .dropdown-menu .dropdown-item:hover {
+    background: rgba(49, 121, 90, 0.08);
+    color: #244034;
+  }
+  .theme-main-menu .navbar .dropdown-menu .dropdown-header {
+    padding: 10px 14px 4px;
+    letter-spacing: 0.5px;
+    color: #6b7280;
+    font-size: 11px;
+  }
+  .theme-main-menu .navbar .dropdown-menu .dropdown-header:first-child {
+    padding-top: 6px;
+  }
+  .theme-main-menu .navbar .dropdown-menu .dropdown-divider {
+    margin: 6px 12px;
+    opacity: 0.15;
+  }
+}
+
+/* Category dropdown – daha səliqəli */
+@media screen and (min-width: 992px) {
+  .theme-main-menu .navbar .mega-dropdown-sm .dropdown-menu.category-dropdown {
+    border-radius: 16px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+}
+.theme-main-menu .category-dropdown .item {
+  margin: 6px 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+.theme-main-menu .category-dropdown .item:hover {
+  background: rgba(49, 121, 90, 0.08);
+}
+.theme-main-menu .category-dropdown .item .icon {
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+.theme-main-menu .category-dropdown .explore-all-btn {
+  border-radius: 0 0 12px 12px;
+  padding: 14px 20px;
+  transition: all 0.2s ease;
+}
+
+/* Candidates sort select - native (no nice-select) for reliable React onChange */
+.upper-filter .short-filter .candidates-sort-select {
+  min-width: 154px;
+  height: 32px;
+  line-height: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0 15px;
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 30px;
+  cursor: pointer;
+  appearance: auto;
 }

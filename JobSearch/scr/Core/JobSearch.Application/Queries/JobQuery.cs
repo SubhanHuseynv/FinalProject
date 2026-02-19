@@ -9,6 +9,7 @@ namespace JobSearch.Application.Queries
         ICollection<int>? Experience,
         int? CountryId,
         int? CityId,
+        long? EmployerId,
          int page = 0,
         int take = 0,
         int minSalary = 0,

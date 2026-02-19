@@ -3,18 +3,21 @@ using JobSearch.Application.DTOs.Employer;
 using JobSearch.Application.DTOs.Job;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
+using JobSearch.Application.Queries;
+using JobSearch.Application.Utilities.Enums;
 using JobSearch.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace JobSearch.Persistence.Implementations.Services
 {
-    internal class EmployerService:IEmployerService
+    internal class EmployerService : IEmployerService
     {
         private readonly IEmployerRepository _repository;
         private readonly IMapper _mapper;
@@ -26,16 +29,61 @@ namespace JobSearch.Persistence.Implementations.Services
             _mapper = mapper;
         }
 
-        public async Task<IReadOnlyList<GetEmployerItemDto>> GetAllAsync(int page,int take)
+        public async Task<IReadOnlyList<GetEmployerItemDto>> GetAllAsync(EmployerQuery query)
         {
+
+            var filters = new List<Expression<Func<EmployerUser, bool>>>();
+            if (query.Keyword is not null)
+            {
+                filters.Add(e => e.AppUser.Name.Contains(query.Keyword));
+            }
+
+            if (query.CityId > 0)
+            {
+                filters.Add(e => e.CityId == query.CityId);
+            }
+
+            if (query.CountryId > 0)
+            {
+                filters.Add(e => e.City.CountryId == query.CountryId);
+            }
+
+            if (query.JobCategoryId > 0)
+            {
+                filters.Add(e => e.Jobs.Any(j => j.CategoryId == query.JobCategoryId));
+            }
+
+            Expression<Func<EmployerUser, object>> sort = c => c.CreatedAt;
+            bool isDesc = false;
+
+            switch (query.sort)
+            {
+                case EmployerSort.JobCount:
+                    sort = c => c.Jobs.Count();
+                    isDesc = true;
+                    break;
+                default:
+                    sort = c => c.CreatedAt;
+                    isDesc = false;
+                    break;
+
+            }
+
+
+
+
             IReadOnlyList<EmployerUser> users = await _repository.GetAllAsync(
-                page:page,
-                take:take,
+                page: query.page,
+                take: query.take,
+                sort: sort,
+                isDesc: isDesc,
+                filters:filters,
                 includes: [
                 "City.Country",
                 nameof(EmployerUser.Jobs),
                 nameof(EmployerUser.AppUser)
-                ]);
+                ]
+                );
             return _mapper.Map<IReadOnlyList<GetEmployerItemDto>>(users);
         }
 

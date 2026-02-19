@@ -11,7 +11,7 @@ namespace JobSearch.Application.Interfaces.Services
 {
     public interface ICityService
     {
-        Task<IReadOnlyList<GetCityItemDto>> GetAllAsync();
+        Task<IReadOnlyList<GetCityItemDto>> GetAllAsync(long countryId = 0);
         Task<GetCityDto> GetByIdAsync(long id);
 
         Task CreateAsync(PostCityDto cityDto);

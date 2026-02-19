@@ -237,7 +237,7 @@ const Header = () => {
                         <li><Link to="/company-v2" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Companies</Link></li>
                         <li><div className="dropdown-divider"></div></li>
                         <li><span className="dropdown-header text-uppercase fw-bold text-secondary" style={{fontSize: '12px', letterSpacing: '1px'}}>Candidates</span></li>
-                        <li><Link to="/candidates-v1" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Candidates <span className="text-danger ms-1" style={{fontSize: '12px'}}>(Preview)</span></Link></li>
+                        <li><Link to="/candidates-v1" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Candidates</Link></li>
                       </ul>
                     </li>
                     <li className="nav-item">

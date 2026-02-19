@@ -788,6 +788,47 @@
         ],
         "parameters": [
           {
+            "name": "SkillIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          },
+          {
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "CityId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "CountryId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CandidateSort"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -797,6 +838,22 @@
           },
           {
             "name": "take",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "MinExpectedSalary",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "MaxExpectedSalary",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -995,6 +1052,16 @@
       "get": {
         "tags": [
           "Cities"
+        ],
+        "parameters": [
+          {
+            "name": "countryId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -1650,7 +1717,45 @@
         ],
         "parameters": [
           {
-            "name": "page",
+            "name": "Keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "CityId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "CountryId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "JobCategoryId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EmployerSort"
+            }
+          },
+          {
+            "name": "take",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -1658,7 +1763,7 @@
             }
           },
           {
-            "name": "take",
+            "name": "page",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -1879,6 +1984,14 @@
             "schema": {
               "type": "integer",
               "format": "int32"
+            }
+          },
+          {
+            "name": "EmployerId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
             }
           },
           {
@@ -2302,7 +2415,7 @@
         }
       }
     },
-    "/Skills/id": {
+    "/Skills/{id}": {
       "get": {
         "tags": [
           "Skills"
@@ -2310,7 +2423,8 @@
         "parameters": [
           {
             "name": "id",
-            "in": "query",
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "integer",
               "format": "int64"
@@ -2322,9 +2436,7 @@
             "description": "OK"
           }
         }
-      }
-    },
-    "/Skills/{id}": {
+      },
       "put": {
         "tags": [
           "Skills"
@@ -2661,6 +2773,23 @@
         "type": "integer",
         "format": "int32"
       },
+      "CandidateSort": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "EmployerSort": {
+        "enum": [
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
       "JobSort": {
         "enum": [
           0,
@@ -2764,6 +2893,10 @@
             "format": "int32"
           },
           "experience": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "deadlineType": {
             "type": "integer",
             "format": "int32"
           },

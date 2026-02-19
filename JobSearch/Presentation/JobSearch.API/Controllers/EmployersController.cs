@@ -1,4 +1,5 @@
 ﻿using JobSearch.Application.Interfaces.Services;
+using JobSearch.Application.Queries;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,9 +17,9 @@ namespace JobSearch.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll(int page,int take)
+        public async Task<IActionResult> GetAll([FromQuery] EmployerQuery query)
         {
-            return Ok(await _service.GetAllAsync(page,take));
+            return Ok(await _service.GetAllAsync(query));
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetByIdAsync(long id)

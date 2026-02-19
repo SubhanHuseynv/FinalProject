@@ -1,60 +1,207 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState, useCallback } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 
 const API_BASE = 'http://localhost:5183';
 const CANDIDATE_IMAGE_BASE = `${API_BASE}/assets/images/profile/`;
 
+// Backend CandidateSort: Newest=1, HighSalary=2, LowSalary=3
+const SORT_NEWEST = 1;
+const SORT_HIGH_SALARY = 2;
+const SORT_LOW_SALARY = 3;
+
 const CandidatesV1 = () => {
+  const navigate = useNavigate();
   const [candidates, setCandidates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCandidates, setTotalCandidates] = useState(0);
+  const [sort, setSort] = useState(SORT_NEWEST);
   const itemsPerPage = 20;
 
-  useEffect(() => {
-    const fetchCandidates = async () => {
-      try {
-        setLoading(true);
-        const params = new URLSearchParams();
-        params.append('page', currentPage);
-        params.append('take', itemsPerPage);
+  // Form state (user edits, applied only on Apply Filter)
+  const [keyword, setKeyword] = useState('');
+  const [skillIds, setSkillIds] = useState([]);
+  const [cityId, setCityId] = useState('');
+  const [countryId, setCountryId] = useState('');
+  const [minExpectedSalary, setMinExpectedSalary] = useState(0);
+  const [maxExpectedSalary, setMaxExpectedSalary] = useState(20000);
 
-        const response = await fetch(`${API_BASE}/Candidates?${params.toString()}`);
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data)) {
-            setCandidates(data);
-            setTotalCandidates(data.length);
-          } else {
-            setCandidates([]);
-            setTotalCandidates(0);
-          }
+  // Applied filters (sent to API - updated only on Apply Filter)
+  const [appliedFilters, setAppliedFilters] = useState({
+    keyword: '',
+    skillIds: [],
+    cityId: '',
+    countryId: '',
+    minExpectedSalary: 0,
+    maxExpectedSalary: 20000,
+  });
+
+  const SALARY_MIN = 0;
+  const SALARY_MAX = 20000;
+  const SALARY_STEP = 1000;
+
+  // Options for filter dropdowns
+  const [skills, setSkills] = useState([]);
+  const [skillsLoading, setSkillsLoading] = useState(true);
+  const [skillsError, setSkillsError] = useState(null);
+  const [cities, setCities] = useState([]);
+  const [countries, setCountries] = useState([]);
+
+  const openLoginModal = () => {
+    if (typeof window === 'undefined') return false;
+    const loginEl = document.getElementById('loginModal');
+    if (loginEl && window.bootstrap?.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(loginEl).show();
+      return true;
+    }
+    return false;
+  };
+
+  const handleRequireAuth = (e) => {
+    const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+    if (!isAuthenticated) {
+      e.preventDefault();
+      setTimeout(() => {
+        if (!openLoginModal()) {
+          navigate('/', { state: { openLoginModal: true }, replace: false });
+        }
+      }, 0);
+    }
+  };
+
+  // Fetch skills and countries once
+  useEffect(() => {
+    const fetchOptions = async () => {
+      setSkillsLoading(true);
+      setSkillsError(null);
+      try {
+        const [skillsRes, countriesRes] = await Promise.all([
+          fetch(`${API_BASE}/Skills`),
+          fetch(`${API_BASE}/Countries`),
+        ]);
+        if (skillsRes.ok) {
+          const data = await skillsRes.json();
+          setSkills(Array.isArray(data) ? data : []);
         } else {
-          console.error('Failed to fetch candidates');
+          setSkillsError(`Skills: ${skillsRes.status} ${skillsRes.statusText}`);
+          setSkills([]);
+        }
+        if (countriesRes.ok) setCountries(await countriesRes.json());
+      } catch (err) {
+        console.error('Error fetching filter options:', err);
+        setSkillsError(err?.message || 'Failed to load skills');
+        setSkills([]);
+      } finally {
+        setSkillsLoading(false);
+      }
+    };
+    fetchOptions();
+  }, []);
+
+  // Fetch cities from backend (filtered by countryId)
+  useEffect(() => {
+    const fetchCities = async () => {
+      try {
+        const url = countryId ? `${API_BASE}/Cities?countryId=${countryId}` : `${API_BASE}/Cities`;
+        const res = await fetch(url);
+        if (res.ok) setCities(await res.json().then(d => Array.isArray(d) ? d : []));
+        else setCities([]);
+      } catch (err) {
+        console.error('Error fetching cities:', err);
+        setCities([]);
+      }
+    };
+    fetchCities();
+  }, [countryId]);
+
+  const fetchCandidates = useCallback(async () => {
+    try {
+      setLoading(true);
+      const params = new URLSearchParams();
+      params.append('page', currentPage - 1); // backend 0-based
+      params.append('take', itemsPerPage);
+      params.append('sort', sort);
+      if (appliedFilters.keyword?.trim()) params.append('Keyword', appliedFilters.keyword.trim());
+      if (appliedFilters.cityId) params.append('CityId', appliedFilters.cityId);
+      if (appliedFilters.countryId) params.append('CountryId', appliedFilters.countryId);
+      params.append('MinExpectedSalary', appliedFilters.minExpectedSalary);
+      params.append('MaxExpectedSalary', appliedFilters.maxExpectedSalary);
+      appliedFilters.skillIds.forEach((id) => params.append('SkillIds', id));
+
+      const response = await fetch(`${API_BASE}/Candidates?${params.toString()}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data)) {
+          setCandidates(data);
+          setTotalCandidates(data.length);
+        } else {
           setCandidates([]);
           setTotalCandidates(0);
         }
-      } catch (error) {
-        console.error('Error fetching candidates:', error);
+      } else {
         setCandidates([]);
         setTotalCandidates(0);
-      } finally {
-        setLoading(false);
       }
-    };
+    } catch (error) {
+      console.error('Error fetching candidates:', error);
+      setCandidates([]);
+      setTotalCandidates(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [currentPage, sort, appliedFilters]);
 
+  useEffect(() => {
     fetchCandidates();
-  }, [currentPage]);
+  }, [fetchCandidates]);
+
+  const handleSortChange = (e) => {
+    setSort(Number(e.target.value));
+    setCurrentPage(1);
+  };
+
+  const handleApplyFilter = (e) => {
+    e?.preventDefault();
+    setAppliedFilters({
+      keyword,
+      skillIds: [...skillIds],
+      cityId,
+      countryId,
+      minExpectedSalary,
+      maxExpectedSalary,
+    });
+    setCurrentPage(1);
+  };
+
+  const handleResetFilter = (e) => {
+    e?.preventDefault();
+    setKeyword('');
+    setSkillIds([]);
+    setCityId('');
+    setCountryId('');
+    setMinExpectedSalary(0);
+    setMaxExpectedSalary(20000);
+    setAppliedFilters({
+      keyword: '',
+      skillIds: [],
+      cityId: '',
+      countryId: '',
+      minExpectedSalary: 0,
+      maxExpectedSalary: 20000,
+    });
+    setCurrentPage(1);
+  };
 
   const formatSalary = (min, max) => {
-    if ((!min || min === 0) && (!max || max === 0)) return '';
-    if (min && max && min > 0 && max > 0) {
-      return `$${min.toLocaleString()}-$${max.toLocaleString()}/yr`;
+    const hasMin = min != null && min !== 0;
+    const hasMax = max != null && max !== 0;
+    if (hasMin && hasMax) {
+      return `$${Number(min).toLocaleString()}-$${Number(max).toLocaleString()}/yr`;
     }
-    if (min && min > 0) return `$${min.toLocaleString()}+/yr`;
-    if (max && max > 0) return `Up to $${max.toLocaleString()}/yr`;
-    return '';
+    if (hasMin) return `$${Number(min).toLocaleString()}/yr`;
+    if (hasMax) return `$${Number(max).toLocaleString()}/yr`;
+    return null;
   };
 
   const formatLocation = (cityName, countryName) => {
@@ -94,36 +241,22 @@ const CandidatesV1 = () => {
               <div className="row">
                 <div className="col-xl-9 col-lg-8 m-auto">
                   <div className="job-search-one position-relative">
-                    <form action="#">
+                    <form onSubmit={handleApplyFilter}>
                       <div className="row">
-                        <div className="col-md-5">
+                        <div className="col-md-9">
                           <div className="input-box">
-                            <div className="label">What are you looking for?</div>
-                            <select className="nice-select lg">
-                              <option value="1">UI Designer</option>
-                              <option value="2">Content creator</option>
-                              <option value="3">Web Developer</option>
-                              <option value="4">SEO Guru</option>
-                              <option value="5">Digital marketer</option>
-                            </select>
-                          </div>
-                        </div>
-                        <div className="col-md-4">
-                          <div className="input-box border-left">
-                            <div className="label">Category</div>
-                            <select className="nice-select lg">
-                              <option value="1">Web Design</option>
-                              <option value="2">Design & Creative</option>
-                              <option value="3">It & Development</option>
-                              <option value="4">Web & Mobile Dev</option>
-                              <option value="5">Writing</option>
-                              <option value="6">Sales & Marketing</option>
-                              <option value="7">Music & Audio</option>
-                            </select>
+                            <div className="label">Search by keyword</div>
+                            <input
+                              type="text"
+                              className="form-control keyword"
+                              placeholder="Name, headline, skills..."
+                              value={keyword}
+                              onChange={(e) => setKeyword(e.target.value)}
+                            />
                           </div>
                         </div>
                         <div className="col-md-3">
-                          <button className="fw-500 text-uppercase h-100 tran3s search-btn">Search</button>
+                          <button type="submit" className="fw-500 text-uppercase h-100 tran3s search-btn w-100">Search</button>
                         </div>
                       </div>
                     </form>
@@ -148,30 +281,49 @@ const CandidatesV1 = () => {
               <div className="filter-area-tab offcanvas offcanvas-start" id="filteroffcanvas">
                 <button type="button" className="btn-close text-reset d-lg-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                 <div className="main-title fw-500 text-dark">Filter By</div>
-                <div className="light-bg border-20 ps-4 pe-4 pt-25 pb-30 mt-20">
+                <form onSubmit={handleApplyFilter} className="light-bg border-20 ps-4 pe-4 pt-25 pb-30 mt-20">
                   <div className="filter-block bottom-line pb-25">
-                    <a className="filter-title fw-500 text-dark" data-bs-toggle="collapse" href="#collapseSemploye" role="button" aria-expanded="false">Name or Keyword</a>
-                    <div className="collapse show" id="collapseSemploye">
+                    <a className="filter-title fw-500 text-dark" data-bs-toggle="collapse" href="#collapseKeyword" role="button" aria-expanded="false">Name or Keyword</a>
+                    <div className="collapse show" id="collapseKeyword">
                       <div className="main-body">
-                        <form action="#" className="input-box position-relative">
-                          <input type="text" placeholder="Name or keyword" />
-                          <button><i className="bi bi-search"></i></button>
-                        </form>
+                        <div className="input-box position-relative">
+                          <input
+                            type="text"
+                            placeholder="Name or keyword"
+                            value={keyword}
+                            onChange={(e) => setKeyword(e.target.value)}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
                   <div className="filter-block bottom-line pb-25 mt-25">
-                    <a className="filter-title fw-500 text-dark" data-bs-toggle="collapse" href="#collapseCategory" role="button" aria-expanded="false">Category</a>
-                    <div className="collapse show" id="collapseCategory">
+                    <a className="filter-title fw-500 text-dark" data-bs-toggle="collapse" href="#collapseSkills" role="button" aria-expanded="false">Skills</a>
+                    <div className="collapse show" id="collapseSkills">
                       <div className="main-body">
-                        <select className="nice-select">
-                          <option value="0">Web Design</option>
-                          <option value="1">Design & Creative </option>
-                          <option value="2">It & Development</option>
-                          <option value="3">Web & Mobile Dev</option>
-                          <option value="4">Writing</option>
-                          <option value="5">Sales & Marketing</option>
-                        </select>
+                        <ul className="style-none filter-input">
+                          {skills.map((s) => {
+                            const sid = s.Id ?? s.id;
+                            return (
+                              <li key={sid}>
+                                <input
+                                  type="checkbox"
+                                  id={`skill-${sid}`}
+                                  checked={skillIds.includes(sid)}
+                                  onChange={() => {
+                                    setSkillIds((prev) =>
+                                      prev.includes(sid) ? prev.filter((id) => id !== sid) : [...prev, sid]
+                                    );
+                                  }}
+                                />
+                                <label htmlFor={`skill-${sid}`}>{s.Name ?? s.name}</label>
+                              </li>
+                            );
+                          })}
+                          {skillsLoading && <li className="text-muted">Loading...</li>}
+                          {!skillsLoading && skillsError && <li className="text-danger small">{skillsError}</li>}
+                          {!skillsLoading && !skillsError && skills.length === 0 && <li className="text-muted small">No skills available</li>}
+                        </ul>
                       </div>
                     </div>
                   </div>
@@ -179,50 +331,77 @@ const CandidatesV1 = () => {
                     <a className="filter-title fw-500 text-dark" data-bs-toggle="collapse" href="#collapseLocation" role="button" aria-expanded="false">Location</a>
                     <div className="collapse show" id="collapseLocation">
                       <div className="main-body">
-                        <select className="nice-select bg-white">
-                          <option value="0">All Location</option>
-                          <option value="1">California, CA</option>
-                          <option value="2">New York</option>
-                          <option value="3">Miami</option>
+                        <select
+                          className="form-select"
+                          value={countryId}
+                          onChange={(e) => {
+                            setCountryId(e.target.value);
+                            setCityId('');
+                          }}
+                        >
+                          <option value="">All Countries</option>
+                          {countries.map((c) => (
+                            <option key={c.Id ?? c.id} value={c.Id ?? c.id}>{c.Name ?? c.name}</option>
+                          ))}
                         </select>
-                        <div className="loccation-range-select mt-5">
-                          <div className="d-flex align-items-center">
-                            <span>Radius: &nbsp;</span>
-                            <div id="rangeValue">50</div>
-                            <span>&nbsp;miles</span>
-                          </div>
-                          <input type="range" id="locationRange" defaultValue="50" max="100" />
-                        </div>
+                        <select
+                          className="form-select mt-3"
+                          value={cityId}
+                          onChange={(e) => setCityId(e.target.value)}
+                        >
+                          <option value="">All Cities</option>
+                          {cities.map((c) => (
+                            <option key={c.id ?? c.Id} value={c.id ?? c.Id}>{c.Name ?? c.name}</option>
+                          ))}
+                        </select>
                       </div>
                     </div>
                   </div>
                   <div className="filter-block bottom-line pb-25 mt-25">
-                    <a className="filter-title fw-500 text-dark collapsed" data-bs-toggle="collapse" href="#collapseExp" role="button" aria-expanded="false">Expert Level</a>
-                    <div className="collapse" id="collapseExp">
+                    <a className="filter-title fw-500 text-dark" data-bs-toggle="collapse" href="#collapseSalary" role="button" aria-expanded="false">Expected Salary Range</a>
+                    <div className="collapse show" id="collapseSalary">
                       <div className="main-body">
-                        <ul className="style-none filter-input">
-                          <li>
-                            <input type="checkbox" name="Experience" value="02" />
-                            <label>Intermediate</label>
-                          </li>
-                          <li>
-                            <input type="checkbox" name="Experience" value="03" />
-                            <label>No-Experience</label>
-                          </li>
-                          <li>
-                            <input type="checkbox" name="Experience" value="04" />
-                            <label>Internship</label>
-                          </li>
-                          <li>
-                            <input type="checkbox" name="Experience" value="05" />
-                            <label>Expert</label>
-                          </li>
-                        </ul>
+                        <div className="salary-range-display fw-500 mb-3 text-dark">
+                          ${Number(minExpectedSalary).toLocaleString()} - ${Number(maxExpectedSalary).toLocaleString()}
+                        </div>
+                        <div className="mb-3">
+                          <label className="form-label small">Min</label>
+                          <input
+                            type="range"
+                            className="form-range"
+                            min={SALARY_MIN}
+                            max={SALARY_MAX}
+                            step={SALARY_STEP}
+                            value={minExpectedSalary}
+                            onChange={(e) => {
+                              const val = Number(e.target.value);
+                              setMinExpectedSalary(Math.min(val, maxExpectedSalary));
+                            }}
+                          />
+                        </div>
+                        <div>
+                          <label className="form-label small">Max</label>
+                          <input
+                            type="range"
+                            className="form-range"
+                            min={SALARY_MIN}
+                            max={SALARY_MAX}
+                            step={SALARY_STEP}
+                            value={maxExpectedSalary}
+                            onChange={(e) => {
+                              const val = Number(e.target.value);
+                              setMaxExpectedSalary(Math.max(val, minExpectedSalary));
+                            }}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <a href="#" className="btn-ten fw-500 text-white w-100 text-center tran3s mt-30">Apply Filter</a>
-                </div>
+                  <div className="d-flex gap-2 mt-30">
+                    <button type="submit" className="btn-ten fw-500 text-white flex-grow-1 text-center tran3s">Apply Filter</button>
+                    <button type="button" onClick={handleResetFilter} className="btn-three fw-500 tran3s flex-grow-1">Reset Filter</button>
+                  </div>
+                </form>
               </div>
             </div>
 
@@ -232,11 +411,11 @@ const CandidatesV1 = () => {
                   <div className="total-job-found">All <span className="text-dark fw-500">{totalCandidates}</span> candidates found</div>
                   <div className="d-flex align-items-center">
                     <div className="short-filter d-flex align-items-center">
-                      <div className="text-dark fw-500 me-2">Short:</div>
-                      <select className="nice-select">
-                        <option value="0">Latest</option>
-                        <option value="1">Category</option>
-                        <option value="2">Job Type</option>
+                      <div className="text-dark fw-500 me-2">Sort:</div>
+                      <select className="candidates-sort-select" value={sort} onChange={handleSortChange}>
+                        <option value={SORT_NEWEST}>Newest</option>
+                        <option value={SORT_HIGH_SALARY}>Salary: High to Low</option>
+                        <option value={SORT_LOW_SALARY}>Salary: Low to High</option>
                       </select>
                     </div>
                     <button className="style-changer-btn text-center rounded-circle tran3s ms-2 list-btn active" title="Active List"><i className="bi bi-list"></i></button>
@@ -261,42 +440,41 @@ const CandidatesV1 = () => {
                       {candidates.map((candidate) => (
                         <div key={candidate.id} className="col-xxl-4 col-sm-6 d-flex">
                           <div className="candidate-profile-card fixed-size-card text-center grid-layout mb-25" style={{ display: 'flex', flexDirection: 'column' }}>
-                            <a href="#" className="save-btn tran3s"><i className="bi bi-heart"></i></a>
+                            <a href="#" className="save-btn tran3s" onClick={(e) => { e.preventDefault(); handleRequireAuth(e); }} aria-label="Save candidate"><i className="bi bi-heart"></i></a>
                             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
-                            <div className="cadidate-avatar position-relative d-block m-auto flex-shrink-0">
-                              <Link to={`/candidate-profile-v1/${candidate.id}`} className="rounded-circle">
+                            <div className="cadidate-avatar candidate-avatar-elegant position-relative d-block m-auto flex-shrink-0">
+                              <Link to={`/candidate-profile-v1/${candidate.id}`} className="candidate-avatar-link d-inline-block" onClick={handleRequireAuth}>
                                 <img 
                                   src={getImageUrl(candidate.profile)} 
                                   alt={`${candidate.name} ${candidate.surname}`} 
-                                  className="rounded-circle"
+                                  className="candidate-avatar-img"
                                   onError={(e) => { e.target.src = '/images/candidates/img_01.jpg'; }}
-                                  style={{ width: '100px', height: '100px', objectFit: 'cover' }}
                                 />
                               </Link>
                             </div>
                             <h4 className="candidate-name mt-15 mb-0">
-                              <Link to={`/candidate-profile-v1/${candidate.id}`} className="tran3s" title={`${candidate.name || ''} ${candidate.surname || ''}`.trim()}>
+                              <Link to={`/candidate-profile-v1/${candidate.id}`} className="tran3s" title={`${candidate.name || ''} ${candidate.surname || ''}`.trim()} onClick={handleRequireAuth}>
                                 {candidate.name} {candidate.surname}
                               </Link>
                             </h4>
                             <div className="candidate-post" title={candidate.headline || 'Professional'}>{candidate.headline || 'Professional'}</div>
                             {(candidate.getSkills && candidate.getSkills.length > 0) ? (
-                              <ul className="cadidate-skills style-none d-flex flex-wrap align-items-center justify-content-center justify-content-md-between pt-30 sm-pt-20 pb-10">
+                              <ul className="cadidate-skills style-none d-flex flex-wrap align-items-center justify-content-start gap-1 pt-15 pb-5 w-100">
                                 {candidate.getSkills.slice(0, 3).map((skill, index) => (
-                                  <li key={index} title={skill.name}>{skill.name}</li>
+                                  <li key={index} title={skill.name ?? skill.Name}>{skill.name ?? skill.Name}</li>
                                 ))}
                                 {candidate.getSkills.length > 3 && (
-                                  <li className="more">{candidate.getSkills.length - 3}+</li>
+                                  <li className="more">+{candidate.getSkills.length - 3}</li>
                                 )}
                               </ul>
                             ) : (
-                              <div className="pt-30 sm-pt-20 pb-10" style={{ minHeight: '2.5rem' }} aria-hidden="true" />
+                              <div className="cadidate-skills-placeholder pt-15 pb-5" style={{ minHeight: '36px' }} aria-hidden="true" />
                             )}
                             <div className="row gx-1">
                               <div className="col-md-6">
                                 <div className="candidate-info mt-10">
                                   <span>Salary</span>
-                                  <div>{formatSalary(candidate.minExpectedSalary, candidate.maxExpectedSalary) || '\u00A0'}</div>
+                                  <div>{formatSalary(candidate.minExpectedSalary, candidate.maxExpectedSalary) ?? '\u00A0'}</div>
                                 </div>
                               </div>
                               <div className="col-md-6">
@@ -309,10 +487,10 @@ const CandidatesV1 = () => {
                             <div style={{ marginTop: 'auto' }}>
                             <div className="row gx-2 pt-25 sm-pt-10">
                               <div className="col-md-6">
-                                <Link to={`/candidate-profile-v1/${candidate.id}`} className="profile-btn tran3s w-100 mt-5">View Profile</Link>
+                                <Link to={`/candidate-profile-v1/${candidate.id}`} className="profile-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>View Profile</Link>
                               </div>
                               <div className="col-md-6">
-                                <Link to={`/candidate-profile-v1/${candidate.id}`} className="msg-btn tran3s w-100 mt-5">Message</Link>
+                                <Link to={`/candidate-profile-v1/${candidate.id}`} className="msg-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>Message</Link>
                               </div>
                             </div>
                             </div>

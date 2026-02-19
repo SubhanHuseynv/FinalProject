@@ -1,5 +1,6 @@
-﻿using JobSearch.Application.Interfaces.Services;
-using Microsoft.AspNetCore.Http;
+using JobSearch.Application.Interfaces.Services;
+using JobSearch.Application.Queries;
+using JobSearch.Application.Utilities.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JobSearch.API.Controllers
@@ -16,9 +17,9 @@ namespace JobSearch.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll(int page, int take)
+        public async Task<IActionResult> GetAll([FromQuery] CandidateQuery query)
         {
-            return Ok(await _service.GetAllAsync(page, take));
+            return Ok(await _service.GetAllAsync(query));
         }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(long id)

@@ -80,8 +80,8 @@ const JobListV1 = () => {
             </div>
           </div>
         </div>
-        <img src="images/shape/shape_02.svg" alt="" className="shapes shape_01" />
-        <img src="images/shape/shape_03.svg" alt="" className="shapes shape_02" />
+        <img src="/images/shape/shape_02.svg" alt="" className="shapes shape_01" />
+        <img src="/images/shape/shape_03.svg" alt="" className="shapes shape_02" />
       </div>
       {/* /.inner-banner-one */}
 

@@ -75,6 +75,11 @@ namespace JobSearch.Persistence.Implementations.Services
             {
                 filters.Add(j => j.Employer.CityId == query.CityId);
             }
+
+            if(query.EmployerId > 0)
+            {
+                filters.Add(j=>j.EmployerUserId ==  query.EmployerId);
+            }
             filters.Add(j => j.MinSalary >= query.minSalary);
             filters.Add(j => j.MaxSalary <= query.maxSalary);
 
