@@ -19,6 +19,7 @@ namespace JobSearch.Application.DTOs.CandidateProfile
          int? Age,
          int? Gender,
          long? CityId,
+         string Overview,
          ICollection<long>? SkillIds
         );
 }

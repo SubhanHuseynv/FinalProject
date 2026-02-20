@@ -18,5 +18,8 @@ namespace JobSearch.Domain.Entities
         public EmployerUser? Employer { get; set; }
         public bool IsBlocked { get; set; } = false;
 
+        public string RefreshToken { get; set; }
+        public DateTime RefreshTokenExpiredAt { get; set; }
+
     }
 }

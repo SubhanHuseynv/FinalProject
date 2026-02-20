@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
-import Home from './pages/Home';
+import RequireAuthProfile from './components/RequireAuthProfile';
 import AboutUs from './pages/AboutUs';
 import Contact from './pages/Contact';
 import Faq from './pages/Faq';
@@ -24,15 +24,15 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
+          <Route index element={<JobGridV3 />} />
           <Route path="about-us" element={<AboutUs />} />
           <Route path="contact" element={<Contact />} />
           <Route path="faq" element={<Faq />} />
           <Route path="blog-v1" element={<BlogV1 />} />
           <Route path="blog-details/:id" element={<BlogDetails />} />
-          <Route path="candidate-profile-v1/:id?" element={<CandidateProfileV1 />} />
+          <Route path="candidate-profile-v1/:id?" element={<RequireAuthProfile redirectPath="/candidates-v1"><CandidateProfileV1 /></RequireAuthProfile>} />
           <Route path="candidates-v1" element={<CandidatesV1 />} />
-          <Route path="company-details" element={<CompanyDetails />} />
+          <Route path="company-details/:id" element={<RequireAuthProfile redirectPath="/company-v2"><CompanyDetails /></RequireAuthProfile>} />
           <Route path="company-v2" element={<CompanyV2 />} />
           <Route path="job-list-v1" element={<JobListV1 />} />
           <Route path="job-grid-v3" element={<JobGridV3 />} />

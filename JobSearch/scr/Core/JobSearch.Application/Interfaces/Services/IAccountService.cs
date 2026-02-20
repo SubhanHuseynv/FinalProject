@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.DTOs.AppUser;
+using JobSearch.Application.DTOs.AppUser;
 using JobSearch.Application.DTOs.Token;
 using System;
 using System.Collections.Generic;
@@ -12,6 +12,7 @@ namespace JobSearch.Application.Interfaces.Services
     {
         Task CandidateRegisterAsync(CandidateRegisterDto userDto);
         Task EmployerRegisterAsync(EmployerRegisterDto userDto);
-         Task<TokenResponsesDto> LoginAsync(LoginDto userDto);
+        Task<TokenResponsesDto> LoginAsync(LoginDto userDto);
+        Task<TokenResponsesDto> LoginByRefresh(string refresh);
     }
 }

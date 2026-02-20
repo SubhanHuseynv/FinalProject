@@ -443,7 +443,7 @@ const CandidatesV1 = () => {
                             <a href="#" className="save-btn tran3s" onClick={(e) => { e.preventDefault(); handleRequireAuth(e); }} aria-label="Save candidate"><i className="bi bi-heart"></i></a>
                             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
                             <div className="cadidate-avatar candidate-avatar-elegant position-relative d-block m-auto flex-shrink-0">
-                              <Link to={`/candidate-profile-v1/${candidate.id}`} className="candidate-avatar-link d-inline-block" onClick={handleRequireAuth}>
+                              <Link to={`/candidate-profile-v1/${candidate.id}`} className="candidate-avatar-link d-inline-block">
                                 <img 
                                   src={getImageUrl(candidate.profile)} 
                                   alt={`${candidate.name} ${candidate.surname}`} 
@@ -453,7 +453,7 @@ const CandidatesV1 = () => {
                               </Link>
                             </div>
                             <h4 className="candidate-name mt-15 mb-0">
-                              <Link to={`/candidate-profile-v1/${candidate.id}`} className="tran3s" title={`${candidate.name || ''} ${candidate.surname || ''}`.trim()} onClick={handleRequireAuth}>
+                              <Link to={`/candidate-profile-v1/${candidate.id}`} className="tran3s" title={`${candidate.name || ''} ${candidate.surname || ''}`.trim()}>
                                 {candidate.name} {candidate.surname}
                               </Link>
                             </h4>

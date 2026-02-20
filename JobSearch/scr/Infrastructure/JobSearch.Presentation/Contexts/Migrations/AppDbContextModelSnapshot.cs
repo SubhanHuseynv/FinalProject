@@ -80,6 +80,13 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Property<string>("Profile")
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<string>("RefreshToken")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RefreshTokenExpiredAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -147,7 +154,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("EmployerUserId");
 
-                    b.ToTable("Blogs", (string)null);
+                    b.ToTable("Blogs");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogImage", b =>
@@ -175,7 +182,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("BlogId");
 
-                    b.ToTable("BlogImage", (string)null);
+                    b.ToTable("BlogImage");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.BlogTag", b =>
@@ -190,7 +197,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("BlogId");
 
-                    b.ToTable("BlogTags", (string)null);
+                    b.ToTable("BlogTags");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.Category", b =>
@@ -223,7 +230,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("BlogCategories", (string)null);
+                    b.ToTable("BlogCategories");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.Tag", b =>
@@ -256,7 +263,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Tags", (string)null);
+                    b.ToTable("Tags");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.CandidateJob", b =>
@@ -271,7 +278,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("CandidateId");
 
-                    b.ToTable("CandidateJobs", (string)null);
+                    b.ToTable("CandidateJobs");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.CandidateSkill", b =>
@@ -286,7 +293,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("CandidateUserId");
 
-                    b.ToTable("CandidateSkill", (string)null);
+                    b.ToTable("CandidateSkill");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.CandidateUser", b =>
@@ -344,7 +351,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("CityId");
 
-                    b.ToTable("CandidateUsers", (string)null);
+                    b.ToTable("CandidateUsers");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Category", b =>
@@ -381,7 +388,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.City", b =>
@@ -419,7 +426,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Cities", (string)null);
+                    b.ToTable("Cities");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Country", b =>
@@ -452,7 +459,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Countries", (string)null);
+                    b.ToTable("Countries");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.EmployerCandidate", b =>
@@ -467,7 +474,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("CandidateId");
 
-                    b.ToTable("EmployerCandidates", (string)null);
+                    b.ToTable("EmployerCandidates");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.EmployerUser", b =>
@@ -521,7 +528,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("CityId");
 
-                    b.ToTable("EmployerUsers", (string)null);
+                    b.ToTable("EmployerUsers");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Job", b =>
@@ -601,7 +608,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("EmployerUserId");
 
-                    b.ToTable("Jobs", (string)null);
+                    b.ToTable("Jobs");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.JobSkill", b =>
@@ -616,7 +623,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("SkillId");
 
-                    b.ToTable("JobSkills", (string)null);
+                    b.ToTable("JobSkills");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Resume.CV", b =>
@@ -654,7 +661,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("ResumeId");
 
-                    b.ToTable("CV", (string)null);
+                    b.ToTable("CV");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Resume.Education", b =>
@@ -696,7 +703,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("SchoolId");
 
-                    b.ToTable("Education", (string)null);
+                    b.ToTable("Education");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Resume.Experience", b =>
@@ -741,7 +748,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
                     b.HasIndex("ResumeId");
 
-                    b.ToTable("Experience", (string)null);
+                    b.ToTable("Experience");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Resume.MyResume", b =>
@@ -786,7 +793,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.HasIndex("CandidateId")
                         .IsUnique();
 
-                    b.ToTable("MyResume", (string)null);
+                    b.ToTable("MyResume");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Resume.School", b =>
@@ -823,7 +830,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("School", (string)null);
+                    b.ToTable("School");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Skill", b =>
@@ -856,7 +863,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Skills", (string)null);
+                    b.ToTable("Skills");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

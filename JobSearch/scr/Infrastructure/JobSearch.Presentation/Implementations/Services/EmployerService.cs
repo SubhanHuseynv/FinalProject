@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.Employer;
 using JobSearch.Application.DTOs.Job;
 using JobSearch.Application.Interfaces.Repositories;
@@ -90,7 +90,7 @@ namespace JobSearch.Persistence.Implementations.Services
         public async Task<GetEmployerDto> GetByIdAsync(long id)
         {
             EmployerUser user = await _repository.GetByIdAsync(id, includes: [
-                nameof(EmployerUser.Jobs),nameof(EmployerUser.AppUser),"City.Country"
+                nameof(EmployerUser.Jobs), "Jobs.Category",nameof(EmployerUser.AppUser),"City.Country"
                 ]);
             if (user is null)
                 throw new Exception("User not found");

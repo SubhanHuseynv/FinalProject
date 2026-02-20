@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const API_BASE = 'http://localhost:5183';
 const EMPLOYER_IMAGE_BASE = `${API_BASE}/assets/images/profile/`;
@@ -34,6 +34,29 @@ const CompanyV2 = () => {
   const [cities, setCities] = useState([]);
   const [countries, setCountries] = useState([]);
   const [categories, setCategories] = useState([]);
+  const navigate = useNavigate();
+
+  const openLoginModal = () => {
+    if (typeof window === 'undefined') return false;
+    const loginEl = document.getElementById('loginModal');
+    if (loginEl && window.bootstrap?.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(loginEl).show();
+      return true;
+    }
+    return false;
+  };
+
+  const handleRequireAuth = (e) => {
+    const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+    if (!isAuthenticated) {
+      e.preventDefault();
+      setTimeout(() => {
+        if (!openLoginModal()) {
+          navigate('/', { state: { openLoginModal: true }, replace: false });
+        }
+      }, 0);
+    }
+  };
 
   const getImageUrl = (profile) => {
     if (profile && profile.startsWith('http')) return profile;
@@ -289,10 +312,10 @@ const CompanyV2 = () => {
                         return (
                           <div key={id} className="col-xxl-4 col-sm-6 d-flex">
                             <div className="candidate-profile-card fixed-size-card text-center grid-layout mb-25" style={{ display: 'flex', flexDirection: 'column' }}>
-                              <a href="#" className="save-btn tran3s" aria-label="Save company"><i className="bi bi-heart"></i></a>
+                              <a href="#" className="save-btn tran3s" onClick={(e) => { e.preventDefault(); handleRequireAuth(e); }} aria-label="Save company"><i className="bi bi-heart"></i></a>
                               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
                                 <div className="cadidate-avatar candidate-avatar-elegant position-relative d-block m-auto flex-shrink-0">
-                                  <Link to="/company-details" className="candidate-avatar-link d-inline-block">
+                                  <Link to={`/company-details/${id}`} className="candidate-avatar-link d-inline-block">
                                     <img
                                       src={getImageUrl(profile)}
                                       alt={name}
@@ -302,7 +325,7 @@ const CompanyV2 = () => {
                                   </Link>
                                 </div>
                                 <h4 className="candidate-name mt-15 mb-0">
-                                  <Link to="/company-details" className="tran3s">{name}</Link>
+                                  <Link to={`/company-details/${id}`} className="tran3s">{name}</Link>
                                 </h4>
                                 <div className="cadidate-skills-placeholder pt-15 pb-5" style={{ minHeight: '36px' }} aria-hidden="true" />
                                 <div className="row gx-1">
@@ -322,10 +345,10 @@ const CompanyV2 = () => {
                                 <div style={{ marginTop: 'auto' }}>
                                   <div className="row gx-2 pt-25 sm-pt-10">
                                     <div className="col-md-6">
-                                      <Link to={`/job-grid-v3?employerId=${id}`} className="profile-btn tran3s w-100 mt-5">View Jobs</Link>
+                                      <Link to={`/job-grid-v3?employerId=${id}`} className="profile-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>View Jobs</Link>
                                     </div>
                                     <div className="col-md-6">
-                                      <Link to="/company-details" className="msg-btn tran3s w-100 mt-5">View Profile</Link>
+                                      <Link to={`/company-details/${id}`} className="msg-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>View Profile</Link>
                                     </div>
                                   </div>
                                 </div>
@@ -343,7 +366,7 @@ const CompanyV2 = () => {
                     <p className="m0 order-sm-last text-center text-sm-start xs-pb-20">
                       Showing <span className="text-dark fw-500">{startIndex} to {endIndex}</span> of <span className="text-dark fw-500">{totalCompanies}</span> compan{totalCompanies === 1 ? 'y' : 'ies'}
                     </p>
-                    {(currentPage > 1 || companies.length >= itemsPerPage) && (
+                    {totalCompanies > itemsPerPage && (
                       <div className="d-flex justify-content-center">
                       <ul className="pagination-two d-flex align-items-center style-none">
                         {currentPage > 1 && (

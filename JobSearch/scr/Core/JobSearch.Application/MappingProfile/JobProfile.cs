@@ -46,7 +46,13 @@ namespace JobSearch.Application.MappingProfile
                    .ForCtorParam(nameof(GetJobDto.CreatedBy), opt => opt.MapFrom(j => j.Employer.AppUserId))
                    .ForCtorParam(nameof(GetJobDto.EndedAt),opt=>opt.MapFrom(j=>j.EndDate))
                    .ForCtorParam(nameof(GetJobDto.getSkills), opt => opt.MapFrom(j => j.JobSkill
-                  .Select(js => new GetSkillInJobDto(js.Skill.Id,js.Skill.Name))));
+                  .Select(js => new GetSkillInJobDto(js.Skill.Id,js.Skill.Name))))
+                    .ForCtorParam(nameof(GetJobDto.DeadlineStatus), opt => opt.MapFrom(c =>
+                    (c.EndDate - DateTime.UtcNow).Days < 0 ? "Expired" :
+                    (c.EndDate - DateTime.UtcNow).Days == 0 ? "LastDay" :
+                    (c.EndDate - DateTime.UtcNow).Days < 5 ? "EndingSoon" :
+                    "Aktiv"
+                ));
 
             CreateMap<PostJobDto, Job>()
                 .ForMember(nameof(Job.Type), opt => opt.MapFrom(c => c.JobType))
@@ -70,7 +76,14 @@ namespace JobSearch.Application.MappingProfile
                 .ForCtorParam(nameof(GetJobInEmployerDto.CityName), opt => opt.MapFrom(j => j.Employer.City.Name ))
                 .ForCtorParam(nameof(GetJobInEmployerDto.CountryName), opt => opt.MapFrom(j =>   j.Employer.City.Country.Name))
                 .ForCtorParam(nameof(GetJobInEmployerDto.CreatedAt), opt => opt.MapFrom(j => j.CreatedAt))
-                .ForCtorParam(nameof(GetJobInEmployerDto.CreatedBy), opt => opt.MapFrom(j => j.Employer.AppUser.Name));
+                .ForCtorParam(nameof(GetJobInEmployerDto.EndedAt), opt => opt.MapFrom(j => j.EndDate))
+                .ForCtorParam(nameof(GetJobInEmployerDto.CreatedBy), opt => opt.MapFrom(j => j.Employer.AppUser.Name))
+                .ForCtorParam(nameof(GetJobInEmployerDto.DeadlineStatus), opt => opt.MapFrom(c =>
+                    (c.EndDate - DateTime.UtcNow).Days < 0 ? "Expired" :
+                    (c.EndDate - DateTime.UtcNow).Days == 0 ? "LastDay" :
+                    (c.EndDate - DateTime.UtcNow).Days < 5 ? "EndingSoon" :
+                    "Aktiv"
+                ));
         }
     }
 }

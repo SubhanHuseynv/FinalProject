@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.AppUser;
 using JobSearch.Application.DTOs.Token;
 using JobSearch.Application.Interfaces.Repositories;
@@ -14,6 +14,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
@@ -119,14 +120,15 @@ namespace JobSearch.Persistence.Implementations.Services
 
         public async Task<TokenResponsesDto> LoginAsync(LoginDto userDto)
         {
-            AppUser? user = await _userManager.Users.FirstOrDefaultAsync(u => u.UserName == userDto.UsernameOrEmail || u.Email == userDto.UsernameOrEmail);
+            AppUser? user = await _userManager.FindByNameAsync(userDto.UsernameOrEmail)
+                ?? await _userManager.FindByEmailAsync(userDto.UsernameOrEmail);
             if (user is null)
                 throw new Exception("Username, Email Or Password is invalid");
 
             bool result = await _userManager.CheckPasswordAsync(user, userDto.Password);
             if (!result)
             {
-               await _userManager.AccessFailedAsync(user);
+                await _userManager.AccessFailedAsync(user);
                 throw new Exception("Username, Email Or Password is invalid");
             }
 
@@ -135,11 +137,62 @@ namespace JobSearch.Persistence.Implementations.Services
                 throw new Exception("Your account has been blocked");
             }
 
+            var roles = await _userManager.GetRolesAsync(user);
+
             user.LockoutEnd = null;
+            TokenResponsesDto tokenResponses = await _createTokenResponse(user, roles);
+
+            return tokenResponses;
+        }
+
+       
+
+
+        public async Task<TokenResponsesDto> LoginByRefresh(string refresh)
+        {
+            AppUser user = await _userManager.Users.FirstOrDefaultAsync(u => u.RefreshToken == refresh);
+            if (user is null)
+                throw new Exception("Not found");
+
+            if (user.RefreshTokenExpiredAt < DateTimeOffset.UtcNow)
+                throw new Exception("Expired Token Exception");
+
+            TokenResponsesDto tokenResponses =await _createTokenResponse(user,await _userManager.GetRolesAsync(user));
+
+            return tokenResponses;
+        }
+
+        private async Task<TokenResponsesDto> _createTokenResponse(AppUser user, IList<string> roles)
+        {
+            TokenResponsesDto tokenResponses = _tokenService.CreateAccessToken(
+                            user, await _createClaims(user, roles), 3);
+            user.RefreshToken = tokenResponses.RefreshToken;
+            user.RefreshTokenExpiredAt = tokenResponses.RefreshExpireTime;
             await _userManager.UpdateAsync(user);
-            var roles=await _userManager.GetRolesAsync(user);
-            return _tokenService.CreateAccesToken(user,roles,15);
-            
+            return tokenResponses;
+        }
+
+        private async Task<ICollection<Claim>> _createClaims(AppUser user, IEnumerable<string> roles)
+        {
+            ICollection<Claim> claims = new List<Claim>
+                {
+                    new Claim(ClaimTypes.NameIdentifier,user.Id),
+                    new Claim(ClaimTypes.Email,user.Email),
+                    new Claim(ClaimTypes.Name,user.UserName),
+                    new Claim(ClaimTypes.GivenName,user.Name)
+                };
+            if (user.Surname is not null)
+            {
+                claims.Add(new Claim(ClaimTypes.Surname, user.Surname));
+            }
+
+
+            foreach (string role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+
+            return claims;
         }
     }
 }

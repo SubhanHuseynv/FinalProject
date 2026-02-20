@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using JobSearch.Application.DTOs.AppUser;
 using System;
 using System.Collections.Generic;

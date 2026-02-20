@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.DTOs.BlogPage.Tag;
+using JobSearch.Application.DTOs.BlogPage.Tag;
 using JobSearch.Application.DTOs.Skill;
 using System;
 using System.Collections.Generic;
@@ -13,10 +13,12 @@ namespace JobSearch.Application.DTOs.Job
         long Id,
         string Name,
         DateTime CreatedAt,
+        DateTime EndedAt,
         string CreatedBy,
         string Type,
         string CityName,
         string CountryName,
-        string Expertise
+        string Expertise,
+        string DeadlineStatus
         );
 }

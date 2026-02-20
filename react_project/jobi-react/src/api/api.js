@@ -1,0 +1,24 @@
+import { API_BASE } from './config';
+import { getToken, refreshToken, clearAuth } from './authService';
+
+export async function authFetch(url, options = {}) {
+  let token = getToken();
+  const doRequest = (t) => {
+    const headers = { ...options.headers };
+    if (t) headers['Authorization'] = `Bearer ${t}`;
+    return fetch(url.startsWith('http') ? url : `${API_BASE}${url}`, { ...options, headers });
+  };
+
+  let res = await doRequest(token);
+  if (res.status === 401 && token) {
+    try {
+      token = await refreshToken();
+      res = await doRequest(token);
+    } catch {
+      clearAuth();
+      window.location.href = '/';
+      throw new Error('Session expired');
+    }
+  }
+  return res;
+}

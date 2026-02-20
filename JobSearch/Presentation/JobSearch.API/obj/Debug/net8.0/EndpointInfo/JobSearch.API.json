@@ -197,6 +197,27 @@
         }
       }
     },
+    "/Auth/Refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "parameters": [
+          {
+            "name": "refreshToken",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/BlogCategories": {
       "get": {
         "tags": [
@@ -3001,6 +3022,10 @@
           "cityId": {
             "type": "integer",
             "format": "int64",
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
             "nullable": true
           },
           "skillIds": {

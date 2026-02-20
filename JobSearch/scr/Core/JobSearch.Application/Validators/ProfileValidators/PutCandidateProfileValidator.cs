@@ -29,14 +29,15 @@ namespace JobSearch.Application.Validators.CandidateProfileValidators
             When(c => c.IsShown == true, () =>
             {
                 RuleFor(c => c.Headline).NotEmpty().WithMessage("Profile is visible, fill headline field");
-                RuleFor(c => c.MinExpectedSalary).NotEmpty().WithMessage("Profile is visible, fill minExpectedSalary field");
-                RuleFor(c => c.MaxExpectedSalary).NotEmpty().WithMessage("Profile is visible, fill maxExpectedSalary field");
-                RuleFor(c=>c.Age).NotEmpty().WithMessage("Profile is visible, fill age field");
+                RuleFor(c => c.MinExpectedSalary).GreaterThan(0).NotEmpty().WithMessage("Profile is visible, fill minExpectedSalary field");
+                RuleFor(c => c.MaxExpectedSalary).GreaterThan(0).NotEmpty().WithMessage("Profile is visible, fill maxExpectedSalary field");
+                RuleFor(c=>c.Age).GreaterThan(0).NotEmpty().WithMessage("Profile is visible, fill age field");
                 RuleFor(c=>c.Gender).NotEmpty().WithMessage("Profile is visible, fill gender field");
-                RuleFor(c=>c.CityId).NotEmpty().WithMessage("Profile is visible, fill city field");
+                RuleFor(c=>c.CityId).GreaterThan(0).NotEmpty().WithMessage("Profile is visible, fill city field");
                 RuleFor(c=>c.SkillIds).NotEmpty().WithMessage("Profile is visible, fill skills field");
+                RuleFor(c => c.Overview).NotEmpty().WithMessage("Profile is visible, fill overview field");
 
-                RuleForEach(c => c.SkillIds).NotEmpty();
+                RuleForEach(c => c.SkillIds).GreaterThan(0).NotEmpty();
             });
         }
     }

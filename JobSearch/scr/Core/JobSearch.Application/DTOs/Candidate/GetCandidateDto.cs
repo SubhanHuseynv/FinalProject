@@ -23,6 +23,7 @@ namespace JobSearch.Application.DTOs.Candidate
         string Gender,
         int MinExpectedSalary,
         int MaxExpectedSalary,
+        string Link,
         IEnumerable<string> Links,
         ICollection<GetSkillDto> GetSkills,
 

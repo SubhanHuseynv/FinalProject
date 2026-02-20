@@ -1,21 +1,138 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+
+const API_BASE = 'http://localhost:5183';
+const EMPLOYER_IMAGE_BASE = `${API_BASE}/assets/images/profile/`;
 
 const CompanyDetails = () => {
+  const { id } = useParams();
+  const [employer, setEmployer] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const getImageUrl = (profile) => {
+    if (profile && profile.startsWith('http')) return profile;
+    if (profile) return `${EMPLOYER_IMAGE_BASE}${profile}`;
+    return '/images/logo/media_29.png';
+  };
+
+  const formatLocation = (cityName, countryName) => {
+    if (cityName && countryName) return `${cityName}, ${countryName}`;
+    if (cityName) return cityName;
+    if (countryName) return countryName;
+    return '—';
+  };
+
+  const formatJobType = (type) => {
+    if (!type) return 'Fulltime';
+    const t = String(type).toLowerCase();
+    if (t.includes('part')) return 'Part time';
+    if (t.includes('hourly')) return 'Hourly';
+    if (t.includes('fixed')) return 'Fixed Price';
+    return type;
+  };
+
+  const formatJobTypeClass = (type) => {
+    if (!type) return 'fw-500';
+    const t = String(type).toLowerCase();
+    return t.includes('part') ? 'fw-500 part-time' : 'fw-500';
+  };
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') window.scrollTo(0, 0);
+  }, [id]);
+
+  useEffect(() => {
+    const fetchEmployer = async () => {
+      if (!id) {
+        setLoading(false);
+        setError('Company ID is required');
+        return;
+      }
+      try {
+        setLoading(true);
+        setError(null);
+        const response = await fetch(`${API_BASE}/Employers/${id}`);
+        if (response.ok) {
+          const data = await response.json();
+          setEmployer(data);
+        } else {
+          setEmployer(null);
+          setError(response.status === 404 ? 'Company not found' : 'Failed to load company');
+        }
+      } catch (err) {
+        console.error('Error fetching company:', err);
+        setEmployer(null);
+        setError('Failed to load company');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEmployer();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="main-page-wrapper">
+        <div className="inner-banner-one position-relative">
+          <div className="container">
+            <div className="text-center py-5">
+              <div className="spinner-border" role="status" style={{ width: '2.5rem', height: '2.5rem', color: '#059669', borderWidth: '3px' }}>
+                <span className="visually-hidden">Loading...</span>
+              </div>
+              <p className="text-white mt-3 mb-0">Loading company...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !employer) {
+    return (
+      <div className="main-page-wrapper">
+        <div className="inner-banner-one position-relative">
+          <div className="container">
+            <div className="text-center py-5">
+              <p className="text-white mb-3">{error || 'Company not found'}</p>
+              <Link to="/company-v2" className="btn-ten fw-500 text-white">Back to Companies</Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const name = employer.name ?? employer.Name ?? 'Company';
+  const profile = employer.profile ?? employer.Profile;
+  const email = employer.email ?? employer.Email;
+  const cityName = employer.cityName ?? employer.CityName;
+  const countryName = employer.countryName ?? employer.CountryName;
+  const address = employer.address ?? employer.Address;
+  const mapAddress = employer.mapAddress ?? employer.MapAddress;
+  const about = employer.about ?? employer.About;
+
+  const mapQuery = mapAddress || address || formatLocation(cityName, countryName) || 'World';
+  const mapSrc = `https://maps.google.com/maps?width=600&height=400&hl=en&q=${encodeURIComponent(mapQuery)}&t=&z=12&ie=UTF8&iwloc=B&output=embed`;
+  const companySize = employer.companySize ?? employer.CompanySize ?? 0;
+  const jobs = Array.isArray(employer.jobs) ? employer.jobs : (Array.isArray(employer.Jobs) ? employer.Jobs : []);
+  const jobCount = employer.jobCount ?? employer.JobCount ?? jobs.length;
+  const categories = employer.categories ?? employer.Categories ?? [];
+  const link = employer.link ?? employer.Link ?? (employer.links ?? employer.Links)?.[0];
+  const links = employer.links ?? employer.Links ?? [];
+  const createdAt = employer.createdAt ?? employer.CreatedAt;
+
   return (
     <div className="main-page-wrapper">
-      {/* =============================================
-            Inner Banner
-        ============================================== */}
       <div className="inner-banner-one position-relative">
         <div className="container">
           <div className="position-relative">
             <div className="row">
               <div className="col-xl-6 m-auto text-center">
                 <div className="title-two">
-                  <h2 className="text-white">Company Details</h2>
+                  <h2 className="text-white">{name}</h2>
                 </div>
-                <p className="text-lg text-white mt-30 lg-mt-20">Find company details here</p>
+                <p className="text-lg text-white mt-30 lg-mt-20">{formatLocation(cityName, countryName) || 'Company details'}</p>
               </div>
             </div>
           </div>
@@ -23,168 +140,105 @@ const CompanyDetails = () => {
         <img src="/images/shape/shape_02.svg" alt="" className="shapes shape_01" />
         <img src="/images/shape/shape_03.svg" alt="" className="shapes shape_02" />
       </div>
-      {/* /.inner-banner-one */}
 
-      {/* =============================================
-            Company Details
-        ============================================== */}
       <section className="company-details pt-110 lg-pt-80 pb-160 xl-pb-150 lg-pb-80">
         <div className="container">
           <div className="row">
             <div className="col-xxl-3 col-xl-4 order-xl-last">
               <div className="job-company-info ms-xl-5 ms-xxl-0 lg-mb-50">
-                <img src="/images/logo/media_37.png" alt="" className="m-auto logo" />
-                <div className="text-md text-dark text-center mt-15 mb-20 lg-mb-10">Adobe Inc.</div>
-                <div className="text-center"><a href="#" className="website-btn-two tran3s" target="_blank" rel="noreferrer">Visit our website</a></div>
+                <img src={getImageUrl(profile)} alt={name} className="m-auto logo" style={{ width: '120px', height: '120px', objectFit: 'cover', borderRadius: '50%' }} onError={(e) => { e.target.src = '/images/logo/media_29.png'; }} />
+                <div className="text-md text-dark text-center mt-15 mb-20 lg-mb-10" style={{ fontSize: '24px', fontWeight: 600 }}>{name}</div>
+                {link && (
+                  <div className="text-center mt-10 mb-20 lg-mb-10">
+                    <a href={link.startsWith('http') ? link : `https://${link}`} className="website-btn-two tran3s" target="_blank" rel="noreferrer">Visit our website</a>
+                  </div>
+                )}
 
                 <div className="border-top mt-35 lg-mt-20 pt-25">
                   <ul className="job-meta-data row style-none">
+                    {createdAt && (
+                      <li className="col-12">
+                        <span>Created: </span>
+                        <div>{new Date(createdAt).toLocaleDateString()}</div>
+                      </li>
+                    )}
+                    {(cityName || countryName) && (
+                      <li className="col-12">
+                        <span>Location: </span>
+                        <div>{formatLocation(cityName, countryName)}</div>
+                      </li>
+                    )}
+                    {companySize > 0 && (
+                      <li className="col-12">
+                        <span>Size:</span>
+                        <div>{companySize} employees</div>
+                      </li>
+                    )}
                     <li className="col-12">
-                      <span>Location: </span>
-                      <div>Spain, Barcelona </div>
+                      <span>Vacancies:</span>
+                      <div>{jobCount} job{jobCount !== 1 ? 's' : ''}</div>
                     </li>
-                    <li className="col-12">
-                      <span>Size:</span>
-                      <div>7000-8000, Worldwide</div>
-                    </li>
-                    <li className="col-12">
-                      <span>Email: </span>
-                      <div><a href="#">company@inquery.com</a></div>
-                    </li>
-                    <li className="col-12">
-                      <span>Founded: </span>
-                      <div>13 Jan, 1997</div>
-                    </li>
-                    <li className="col-12">
-                      <span>Phone:</span>
-                      <div><a href="#">(990) 234 112 779,</a> <a href="#">+770 723801870</a></div>
-                    </li>
-                    <li className="col-12">
-                      <span>Category: </span>
-                      <div>Technology, Product,  Agency</div>
-                    </li>
-                    <li className="col-12">
-                      <span>Social: </span>
-                      <div>
-                        <a href="#" className="me-3"><i className="bi bi-facebook"></i></a>
-                        <a href="#" className="me-3"><i className="bi bi-instagram"></i></a>
-                        <a href="#" className="me-3"><i className="bi bi-twitter"></i></a>
-                        <a href="#"><i className="bi bi-linkedin"></i></a>
-                      </div>
-                    </li>
+                    {Array.isArray(categories) && categories.length > 0 && (
+                      <li className="col-12">
+                        <span>Categories:</span>
+                        <div>{categories.join(', ')}</div>
+                      </li>
+                    )}
+                    {email && (
+                      <li className="col-12">
+                        <span>Email: </span>
+                        <div><a href={`mailto:${email}`}>{email}</a></div>
+                      </li>
+                    )}
+                    {links && links.length > 0 && (
+                      <li className="col-12">
+                        <span>Social: </span>
+                        <div>
+                          {links.slice(0, 4).map((url, idx) => (
+                            <a key={idx} href={url.startsWith('http') ? url : `https://${url}`} className="me-3" target="_blank" rel="noreferrer"><i className="bi bi-link-45deg"></i></a>
+                          ))}
+                        </div>
+                      </li>
+                    )}
                   </ul>
 
                   <a href="#" className="btn-ten fw-500 text-white w-100 text-center tran3s mt-25">Send Message</a>
                 </div>
               </div>
-              {/* /.job-company-info */}
             </div>
             <div className="col-xxl-9 col-xl-8 order-xl-first">
               <div className="details-post-data me-xxl-5 pe-xxl-4">
-                <h3>Overview</h3>
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Mauris vitae ultricies leo integer malesuada nunc vel risus commodo. Vulputate odio ut enim blandit. Nibh ipsum consequat nisl vel pretium lectus quam.</p>
-                <p> Nulla at volutpat diam ut. Lobortis feugiat vivamus at augue eget arcu. Urna condimentum mattis pellentesque id nibh tortor id aliquet. Dignissim cras tincidunt lobortis feugiat. Est sit amet facilisis magna etiam tempor. Eu augue ut lectus arcu bibendum at varius vel pharetra. Vel facilisis volutpat est velit egestas dui id. Ut pharetra sit amet aliquam. Elit at imperdiet dui accumsan sit amet nulla facilisi morbi. Tellus in metus vulputate eu scelerisque felis imperdiet proin. Magna fringilla urna porttitor rhoncus. Et odio pellentesque diam volutpat. Congue eu consequat ac felis donec et odio pellentesque diam. Accumsan in nisl nisi scelerisque eu ultrices vitae auctor eu. </p>
-                <p>Felis eget velit aliquet sagittis id. Massa placerat duis ultricies lacus sed turpis tincidunt id. Vel eros donec ac odio tempor orci dapibus ultrices. Ipsum consequat nisl vel pretium lectus quam. Dignissim sodales ut eu sem. </p>
-                <h3>Intro</h3>
-                <div className="video-post d-flex align-items-center justify-content-center mb-50">
-                  <a className="fancybox rounded-circle video-icon tran3s text-center" data-fancybox="" href="https://www.youtube.com/embed/aXFSJTjVjw0">
-                    <i className="bi bi-play-fill"></i>
-                  </a>
-                </div>
-                <div className="position-relative">
-                  <h3>Company Reviews</h3>
-
-                  <div className="company-review-slider">
-                    <div className="item">
-                      <div className="feedback-block-four">
-                        <div className="d-flex align-items-center">
-                          <ul className="style-none d-flex rating">
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                          </ul>
-                          <div className="review-score"><span className="fw-500 text-dark">4.7</span> out of 5</div>
-                        </div>
-                        <blockquote>It's a well created theme without much overhead. The created was very responsive and helpful.</blockquote>
-                        <div className="d-flex align-items-center">
-                          <img src="/images/assets/img_14.jpg" alt="" className="author-img rounded-circle" />
-                          <div className="ms-3">
-                            <div className="name fw-500 text-dark">Zubayer Al Hasan</div>
-                            <span className="opacity-50">Dhaka</span>
-                          </div>
-                        </div>
+                {about && (
+                  <>
+                    <h3>Overview</h3>
+                    <p>{about}</p>
+                  </>
+                )}
+                {address && (
+                  <>
+                    <h3>Address</h3>
+                    <p>{address}</p>
+                  </>
+                )}
+                {(address || cityName || countryName) && (
+                  <>
+                    <h3 className="mt-35 lg-mt-25">Location</h3>
+                    <div className="map-banner mt-25 mb-30" style={{ height: '350px', borderRadius: '12px', overflow: 'hidden' }}>
+                      <div className="gmap_canvas h-100 w-100">
+                        <iframe className="gmap_iframe h-100 w-100" title="Company location" src={mapSrc} style={{ border: 0 }}></iframe>
                       </div>
-                      {/* /.feedback-block-four */}
                     </div>
-                    <div className="item">
-                      <div className="feedback-block-four">
-                        <div className="d-flex align-items-center">
-                          <ul className="style-none d-flex rating">
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                          </ul>
-                          <div className="review-score"><span className="fw-500 text-dark">4.7</span> out of 5</div>
-                        </div>
-                        <blockquote>Very impressed with the jobi template. The designs/layouts are modern and professional with quaintly..</blockquote>
-                        <div className="d-flex align-items-center">
-                          <img src="/images/assets/img_15.jpg" alt="" className="author-img rounded-circle" />
-                          <div className="ms-3">
-                            <div className="name fw-500 text-dark">Rashed Ka</div>
-                            <span className="opacity-50">Italy</span>
-                          </div>
-                        </div>
-                      </div>
-                      {/* /.feedback-block-four */}
-                    </div>
-                    <div className="item">
-                      <div className="feedback-block-four">
-                        <div className="d-flex align-items-center">
-                          <ul className="style-none d-flex rating">
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                            <li><a href="#" tabIndex="0"><i className="bi bi-star-fill"></i></a></li>
-                          </ul>
-                          <div className="review-score"><span className="fw-500 text-dark">4.7</span> out of 5</div>
-                        </div>
-                        <blockquote>Very impressed with the jobi template. The designs/layouts are modern and professional with quaintly..</blockquote>
-                        <div className="d-flex align-items-center">
-                          <img src="/images/assets/img_22.jpg" alt="" className="author-img rounded-circle" />
-                          <div className="ms-3">
-                            <div className="name fw-500 text-dark">Martin Jonas</div>
-                            <span className="opacity-50">USA</span>
-                          </div>
-                        </div>
-                      </div>
-                      {/* /.feedback-block-four */}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="share-option mt-60">
-                  <ul className="style-none d-flex align-items-center">
-                    <li className="fw-500 me-2">Share: </li>
-                    <li><a href="#"><i className="bi bi-facebook"></i></a></li>
-                    <li><a href="#"><i className="bi bi-instagram"></i></a></li>
-                    <li><a href="#"><i className="bi bi-twitter"></i></a></li>
-                  </ul>
-                </div>
+                  </>
+                )}
+                {!about && !address && (
+                  <p className="text-muted">No additional information available.</p>
+                )}
               </div>
             </div>
           </div>
         </div>
       </section>
-      {/* ./company-details */}
 
-      {/* =====================================================
-            Company Open Position
-        ===================================================== */}
       <section className="company-open-position pt-80 lg-pt-60 pb-100 lg-pb-60">
         <div className="container">
           <div className="row justify-content-between align-items-center">
@@ -195,138 +249,80 @@ const CompanyDetails = () => {
             </div>
             <div className="col-lg-5">
               <div className="d-flex justify-content-lg-end">
-                <a href="#" className="btn-six">Explore More</a>
+                <Link to={`/job-grid-v3?employerId=${id}`} className="btn-six">Explore More</Link>
               </div>
             </div>
           </div>
           <div className="mt-50">
-            <div className="job-list-one style-two position-relative mb-20">
-              <div className="row justify-content-between align-items-center">
-                <div className="col-xxl-3 col-lg-4">
-                  <div className="job-title d-flex align-items-center">
-                    <Link to="/job-details-v1" className="logo"><img src="/images/logo/media_22.png" alt="" className="m-auto" /></Link>
-                    <Link to="/job-details-v1" className="title fw-500 tran3s">Developer & expert in java c++</Link>
+            {jobs.length === 0 ? (
+              <p className="text-muted text-center py-4">No open positions at the moment.</p>
+            ) : (
+              jobs.slice(0, 5).map((job) => {
+                const jobId = job.id ?? job.Id;
+                const jobName = job.name ?? job.Name ?? 'Job';
+                const jobType = job.type ?? job.Type;
+                const cityName = job.cityName ?? job.CityName;
+                const countryName = job.countryName ?? job.CountryName;
+                const expertise = job.expertise ?? job.Expertise;
+                const deadlineStatus = job.deadlineStatus ?? job.DeadlineStatus;
+                const createdAt = job.createdAt ?? job.CreatedAt;
+                const endedAt = job.endedAt ?? job.EndedAt;
+                const createdBy = job.createdBy ?? job.CreatedBy;
+
+                const statusMap = { Active: '🟢 Active', Aktiv: '🟢 Active', EndingSoon: '⏳ Ending soon', LastDay: '⚠️ Last day', Expired: '❌ Expired', 1: '⏳ Ending soon', 2: '⚠️ Last day', 3: '❌ Expired', 4: '🟢 Active' };
+                const statusLabel = statusMap[deadlineStatus] ?? (typeof deadlineStatus === 'string' ? deadlineStatus : '');
+
+                const formatDate = (d) => d ? new Date(d).toLocaleDateString() : '—';
+
+                return (
+                  <div key={jobId} className="job-list-one style-two position-relative border-style mb-20">
+                    {statusLabel && (
+                      <div className="mb-3">
+                        <span className="badge" style={{ fontSize: '14px', fontWeight: 600, padding: '6px 12px', lineHeight: 1.2, backgroundColor: statusLabel.includes('Expired') ? '#fee2e2' : statusLabel.includes('Last day') ? '#fef3c7' : statusLabel.includes('Ending') ? '#dbeafe' : '#dcfce7', color: statusLabel.includes('Expired') ? '#b91c1c' : statusLabel.includes('Last day') ? '#b45309' : statusLabel.includes('Ending') ? '#1d4ed8' : '#166534' }}>{statusLabel}</span>
+                      </div>
+                    )}
+                    <div className="row justify-content-between align-items-center">
+                      <div className="col-md-5">
+                        <div className="job-title d-flex align-items-center">
+                          <div className="logo">
+                            <img src={getImageUrl(profile)} alt="" className="m-auto" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', borderRadius: '50%', display: 'block' }} onError={(e) => { e.target.src = '/images/logo/media_29.png'; }} />
+                          </div>
+                          <div className="split-box1">
+                            <span className={`job-duration fw-500 ${formatJobTypeClass(jobType)}`}>{formatJobType(jobType)}</span>
+                            <Link to={`/job-details-v1/${jobId}`} className="title fw-500 tran3s">{jobName}</Link>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="col-md-4 col-sm-6">
+                        <div className="job-location">
+                          <span>{formatLocation(cityName, countryName) || '—'}</span>
+                        </div>
+                        {expertise && (
+                          <div className="job-salary" style={{ fontSize: '22px', color: 'rgba(0,0,0,0.6)' }}>
+                            <span className="fw-500 text-dark">{String(expertise).replace(/([A-Z])/g, ' $1').trim()}</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="col-md-3 col-sm-6">
+                        <div className="d-flex flex-column align-items-md-end gap-2 xs-mt-20">
+                          <div style={{ fontSize: '24px', color: 'rgba(0,0,0,0.6)' }}>
+                            <span>{formatDate(createdAt)} – {formatDate(endedAt)}</span>
+                          </div>
+                          {createdBy && (
+                            <span style={{ fontSize: '25px', color: 'rgba(0,0,0,0.6)' }}>By: {createdBy}</span>
+                          )}
+                          <Link to={`/job-details-v1/${jobId}`} className="apply-btn text-center tran3s mt-2">APPLY</Link>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div className="col-lg-3 col-md-4 col-sm-6 ms-auto">
-                  <Link to="/job-details-v1" className="job-duration fw-500">Fulltime</Link>
-                  <div className="job-date">18 Jul 2018 by <Link to="/job-details-v1">slack</Link></div>
-                </div>
-                <div className="col-xxl-2 col-lg-3 col-md-4 col-sm-6 ms-auto xs-mt-10">
-                  <div className="job-location">
-                    <Link to="/job-details-v1">Spain, Bercelona</Link>
-                  </div>
-                  <div className="job-category">
-                    <Link to="/job-details-v1">Developer,</Link>
-                    <Link to="/job-details-v1">Coder</Link>
-                  </div>
-                </div>
-                <div className="col-lg-2 col-md-4">
-                  <div className="btn-group d-flex align-items-center justify-content-md-end sm-mt-20">
-                    <Link to="/job-details-v1" className="save-btn text-center rounded-circle tran3s me-3" title="Save Job"><i className="bi bi-bookmark-dash"></i></Link>
-                    <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-            {/* /.job-list-one */}
-            <div className="job-list-one style-two position-relative mb-20">
-              <div className="row justify-content-between align-items-center">
-                <div className="col-xxl-3 col-lg-4">
-                  <div className="job-title d-flex align-items-center">
-                    <Link to="/job-details-v1" className="logo"><img src="/images/logo/media_23.png" alt="" className="m-auto" /></Link>
-                    <Link to="/job-details-v1" className="title fw-500 tran3s">Animator & Expert in maya 3D </Link>
-                  </div>
-                </div>
-                <div className="col-lg-3 col-md-4 col-sm-6 ms-auto">
-                  <Link to="/job-details-v1" className="job-duration fw-500 part-time">Part time</Link>
-                  <div className="job-date">18 Jul 2018 by <Link to="/job-details-v1">google</Link></div>
-                </div>
-                <div className="col-xxl-2 col-lg-3 col-md-4 col-sm-6 ms-auto xs-mt-10">
-                  <div className="job-location">
-                    <Link to="/job-details-v1">USA,New York</Link>
-                  </div>
-                  <div className="job-category">
-                    <Link to="/job-details-v1">Finance,</Link>
-                    <Link to="/job-details-v1">Accounting</Link>
-                  </div>
-                </div>
-                <div className="col-lg-2 col-md-4">
-                  <div className="btn-group d-flex align-items-center justify-content-md-end sm-mt-20">
-                    <Link to="/job-details-v1" className="save-btn text-center rounded-circle tran3s me-3" title="Save Job"><i className="bi bi-bookmark-dash"></i></Link>
-                    <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-            {/* /.job-list-one */}
-            <div className="job-list-one style-two position-relative mb-20">
-              <div className="row justify-content-between align-items-center">
-                <div className="col-xxl-3 col-lg-4">
-                  <div className="job-title d-flex align-items-center">
-                    <Link to="/job-details-v1" className="logo"><img src="/images/logo/media_24.png" alt="" className="m-auto" /></Link>
-                    <Link to="/job-details-v1" className="title fw-500 tran3s">Marketing Specialist in SEO & SMM</Link>
-                  </div>
-                </div>
-                <div className="col-lg-3 col-md-4 col-sm-6 ms-auto">
-                  <Link to="/job-details-v1" className="job-duration fw-500 part-time">Part time</Link>
-                  <div className="job-date">18 Jul 2018 by <Link to="/job-details-v1">pinterest</Link></div>
-                </div>
-                <div className="col-xxl-2 col-lg-3 col-md-4 col-sm-6 ms-auto xs-mt-10">
-                  <div className="job-location">
-                    <Link to="/job-details-v1">USA,Alaska</Link>
-                  </div>
-                  <div className="job-category">
-                    <Link to="/job-details-v1">Design,</Link>
-                    <Link to="/job-details-v1">Artist</Link>
-                  </div>
-                </div>
-                <div className="col-lg-2 col-md-4">
-                  <div className="btn-group d-flex align-items-center justify-content-md-end sm-mt-20">
-                    <Link to="/job-details-v1" className="save-btn text-center rounded-circle tran3s me-3" title="Save Job"><i className="bi bi-bookmark-dash"></i></Link>
-                    <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-            {/* /.job-list-one */}
-            <div className="job-list-one style-two position-relative mb-20">
-              <div className="row justify-content-between align-items-center">
-                <div className="col-xxl-3 col-lg-4">
-                  <div className="job-title d-flex align-items-center">
-                    <Link to="/job-details-v1" className="logo"><img src="/images/logo/media_25.png" alt="" className="m-auto" /></Link>
-                    <Link to="/job-details-v1" className="title fw-500 tran3s">Developer & Expert in java c++.</Link>
-                  </div>
-                </div>
-                <div className="col-lg-3 col-md-4 col-sm-6 ms-auto">
-                  <Link to="/job-details-v1" className="job-duration fw-500">Fulltime</Link>
-                  <div className="job-date">18 Jul 2018 by <Link to="/job-details-v1">instagram</Link></div>
-                </div>
-                <div className="col-xxl-2 col-lg-3 col-md-4 col-sm-6 ms-auto xs-mt-10">
-                  <div className="job-location">
-                    <Link to="/job-details-v1">USA,California</Link>
-                  </div>
-                  <div className="job-category">
-                    <Link to="/job-details-v1">Application,</Link>
-                    <Link to="/job-details-v1">Dev</Link>
-                  </div>
-                </div>
-                <div className="col-lg-2 col-md-4">
-                  <div className="btn-group d-flex align-items-center justify-content-md-end sm-mt-20">
-                    <Link to="/job-details-v1" className="save-btn text-center rounded-circle tran3s me-3" title="Save Job"><i className="bi bi-bookmark-dash"></i></Link>
-                    <Link to="/job-details-v1" className="apply-btn text-center tran3s">APPLY</Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-            {/* /.job-list-one */}
+                );
+              })
+            )}
           </div>
         </div>
       </section>
 
-      {/* =====================================================
-            Job Portal Intro
-        ===================================================== */}
       <section className="job-portal-intro">
         <div className="container">
           <div className="wrapper bottom-border pt-65 md-pt-50 pb-65 md-pb-50">
@@ -347,7 +343,6 @@ const CompanyDetails = () => {
           </div>
         </div>
       </section>
-      {/* /.job-portal-intro */}
     </div>
   );
 };

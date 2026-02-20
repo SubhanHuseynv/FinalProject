@@ -592,7 +592,7 @@ const JobGridV3 = () => {
                                     }
                                     alt={job.employerName || 'Employer'}
                                     className="m-auto rounded-circle"
-                                    style={{ width: '44px', height: '44px', objectFit: 'cover' }}
+                                    style={{ width: '44px', height: '44px', objectFit: 'cover', borderRadius: '50%' }}
                                     onError={(e) => {
                                       e.currentTarget.src = 'images/logo/media_22.png';
                                     }}

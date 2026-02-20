@@ -128,6 +128,22 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "JobSearch.API.Controllers.AuthController",
+    "Method": "LoginByRefresh",
+    "RelativePath": "Auth/Refresh",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "refreshToken",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "JobSearch.API.Controllers.BlogCategoriesController",
     "Method": "GetAll",
     "RelativePath": "BlogCategories",

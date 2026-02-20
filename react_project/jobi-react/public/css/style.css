@@ -2150,7 +2150,24 @@ iframe {
 .theme-main-menu .category-dropdown .item .icon {
   width: 48px;
   height: 48px;
+  min-width: 48px;
+  flex-shrink: 0;
   border: 1px solid #DCDCDC;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+}
+.theme-main-menu .category-dropdown .item .icon img,
+.theme-main-menu .category-dropdown .item .icon .category-icon-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  display: block;
 }
 .theme-main-menu .category-dropdown .item .job-count {
   color: rgba(9, 50, 28, 0.5);
@@ -5174,9 +5191,19 @@ iframe {
 }
 .job-list-one .logo {
   width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.job-list-one .logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 .job-list-one .title {
-  font-size: 19px;
+  font-size: 24px;
   color: #000;
   line-height: 1.5em;
   width: calc(100% - 90px);
@@ -5194,7 +5221,7 @@ iframe {
   margin-left: 0;
 }
 .job-list-one .job-duration {
-  font-size: 15px;
+  font-size: 16px;
   color: #00BF58;
 }
 .job-list-one .job-duration:hover {
@@ -5214,18 +5241,38 @@ iframe {
   text-decoration: underline;
 }
 .job-list-one .job-location a {
-  font-size: 15px;
+  font-size: 17px;
   color: rgba(0, 0, 0, 0.7);
 }
 .job-list-one .job-location a:hover {
   color: #000;
 }
 .job-list-one .job-category a {
+  font-size: 18px;
   font-weight: 500;
   color: #000;
 }
 .job-list-one .job-category a:hover {
   text-decoration: underline;
+}
+.job-list-one .job-category-compact {
+  font-size: 0;
+}
+.job-list-one .job-category-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 8px;
+  background: #E7F6EF;
+  color: #31795A;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.job-list-one .job-category-tag:hover {
+  background: #00BF58;
+  color: #fff;
+  text-decoration: none;
 }
 .job-list-one .job-salary {
   font-size: 15px;
@@ -5271,6 +5318,15 @@ iframe {
 .job-list-one.style-two .title:hover {
   color: #31795A;
 }
+
+/* Company Details - Open Position job list font overrides */
+.company-open-position .job-list-one .job-duration { font-size: 20px; }
+.company-open-position .job-list-one .job-duration:hover { text-decoration: none; }
+.company-open-position .job-list-one .job-location a { font-size: 25px; }
+.company-open-position .job-list-one .title { font-size: 30px; }
+.company-open-position .job-list-one .logo { width: 85px; height: 85px; border-radius: 50%; overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 2px solid rgba(255,255,255,0.9); }
+.company-open-position .job-list-one .logo img { width: 100%; height: 100%; object-fit: cover; object-position: center; border-radius: 50%; }
+.company-open-position .job-list-one .split-box1 { width: calc(100% - 105px); padding-left: 20px; }
 
 .g-control-nav li {
   font-size: 17px;
@@ -5321,12 +5377,17 @@ iframe {
   box-shadow: 0px 20px 40px rgba(22, 105, 70, 0.08);
 }
 .job-list-two .logo {
+  width: 45px;
   height: 45px;
-  width: -moz-fit-content;
-  width: fit-content;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 .job-list-two .logo img {
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 .job-list-two .job-duration {
   font-size: 13px;
@@ -5448,6 +5509,16 @@ iframe {
 }
 .job-list-three .main-wrapper .logo {
   width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.job-list-three .main-wrapper .logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 .job-list-three .main-wrapper .info-wrapper {
   width: calc(100% - 50px);
@@ -5537,7 +5608,17 @@ iframe {
   background: #EFF6F3;
 }
 .job-company-info .logo {
-  height: 60px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 auto;
+}
+.job-company-info .logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 .job-company-info .website-btn {
   width: 160px;
@@ -5577,6 +5658,12 @@ iframe {
 .job-company-info .job-meta-data div a:hover {
   text-decoration: underline;
   color: #244034;
+}
+.company-details .job-company-info .job-meta-data span {
+  font-size: 20px;
+}
+.company-details .job-company-info .job-meta-data div {
+  font-size: 18px;
 }
 .job-company-info .job-tags {
   margin: 0 -4px;
@@ -5771,7 +5858,14 @@ iframe {
   display: block;
   width: 85px;
   height: 85px;
+  border-radius: 50%;
   overflow: hidden;
+}
+.company-grid-layout .company-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 .company-grid-layout .company-name {
   font-size: 24px;
@@ -5838,7 +5932,14 @@ iframe {
   display: block;
   width: 70px;
   height: 70px;
+  border-radius: 50%;
   overflow: hidden;
+}
+.company-list-layout .company-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 .company-list-layout .company-data {
   width: calc(100% - 70px);
@@ -6232,8 +6333,11 @@ iframe {
 }
 .cadidate-profile-sidebar .cadidate-bio .cadidate-name {
   font-family: "gordita";
-  font-size: 20px;
+  font-size: 28px;
   margin: 18px 0 20px;
+}
+.cadidate-profile-sidebar .cadidate-bio h3.cadidate-name + p {
+  font-size: 20px;
 }
 .cadidate-profile-sidebar .cadidate-bio .invite-btn {
   font-size: 15px;

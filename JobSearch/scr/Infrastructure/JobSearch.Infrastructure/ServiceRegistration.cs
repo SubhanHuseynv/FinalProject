@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.Interfaces.Services;
+using JobSearch.Application.Interfaces.Services;
 using JobSearch.Infrastructure.Implementations.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;

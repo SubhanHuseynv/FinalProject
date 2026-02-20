@@ -298,13 +298,151 @@ body {
   background: rgba(49, 121, 90, 0.08);
 }
 .theme-main-menu .category-dropdown .item .icon {
-  border-radius: 12px;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
   transition: all 0.2s ease;
+}
+.theme-main-menu .category-dropdown .item .icon img,
+.theme-main-menu .category-dropdown .item .icon .category-icon-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
 }
 .theme-main-menu .category-dropdown .explore-all-btn {
   border-radius: 0 0 12px 12px;
   padding: 14px 20px;
   transition: all 0.2s ease;
+}
+
+/* Footer – səliqəli və səhifələrlə uyğun */
+.footer-one.footer-elegant {
+  background: linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 50%, #e8faf0 100%);
+  padding-top: 80px;
+  padding-bottom: 0;
+}
+.footer-one.footer-elegant .footer-title {
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #166534;
+  margin-bottom: 20px;
+}
+.footer-one.footer-elegant .footer-nav-link a {
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 15px;
+  margin-bottom: 12px;
+  display: block;
+  transition: color 0.2s ease;
+}
+.footer-one.footer-elegant .footer-nav-link a:hover {
+  color: #059669;
+}
+.footer-one.footer-elegant .footer-tagline {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.5);
+}
+.footer-one.footer-elegant .footer-logo-img {
+  max-height: 42px;
+  width: auto;
+}
+.footer-one.footer-elegant .footer-shape {
+  opacity: 0.5;
+}
+.footer-one.footer-elegant .footer-newsletter-desc {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.6);
+}
+.footer-one.footer-elegant .footer-newsletter-form {
+  position: relative;
+  height: 48px;
+  background: #fff;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.08);
+}
+.footer-one.footer-elegant .footer-newsletter-form input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0 120px 0 20px;
+  font-size: 15px;
+}
+.footer-one.footer-elegant .footer-newsletter-form input::placeholder {
+  color: rgba(0, 0, 0, 0.4);
+}
+.footer-one.footer-elegant .footer-newsletter-form button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  width: 100px;
+  background: #10b981;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.footer-one.footer-elegant .footer-newsletter-form button:hover {
+  background: #059669;
+}
+.footer-one.footer-elegant .note {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+.footer-one.footer-elegant .footer-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.2), transparent);
+  margin: 0;
+}
+.footer-one.footer-elegant .bottom-footer {
+  padding: 24px 0;
+  background: rgba(0, 0, 0, 0.02);
+}
+.footer-one.footer-elegant .bottom-footer .social-icon {
+  gap: 10px;
+}
+.footer-one.footer-elegant .bottom-footer .social-icon a {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  margin-left: 0;
+  transition: all 0.2s ease;
+}
+.footer-one.footer-elegant .bottom-footer .social-icon a:hover {
+  background: #10b981;
+  color: #fff;
+}
+.footer-one.footer-elegant .bottom-footer .bottom-nav a {
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 14px;
+  margin-right: 12px;
+  transition: color 0.2s ease;
+}
+.footer-one.footer-elegant .bottom-footer .bottom-nav a:hover {
+  color: #059669;
+}
+.footer-one.footer-elegant .bottom-footer .bottom-nav li + li {
+  margin-left: 16px;
+}
+.footer-one.footer-elegant .bottom-footer p {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.6);
 }
 
 /* Candidates sort select - native (no nice-select) for reliable React onChange */

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { login, registerCandidate, registerEmployer, isAuthenticated, clearAuth } from '../api/authService';
+import { API_BASE } from '../api/config';
 
-const BASE_URL = "http://localhost:5183";
+const BASE_URL = API_BASE;
 
 // Smart mapping for icons, colors and groups based on keywords - GREEN THEME
 const getCategoryStyle = (name) => {
@@ -32,6 +34,90 @@ const getCategoryStyle = (name) => {
 
 const Header = () => {
   const [categories, setCategories] = useState([]);
+  const [authState, setAuthState] = useState(isAuthenticated());
+  const [loginForm, setLoginForm] = useState({ usernameOrEmail: '', password: '' });
+  const [loginError, setLoginError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [regCandidate, setRegCandidate] = useState({ name: '', surname: '', username: '', email: '', password: '', confirmPassword: '', headline: '', bio: '', profile: null });
+  const [regEmployer, setRegEmployer] = useState({ name: '', username: '', email: '', password: '', confirmPassword: '', bio: '', cityId: '', profile: null });
+  const [cities, setCities] = useState([]);
+  const [regError, setRegError] = useState('');
+  const [regLoading, setRegLoading] = useState(false);
+
+  useEffect(() => {
+    const onAuthChange = () => setAuthState(isAuthenticated());
+    window.addEventListener('auth-change', onAuthChange);
+    return () => window.removeEventListener('auth-change', onAuthChange);
+  }, []);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+    setLoginLoading(true);
+    try {
+      await login(loginForm.usernameOrEmail, loginForm.password);
+      document.getElementById('loginModal') && window.bootstrap?.Modal.getOrCreateInstance(document.getElementById('loginModal')).hide();
+      setLoginForm({ usernameOrEmail: '', password: '' });
+    } catch (err) {
+      setLoginError(err.message || 'Login failed');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleRegCandidate = async (e) => {
+    e.preventDefault();
+    setRegError('');
+    setRegLoading(true);
+    try {
+      await registerCandidate(regCandidate);
+      document.getElementById('registerModal') && window.bootstrap?.Modal.getOrCreateInstance(document.getElementById('registerModal')).hide();
+      setRegCandidate({ name: '', surname: '', username: '', email: '', password: '', confirmPassword: '', headline: '', bio: '', profile: null });
+      setRegError('');
+      openLoginModal({ preventDefault: () => {} });
+    } catch (err) {
+      setRegError(err.message || 'Registration failed');
+    } finally {
+      setRegLoading(false);
+    }
+  };
+
+  const handleRegEmployer = async (e) => {
+    e.preventDefault();
+    setRegError('');
+    const cityId = Number(regEmployer.cityId) || 0;
+    if (cityId <= 0) {
+      setRegError('Please select a city');
+      return;
+    }
+    setRegLoading(true);
+    try {
+      await registerEmployer({ ...regEmployer, cityId });
+      document.getElementById('registerModal') && window.bootstrap?.Modal.getOrCreateInstance(document.getElementById('registerModal')).hide();
+      setRegEmployer({ name: '', username: '', email: '', password: '', confirmPassword: '', bio: '', cityId: '', profile: null });
+      setRegError('');
+      openLoginModal({ preventDefault: () => {} });
+    } catch (err) {
+      setRegError(err.message || 'Registration failed');
+    } finally {
+      setRegLoading(false);
+    }
+  };
+
+  const handleLogout = (e) => {
+    e.preventDefault();
+    clearAuth();
+  };
+
+  useEffect(() => {
+    const fetchCities = async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/Cities`);
+        if (res.ok) setCities(await res.json().then(d => Array.isArray(d) ? d : []));
+      } catch { setCities([]); }
+    };
+    fetchCities();
+  }, []);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -56,6 +142,7 @@ const Header = () => {
 
   const openRegisterModal = (e) => {
     e.preventDefault();
+    setRegError('');
     if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
       const loginEl = document.getElementById('loginModal');
       if (loginEl) {
@@ -69,7 +156,8 @@ const Header = () => {
     }
   };
   const openLoginModal = (e) => {
-    e.preventDefault();
+    e?.preventDefault?.();
+    setLoginError('');
     if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
       const regEl = document.getElementById('registerModal');
       if (regEl) {
@@ -96,7 +184,7 @@ const Header = () => {
           <div className="top-header">
             <div className="d-flex align-items-center">
               <div className="logo order-lg-0">
-                <Link to="/" className="d-flex align-items-center">
+                <Link to="/job-grid-v3" className="d-flex align-items-center">
                   <img src="/images/logo/logo_01.png" alt="" />
                 </Link>
               </div>
@@ -124,7 +212,7 @@ const Header = () => {
                   <ul className="navbar-nav align-items-lg-center">
                     <li className="d-block d-lg-none">
                       <div className="logo">
-                        <Link to="/" className="d-block">
+                        <Link to="/job-grid-v3" className="d-block">
                           <img src="/images/logo/logo_01.png" alt="" width="100" />
                         </Link>
                       </div>
@@ -138,13 +226,12 @@ const Header = () => {
                           <div className="col-lg-6">
                             {categories.slice(0, 3).map((cat) => (
                                <Link to={`/job-grid-v3?categoryId=${cat.id}`} className="item d-flex align-items-center" key={cat.id}>
-                                 <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s" style={{backgroundColor: cat.style.bg, overflow: 'hidden'}}>
+                                 <div className="icon category-icon-circle d-flex align-items-center justify-content-center rounded-circle tran3s" style={{backgroundColor: cat.style.bg}}>
                                     {cat.image ? (
                                       <img 
                                         src={`${BASE_URL}/assets/images/jobCategories/${cat.image}`} 
                                         alt={cat.name} 
-                                        className="lazy-img" 
-                                        style={{width: '100%', height: '100%', objectFit: 'cover'}}
+                                        className="lazy-img category-icon-img"
                                         onError={(e) => {
                                           e.target.style.display = 'none';
                                           e.target.nextSibling.style.display = 'block';
@@ -170,13 +257,12 @@ const Header = () => {
                           <div className="col-lg-6">
                             {categories.slice(3, 6).map((cat) => (
                                <Link to={`/job-grid-v3?categoryId=${cat.id}`} className="item d-flex align-items-center" key={cat.id}>
-                                 <div className="icon d-flex align-items-center justify-content-center rounded-circle tran3s" style={{backgroundColor: cat.style.bg, overflow: 'hidden'}}>
+                                 <div className="icon category-icon-circle d-flex align-items-center justify-content-center rounded-circle tran3s" style={{backgroundColor: cat.style.bg}}>
                                     {cat.image ? (
                                       <img 
                                         src={`${BASE_URL}/assets/images/jobCategories/${cat.image}`} 
                                         alt={cat.name} 
-                                        className="lazy-img" 
-                                        style={{width: '100%', height: '100%', objectFit: 'cover'}}
+                                        className="lazy-img category-icon-img"
                                         onError={(e) => {
                                           e.target.style.display = 'none';
                                           e.target.nextSibling.style.display = 'block';
@@ -208,7 +294,7 @@ const Header = () => {
                         </li>
                       </ul>
                     </li>
-                    {typeof window !== 'undefined' && localStorage.getItem('isAuthenticated') === 'true' && (
+                    {authState && (
                       <li className="nav-item dropdown dashboard-menu">
                         <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                           data-bs-auto-close="outside" aria-expanded="false">Dashboard
@@ -216,12 +302,10 @@ const Header = () => {
                         <ul className="dropdown-menu">
                           <li><a href="#" className="dropdown-item" target="_blank"><span>Candidate Dashboard</span></a></li>
                           <li><a href="#" className="dropdown-item" target="_blank"><span>Employer Dashboard</span></a></li>
+                          <li><a href="#" className="dropdown-item text-danger" onClick={handleLogout}><span>Logout</span></a></li>
                         </ul>
                       </li>
                     )}
-                    <li className="nav-item">
-                      <Link className="nav-link" to="/" role="button">Home</Link>
-                    </li>
                     <li className="nav-item">
                       <Link className="nav-link" to="/job-grid-v3" role="button" onClick={preserveBlogScroll}>Job</Link>
                     </li>
@@ -267,18 +351,19 @@ const Header = () => {
                 <p>Still don't have an account? <Link to="/signup" onClick={openRegisterModal}>Sign up</Link></p>
               </div>
               <div className="form-wrapper m-auto">
-                <form action="#" className="mt-10">
+                <form onSubmit={handleLogin} className="mt-10">
+                  {loginError && <div className="alert alert-danger mb-20">{loginError}</div>}
                   <div className="row">
                     <div className="col-12">
                       <div className="input-group-meta position-relative mb-25">
-                        <label>Email*</label>
-                        <input type="email" placeholder="rshdkabir@gmail.com" />
+                        <label>Email or Username*</label>
+                        <input type="text" placeholder="rshdkabir@gmail.com" value={loginForm.usernameOrEmail} onChange={e => setLoginForm(p => ({ ...p, usernameOrEmail: e.target.value }))} required />
                       </div>
                     </div>
                     <div className="col-12">
                       <div className="input-group-meta position-relative mb-20">
                         <label>Password*</label>
-                        <input type="password" placeholder="Enter Password" className="pass_log_id" />
+                        <input type="password" placeholder="Enter Password" className="pass_log_id" value={loginForm.password} onChange={e => setLoginForm(p => ({ ...p, password: e.target.value }))} required />
                         <span className="placeholder_icon"><span className="passVicon"><img src="/images/icon/icon_60.svg" alt="" /></span></span>
                       </div>
                     </div>
@@ -292,7 +377,7 @@ const Header = () => {
                       </div> 
                     </div>
                     <div className="col-12">
-                      <button className="btn-eleven fw-500 tran3s d-block mt-20">Login</button>
+                      <button type="submit" className="btn-eleven fw-500 tran3s d-block mt-20" disabled={loginLoading}>{loginLoading ? 'Logging in...' : 'Login'}</button>
                     </div>
                   </div>
                 </form>
@@ -340,73 +425,144 @@ const Header = () => {
                 </ul>
                 <div className="tab-content mt-40">
                   <div className="tab-pane fade show active" role="tabpanel" id="regFc1">
-                    <form action="#">
+                    <form onSubmit={handleRegCandidate}>
+                      {regError && <div className="alert alert-danger mb-20">{regError}</div>}
                       <div className="row">
-                        <div className="col-12">
+                        <div className="col-md-6">
                           <div className="input-group-meta position-relative mb-25">
                             <label>Name*</label>
-                            <input type="text" placeholder="Rashed Kabir" />
+                            <input type="text" placeholder="Rashed" value={regCandidate.name} onChange={e => setRegCandidate(p => ({ ...p, name: e.target.value }))} required />
+                          </div>
+                        </div>
+                        <div className="col-md-6">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Surname*</label>
+                            <input type="text" placeholder="Kabir" value={regCandidate.surname} onChange={e => setRegCandidate(p => ({ ...p, surname: e.target.value }))} required />
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Username*</label>
+                            <input type="text" placeholder="rashedkabir" value={regCandidate.username} onChange={e => setRegCandidate(p => ({ ...p, username: e.target.value }))} required />
                           </div>
                         </div>
                         <div className="col-12">
                           <div className="input-group-meta position-relative mb-25">
                             <label>Email*</label>
-                            <input type="email" placeholder="rshdkabir@gmail.com" />
+                            <input type="email" placeholder="rshdkabir@gmail.com" value={regCandidate.email} onChange={e => setRegCandidate(p => ({ ...p, email: e.target.value }))} required />
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Headline*</label>
+                            <input type="text" placeholder="e.g. Senior Software Engineer" value={regCandidate.headline} onChange={e => setRegCandidate(p => ({ ...p, headline: e.target.value }))} required />
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Bio (optional)</label>
+                            <textarea rows="2" placeholder="Short bio" value={regCandidate.bio} onChange={e => setRegCandidate(p => ({ ...p, bio: e.target.value }))} />
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Profile photo (optional)</label>
+                            <input type="file" accept="image/*" onChange={e => setRegCandidate(p => ({ ...p, profile: e.target.files?.[0] || null }))} />
                           </div>
                         </div>
                         <div className="col-12">
                           <div className="input-group-meta position-relative mb-20">
                             <label>Password*</label>
-                            <input type="password" placeholder="Enter Password" className="pass_log_id" />
+                            <input type="password" placeholder="Enter Password" className="pass_log_id" value={regCandidate.password} onChange={e => setRegCandidate(p => ({ ...p, password: e.target.value }))} required />
                             <span className="placeholder_icon"><span className="passVicon"><img src="/images/icon/icon_60.svg" alt="" /></span></span>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-20">
+                            <label>Confirm Password*</label>
+                            <input type="password" placeholder="Confirm Password" value={regCandidate.confirmPassword} onChange={e => setRegCandidate(p => ({ ...p, confirmPassword: e.target.value }))} required />
                           </div>
                         </div>
                         <div className="col-12">
                           <div className="agreement-checkbox d-flex justify-content-between align-items-center">
                             <div>
-                              <input type="checkbox" id="remember_reg1" />
+                              <input type="checkbox" id="remember_reg1" required />
                               <label htmlFor="remember_reg1">By hitting the "Register" button, you agree to the <a href="#">Terms conditions</a> & <a href="#">Privacy Policy</a></label>
                             </div>
                           </div> 
                         </div>
                         <div className="col-12">
-                          <button className="btn-eleven fw-500 tran3s d-block mt-20">Register</button>
+                          <button type="submit" className="btn-eleven fw-500 tran3s d-block mt-20" disabled={regLoading}>{regLoading ? 'Registering...' : 'Register'}</button>
                         </div>
                       </div>
                     </form>
                   </div>
                   <div className="tab-pane fade" role="tabpanel" id="regFc2">
-                    <form action="#">
+                    <form onSubmit={handleRegEmployer}>
+                      {regError && <div className="alert alert-danger mb-20">{regError}</div>}
                       <div className="row">
                         <div className="col-12">
                           <div className="input-group-meta position-relative mb-25">
-                            <label>Name*</label>
-                            <input type="text" placeholder="Zubayer Hasan" />
+                            <label>Company/Name*</label>
+                            <input type="text" placeholder="Zubayer Hasan" value={regEmployer.name} onChange={e => setRegEmployer(p => ({ ...p, name: e.target.value }))} required />
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Username*</label>
+                            <input type="text" placeholder="zubayerhasan" value={regEmployer.username} onChange={e => setRegEmployer(p => ({ ...p, username: e.target.value }))} required />
                           </div>
                         </div>
                         <div className="col-12">
                           <div className="input-group-meta position-relative mb-25">
                             <label>Email*</label>
-                            <input type="email" placeholder="zubayerhasan@gmail.com" />
+                            <input type="email" placeholder="zubayerhasan@gmail.com" value={regEmployer.email} onChange={e => setRegEmployer(p => ({ ...p, email: e.target.value }))} required />
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Bio*</label>
+                            <textarea rows="3" placeholder="Company description (min 5 chars)" value={regEmployer.bio} onChange={e => setRegEmployer(p => ({ ...p, bio: e.target.value }))} required minLength={5} />
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>City*</label>
+                            <select value={regEmployer.cityId} onChange={e => setRegEmployer(p => ({ ...p, cityId: e.target.value }))} required>
+                              <option value="">Select City</option>
+                              {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                            </select>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Logo (optional)</label>
+                            <input type="file" accept="image/*" onChange={e => setRegEmployer(p => ({ ...p, profile: e.target.files?.[0] || null }))} />
                           </div>
                         </div>
                         <div className="col-12">
                           <div className="input-group-meta position-relative mb-20">
                             <label>Password*</label>
-                            <input type="password" placeholder="Enter Password" className="pass_log_id" />
+                            <input type="password" placeholder="Enter Password" className="pass_log_id" value={regEmployer.password} onChange={e => setRegEmployer(p => ({ ...p, password: e.target.value }))} required />
                             <span className="placeholder_icon"><span className="passVicon"><img src="/images/icon/icon_60.svg" alt="" /></span></span>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-20">
+                            <label>Confirm Password*</label>
+                            <input type="password" placeholder="Confirm Password" value={regEmployer.confirmPassword} onChange={e => setRegEmployer(p => ({ ...p, confirmPassword: e.target.value }))} required />
                           </div>
                         </div>
                         <div className="col-12">
                           <div className="agreement-checkbox d-flex justify-content-between align-items-center">
                             <div>
-                              <input type="checkbox" id="remember_reg2" />
+                              <input type="checkbox" id="remember_reg2" required />
                               <label htmlFor="remember_reg2">By hitting the "Register" button, you agree to the <a href="#">Terms conditions</a> & <a href="#">Privacy Policy</a></label>
                             </div>
                           </div> 
                         </div>
                         <div className="col-12">
-                          <button className="btn-eleven fw-500 tran3s d-block mt-20">Register</button>
+                          <button type="submit" className="btn-eleven fw-500 tran3s d-block mt-20" disabled={regLoading}>{regLoading ? 'Registering...' : 'Register'}</button>
                         </div>
                       </div>
                     </form>

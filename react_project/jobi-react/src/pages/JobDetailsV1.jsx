@@ -144,6 +144,12 @@ const JobDetailsV1 = () => {
   const employerLink = job.employerLinks && String(job.employerLinks).trim();
   const visitWebsiteHref = employerLink ? (employerLink.startsWith('http') ? employerLink : `https://${employerLink}`) : '#';
 
+  const statusMap = { Active: '🟢 Active', Aktiv: '🟢 Active', EndingSoon: '⏳ Ending soon', LastDay: '⚠️ Last day', Expired: '❌ Expired', 1: '⏳ Ending soon', 2: '⚠️ Last day', 3: '❌ Expired', 4: '🟢 Active' };
+  const deadlineStatus = job.deadlineStatus ?? job.DeadlineStatus;
+  const statusLabel = statusMap[deadlineStatus] ?? (typeof deadlineStatus === 'string' ? deadlineStatus : '');
+  const statusBg = statusLabel?.includes('Expired') ? '#fee2e2' : statusLabel?.includes('Last day') ? '#fef3c7' : statusLabel?.includes('Ending') ? '#dbeafe' : '#dcfce7';
+  const statusColor = statusLabel?.includes('Expired') ? '#b91c1c' : statusLabel?.includes('Last day') ? '#b45309' : statusLabel?.includes('Ending') ? '#1d4ed8' : '#166534';
+
   return (
     <div className="main-page-wrapper">
       {/* =============================================
@@ -177,10 +183,29 @@ const JobDetailsV1 = () => {
           <div className="row ps-xxl-5 ps-xl-4 pe-xxl-5 pe-xl-4">
             <div className="col-xxl-9 col-xl-8">
               <div className="details-post-data me-xxl-5 pe-xxl-4">
-                <h3 className="post-title" style={{ wordWrap: 'break-word', overflowWrap: 'break-word' }}>
-                  <span className="d-block mb-2" style={{ fontSize: '20px', color: '#9ca3af', fontWeight: 430 }}>
+                <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
+                  {statusLabel && (
+                    <span
+                      className="badge"
+                      style={{
+                        fontSize: '14px',
+                        fontWeight: 600,
+                        padding: '8px 16px',
+                        lineHeight: 1.2,
+                        borderRadius: '8px',
+                        backgroundColor: statusBg,
+                        color: statusColor,
+                        border: `1px solid ${statusColor}33`,
+                      }}
+                    >
+                      {statusLabel}
+                    </span>
+                  )}
+                  <span style={{ fontSize: '16px', color: '#9ca3af', fontWeight: 430 }}>
                     Create: {job.createdAt ? new Date(job.createdAt).toLocaleDateString() : '—'} · End: {job.endedAt ? new Date(job.endedAt).toLocaleDateString() : '—'}
                   </span>
+                </div>
+                <h3 className="post-title" style={{ wordWrap: 'break-word', overflowWrap: 'break-word' }}>
                   {job.name}
                 </h3>
                 
@@ -411,7 +436,7 @@ const JobDetailsV1 = () => {
                             src={relatedJob.employerProfile ? `${EMPLOYER_IMAGE_BASE}${relatedJob.employerProfile}` : '/images/logo/media_22.png'}
                             alt={relatedJob.employerName || 'Employer'}
                             className="m-auto rounded-circle"
-                            style={{ width: '44px', height: '44px', objectFit: 'cover' }}
+                            style={{ width: '44px', height: '44px', objectFit: 'cover', borderRadius: '50%' }}
                             onError={(e) => { e.currentTarget.src = '/images/logo/media_22.png'; }}
                           />
                         </Link>

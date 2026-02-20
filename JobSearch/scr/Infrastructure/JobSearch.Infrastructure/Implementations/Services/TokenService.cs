@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.DTOs.Token;
+using JobSearch.Application.DTOs.Token;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
 using Microsoft.Extensions.Configuration;
@@ -12,7 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace JobSearch.Infrastructure.Implementations.Services
-{
+{ 
     internal class TokenService : ITokenService
     {
         private readonly IConfiguration _configuration;
@@ -22,30 +22,9 @@ namespace JobSearch.Infrastructure.Implementations.Services
             _configuration = configuration;
         }
 
-
-        public TokenResponsesDto CreateAccesToken(AppUser user, IEnumerable<string> roles, int minutes)
+        public TokenResponsesDto CreateAccessToken(AppUser user, IEnumerable<Claim> claims, int minutes)
         {
-            ICollection<Claim> claims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.NameIdentifier,user.Id),
-                    new Claim(ClaimTypes.Email,user.Email),
-                    new Claim(ClaimTypes.Name,user.UserName),
-                    new Claim(ClaimTypes.GivenName,user.Name)
-                };
-            if(user.Surname is not null)
-            {
-                claims.Add(new Claim(ClaimTypes.Surname, user.Surname));
-            }
- 
-        
-
-            foreach (string role in roles)
-            {
-                claims.Add(new Claim(ClaimTypes.Role, role));
-            }
-
-
-
+          
             JwtSecurityToken securityToken = new JwtSecurityToken(
                 issuer: _configuration["JWT:issuer"],
                 audience: _configuration["JWT:audience"],
@@ -60,12 +39,15 @@ namespace JobSearch.Infrastructure.Implementations.Services
                 );
 
 
-          
+
             return new TokenResponsesDto(
                 new JwtSecurityTokenHandler().WriteToken(securityToken), user.UserName,
-                securityToken.ValidTo);
+                securityToken.ValidTo,CreateRefreshToken(),securityToken.ValidTo.AddMinutes(minutes/1));
         }
 
-
+        public string CreateRefreshToken()
+        {
+            return Guid.NewGuid().ToString();
+        }
     }
 }

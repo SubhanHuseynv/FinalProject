@@ -26,6 +26,7 @@ namespace JobSearch.Application.DTOs.Job
         string EmployerProfile,
         string EmployerLinks,
         string English,
+        string DeadlineStatus,
         IEnumerable<string> Benefits,
         IEnumerable<string> RequiredSkills,
         IEnumerable<string> Responsibilities,
