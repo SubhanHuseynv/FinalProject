@@ -6,5 +6,5 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.DTOs.Token
 {
-    public record TokenResponsesDto(string Token, string Username, DateTime Expires,string RefreshToken,DateTime RefreshExpireTime);
+    public record TokenResponsesDto(string Token, string Username,DateTime Expires, string RefreshToken, DateTime RefreshExpireTime);
 }

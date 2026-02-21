@@ -1,6 +1,8 @@
-﻿using JobSearch.Application.DTOs.EmployerProfile;
+using JobSearch.Application.DTOs.EmployerProfile;
 using JobSearch.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace JobSearch.API.Controllers
 {
@@ -22,10 +24,11 @@ namespace JobSearch.API.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Put(long id,PutEmployerProfileDto userDto)
+        public async Task<IActionResult> Put(long id, PutEmployerProfileDto userDto)
         {
             await _service.UpdateProfileAsync(id, userDto);
             return NoContent();
         }
+
     }
 }

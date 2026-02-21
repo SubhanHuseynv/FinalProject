@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using JobSearch.Application.DTOs.CandidateProfile;
 using Microsoft.EntityFrameworkCore.Metadata;
 using System;
@@ -13,31 +13,41 @@ namespace JobSearch.Application.Validators.CandidateProfileValidators
     {
         public PutCandidateProfileValidator()
         {
-            RuleFor(c => c.Headline).NotEmpty().MinimumLength(3);
-            RuleFor(c => c.MinExpectedSalary).GreaterThan(0);
-            RuleFor(c => c.MaxExpectedSalary).GreaterThan(0);
-            RuleFor(c => c.Age).GreaterThan(0);
-            RuleFor(c => c.Gender).GreaterThan(0);
-            RuleFor(c => c.CityId).GreaterThan(0);
+            When(c => !string.IsNullOrEmpty(c.Headline), () =>
+                RuleFor(c => c.Headline).MinimumLength(3));
+            
+            When(c => c.MinExpectedSalary.HasValue, () =>
+                RuleFor(c => c.MinExpectedSalary).GreaterThanOrEqualTo(0));
+            
+            When(c => c.MaxExpectedSalary.HasValue, () =>
+                RuleFor(c => c.MaxExpectedSalary).GreaterThanOrEqualTo(0));
+            
+            When(c => c.Age.HasValue, () =>
+                RuleFor(c => c.Age).GreaterThan(0).LessThanOrEqualTo(100));
+            
+            When(c => c.Gender.HasValue, () =>
+                RuleFor(c => c.Gender).InclusiveBetween(1, 2));
+            
+            When(c => c.CityId.HasValue, () =>
+                RuleFor(c => c.CityId).GreaterThan(0));
 
-            RuleForEach(c => c.SkillIds).GreaterThan(0);
+            When(c => c.SkillIds != null && c.SkillIds.Count > 0, () =>
+                RuleForEach(c => c.SkillIds).GreaterThan(0));
 
-            When(c => c.MinExpectedSalary > 0  || c.MaxExpectedSalary > 0, () =>
-            RuleFor(c => c).Must(c => c.MaxExpectedSalary >= c.MinExpectedSalary)
-            .WithMessage("Max expected salary must be greater than min expected salary"));
+            When(c => c.MinExpectedSalary.HasValue && c.MaxExpectedSalary.HasValue, () =>
+                RuleFor(c => c).Must(c => c.MaxExpectedSalary >= c.MinExpectedSalary)
+                .WithMessage("Max expected salary must be greater than or equal to min expected salary"));
 
             When(c => c.IsShown == true, () =>
             {
                 RuleFor(c => c.Headline).NotEmpty().WithMessage("Profile is visible, fill headline field");
-                RuleFor(c => c.MinExpectedSalary).GreaterThan(0).NotEmpty().WithMessage("Profile is visible, fill minExpectedSalary field");
-                RuleFor(c => c.MaxExpectedSalary).GreaterThan(0).NotEmpty().WithMessage("Profile is visible, fill maxExpectedSalary field");
-                RuleFor(c=>c.Age).GreaterThan(0).NotEmpty().WithMessage("Profile is visible, fill age field");
-                RuleFor(c=>c.Gender).NotEmpty().WithMessage("Profile is visible, fill gender field");
-                RuleFor(c=>c.CityId).GreaterThan(0).NotEmpty().WithMessage("Profile is visible, fill city field");
-                RuleFor(c=>c.SkillIds).NotEmpty().WithMessage("Profile is visible, fill skills field");
+                RuleFor(c => c.MinExpectedSalary).NotNull().GreaterThan(0).WithMessage("Profile is visible, fill minExpectedSalary field");
+                RuleFor(c => c.MaxExpectedSalary).NotNull().GreaterThan(0).WithMessage("Profile is visible, fill maxExpectedSalary field");
+                RuleFor(c => c.Age).NotNull().GreaterThan(0).WithMessage("Profile is visible, fill age field");
+                RuleFor(c => c.Gender).NotNull().WithMessage("Profile is visible, fill gender field");
+                RuleFor(c => c.CityId).NotNull().GreaterThan(0).WithMessage("Profile is visible, fill city field");
+                RuleFor(c => c.SkillIds).NotEmpty().WithMessage("Profile is visible, fill skills field");
                 RuleFor(c => c.Overview).NotEmpty().WithMessage("Profile is visible, fill overview field");
-
-                RuleForEach(c => c.SkillIds).GreaterThan(0).NotEmpty();
             });
         }
     }

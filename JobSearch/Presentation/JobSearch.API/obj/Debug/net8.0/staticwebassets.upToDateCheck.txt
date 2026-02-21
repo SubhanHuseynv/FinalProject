@@ -61,5 +61,6 @@ wwwroot\assets\images\profile\86a9afdd-9da8-4522-ba04-6c2b2702ced3.png
 wwwroot\assets\images\profile\8fde7b0d-10b5-4ada-9822-f6b8fbb79886.png
 wwwroot\assets\images\profile\a2fa798b-9e26-4853-bbc4-498f12cb8db7.png
 wwwroot\assets\images\profile\avatar2.png
+wwwroot\assets\images\profile\b190368f-e3e0-47c7-9733-072240d0865f.png
 wwwroot\assets\images\profile\e04afdfc-a411-466e-8f89-c0aa9beae9cc.png
 wwwroot\assets\images\school\95d13351-e869-4f9f-853d-cc52d2743b24.png

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { login, registerCandidate, registerEmployer, isAuthenticated, clearAuth } from '../api/authService';
+import { login, registerCandidate, registerEmployer, isAuthenticated, logout, getUsername, getUserRole } from '../api/authService';
 import { API_BASE } from '../api/config';
 
 const BASE_URL = API_BASE;
@@ -35,6 +35,7 @@ const getCategoryStyle = (name) => {
 const Header = () => {
   const [categories, setCategories] = useState([]);
   const [authState, setAuthState] = useState(isAuthenticated());
+  const [userRole, setUserRole] = useState(getUserRole());
   const [loginForm, setLoginForm] = useState({ usernameOrEmail: '', password: '' });
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
@@ -45,7 +46,10 @@ const Header = () => {
   const [regLoading, setRegLoading] = useState(false);
 
   useEffect(() => {
-    const onAuthChange = () => setAuthState(isAuthenticated());
+    const onAuthChange = () => {
+      setAuthState(isAuthenticated());
+      setUserRole(getUserRole());
+    };
     window.addEventListener('auth-change', onAuthChange);
     return () => window.removeEventListener('auth-change', onAuthChange);
   }, []);
@@ -104,9 +108,9 @@ const Header = () => {
     }
   };
 
-  const handleLogout = (e) => {
+  const handleLogout = async (e) => {
     e.preventDefault();
-    clearAuth();
+    await logout();
   };
 
   useEffect(() => {
@@ -297,11 +301,10 @@ const Header = () => {
                     {authState && (
                       <li className="nav-item dropdown dashboard-menu">
                         <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
-                          data-bs-auto-close="outside" aria-expanded="false">Dashboard
+                          data-bs-auto-close="outside" aria-expanded="false">Profile
                         </a>
                         <ul className="dropdown-menu">
-                          <li><a href="#" className="dropdown-item" target="_blank"><span>Candidate Dashboard</span></a></li>
-                          <li><a href="#" className="dropdown-item" target="_blank"><span>Employer Dashboard</span></a></li>
+                          <li><Link to="/dashboard/profile" className="dropdown-item"><span>My Profile</span></Link></li>
                           <li><a href="#" className="dropdown-item text-danger" onClick={handleLogout}><span>Logout</span></a></li>
                         </ul>
                       </li>
@@ -319,9 +322,13 @@ const Header = () => {
                         <li><div className="dropdown-divider"></div></li>
                         <li><span className="dropdown-header text-uppercase fw-bold text-secondary" style={{fontSize: '12px', letterSpacing: '1px'}}>Companies</span></li>
                         <li><Link to="/company-v2" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Companies</Link></li>
-                        <li><div className="dropdown-divider"></div></li>
-                        <li><span className="dropdown-header text-uppercase fw-bold text-secondary" style={{fontSize: '12px', letterSpacing: '1px'}}>Candidates</span></li>
-                        <li><Link to="/candidates-v1" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Candidates</Link></li>
+                        {userRole !== 'Candidate' && (
+                          <>
+                            <li><div className="dropdown-divider"></div></li>
+                            <li><span className="dropdown-header text-uppercase fw-bold text-secondary" style={{fontSize: '12px', letterSpacing: '1px'}}>Candidates</span></li>
+                            <li><Link to="/candidates-v1" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Candidates</Link></li>
+                          </>
+                        )}
                       </ul>
                     </li>
                     <li className="nav-item">

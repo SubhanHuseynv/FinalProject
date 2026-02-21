@@ -57,6 +57,22 @@
   },
   {
     "ContainingType": "JobSearch.API.Controllers.AuthController",
+    "Method": "ConfirmEmail",
+    "RelativePath": "Auth/confirm-email",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "confirmationDto",
+        "Type": "JobSearch.Application.DTOs.Email.EmailConfirmationDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.AuthController",
     "Method": "EmployerRegister",
     "RelativePath": "Auth/Employer",
     "HttpMethod": "POST",
@@ -108,6 +124,22 @@
   },
   {
     "ContainingType": "JobSearch.API.Controllers.AuthController",
+    "Method": "ForgotPassword",
+    "RelativePath": "Auth/forgot-password",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "passwordDto",
+        "Type": "JobSearch.Application.DTOs.Password.ForgotPasswordDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.AuthController",
     "Method": "Login",
     "RelativePath": "Auth/Login",
     "HttpMethod": "POST",
@@ -129,6 +161,22 @@
   },
   {
     "ContainingType": "JobSearch.API.Controllers.AuthController",
+    "Method": "Logout",
+    "RelativePath": "Auth/Logout",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "logout",
+        "Type": "JobSearch.Application.DTOs.AppUser.LogoutDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.AuthController",
     "Method": "LoginByRefresh",
     "RelativePath": "Auth/Refresh",
     "HttpMethod": "POST",
@@ -139,6 +187,38 @@
         "Name": "refreshToken",
         "Type": "System.String",
         "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.AuthController",
+    "Method": "ResendConfirmEmail",
+    "RelativePath": "Auth/resend-confirm-email",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "confirmationDto",
+        "Type": "JobSearch.Application.DTOs.Email.ResendEmailConfirmationDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.AuthController",
+    "Method": "ResetPassword",
+    "RelativePath": "Auth/reset-password",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "passwordDto",
+        "Type": "JobSearch.Application.DTOs.Password.ResetPasswordDto",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": []

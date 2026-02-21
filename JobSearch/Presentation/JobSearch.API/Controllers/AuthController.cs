@@ -1,4 +1,6 @@
 using JobSearch.Application.DTOs.AppUser;
+using JobSearch.Application.DTOs.Email;
+using JobSearch.Application.DTOs.Password;
 using JobSearch.Application.DTOs.Token;
 using JobSearch.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -36,10 +38,45 @@ namespace JobSearch.API.Controllers
             return Ok(await _service.LoginAsync(userDto));
         }
 
+        [HttpPost("Logout")]
+        public async Task<IActionResult> Logout(LogoutDto logout)
+        {
+            await _service.LogoutAsync(logout);
+            return Ok();
+        }
+
         [HttpPost("Refresh")]
         public async Task<IActionResult> LoginByRefresh(string refreshToken)
         {
             return Ok(await _service.LoginByRefresh(refreshToken));
+        }
+
+        [HttpGet("confirm-email")]
+        public async Task<IActionResult> ConfirmEmail([FromBody]EmailConfirmationDto confirmationDto)
+        {
+            await _service.ConfirmEmailAsync(confirmationDto);
+            return Ok();
+        }
+
+        [HttpPost("resend-confirm-email")]
+        public async Task<IActionResult> ResendConfirmEmail([FromBody] ResendEmailConfirmationDto confirmationDto)
+        {
+            await _service.ResendConfirmationEmailAsync(confirmationDto);
+            return NoContent();
+        }
+
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordDto passwordDto)
+        {
+            await _service.ForgotPasswordAsync(passwordDto);
+            return Ok();
+        }
+
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPassword(ResetPasswordDto passwordDto)
+        {
+            await _service.ResetPassword(passwordDto);
+            return Ok();
         }
     }
 }

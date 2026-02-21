@@ -1,7 +1,8 @@
-﻿using JobSearch.Application.DTOs.CandidateProfile;
+using JobSearch.Application.DTOs.CandidateProfile;
 using JobSearch.Application.Interfaces.Services;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace JobSearch.API.Controllers
 {
@@ -28,5 +29,6 @@ namespace JobSearch.API.Controllers
             await _service.UpdateProfileAsync(id, userDto);
             return NoContent();
         }
+
     }
 }

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.EmployerProfile;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
@@ -53,7 +53,7 @@ namespace JobSearch.Persistence.Implementations.Services
                 throw new Exception("City not found");
             }
 
-          _repository.Update(_mapper.Map( userDto, user));
+            _repository.Update(_mapper.Map(userDto, user));
             await _repository.SaveChangesAsync();
         }
     }

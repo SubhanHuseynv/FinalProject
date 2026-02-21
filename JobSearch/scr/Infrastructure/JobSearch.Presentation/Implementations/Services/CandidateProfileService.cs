@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.CandidateProfile;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
@@ -39,6 +39,7 @@ namespace JobSearch.Persistence.Implementations.Services
 
             return _mapper.Map<GetCandidateProfileDto>(user);
         }
+
         public async Task UpdateProfileAsync(long id,PutCandidateProfileDto userDto)
         {
 
@@ -72,6 +73,6 @@ namespace JobSearch.Persistence.Implementations.Services
             await _repository.SaveChangesAsync();
         }
 
-
+ 
     }
 }

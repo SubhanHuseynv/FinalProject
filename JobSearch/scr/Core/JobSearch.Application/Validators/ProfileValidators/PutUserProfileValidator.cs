@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using JobSearch.Application.DTOs.UserProfile;
 using JobSearch.Application.Validators.UserManagerValidators;
 using System;
@@ -13,10 +13,14 @@ namespace JobSearch.Application.Validators.ProfileValidators
     {
         public PutUserProfileValidator()
         {
-            RuleFor(c => c.Name).NotEmpty().MinimumLength(3).Matches("^[a-zA-Z]+$");
-            RuleFor(c => c.Username).NotEmpty().MinimumLength(3);
+            When(u => !string.IsNullOrEmpty(u.Name), () =>
+                RuleFor(c => c.Name).MinimumLength(3).Matches("^[a-zA-Z]+$"));
+            
+            When(u => !string.IsNullOrEmpty(u.Username), () =>
+                RuleFor(c => c.Username).MinimumLength(3));
 
-            When(u=>u.Password != null,()=>RuleFor(u=>u.OldPassword).NotEmpty().MinimumLength(3));
+            When(u => u.Password != null, () =>
+                RuleFor(u => u.OldPassword).NotEmpty().MinimumLength(3));
         }
     }
 }

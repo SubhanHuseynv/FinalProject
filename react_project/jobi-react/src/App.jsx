@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import RequireAuthProfile from './components/RequireAuthProfile';
 import AboutUs from './pages/AboutUs';
@@ -16,7 +16,15 @@ import JobGridV3 from './pages/JobGridV3';
 import JobDetailsV1 from './pages/JobDetailsV1';
 import JobCategories from './pages/JobCategories';
 import Signup from './pages/Signup';
+import EmailConfirmation from './pages/EmailConfirmation';
 import NotFound from './pages/NotFound';
+import BlockCandidate from './components/BlockCandidate';
+import DashboardLayout from './components/DashboardLayout';
+import ProfilePage from './pages/dashboard/ProfilePage';
+import CandidateResume from './pages/dashboard/CandidateResume';
+import SavedJobs from './pages/dashboard/SavedJobs';
+import SubmitJob from './pages/dashboard/SubmitJob';
+import SavedCandidates from './pages/dashboard/SavedCandidates';
 import './App.css';
 
 function App() {
@@ -31,7 +39,7 @@ function App() {
           <Route path="blog-v1" element={<BlogV1 />} />
           <Route path="blog-details/:id" element={<BlogDetails />} />
           <Route path="candidate-profile-v1/:id?" element={<RequireAuthProfile redirectPath="/candidates-v1"><CandidateProfileV1 /></RequireAuthProfile>} />
-          <Route path="candidates-v1" element={<CandidatesV1 />} />
+          <Route path="candidates-v1" element={<BlockCandidate><CandidatesV1 /></BlockCandidate>} />
           <Route path="company-details/:id" element={<RequireAuthProfile redirectPath="/company-v2"><CompanyDetails /></RequireAuthProfile>} />
           <Route path="company-v2" element={<CompanyV2 />} />
           <Route path="job-list-v1" element={<JobListV1 />} />
@@ -39,7 +47,17 @@ function App() {
           <Route path="job-categories" element={<JobCategories />} />
           <Route path="job-details-v1/:id" element={<JobDetailsV1 />} />
           <Route path="signup" element={<Signup />} />
+          <Route path="confirm-email" element={<EmailConfirmation />} />
           <Route path="*" element={<NotFound />} />
+        </Route>
+        
+        <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route index element={<Navigate to="/dashboard/profile" replace />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="resume" element={<CandidateResume />} />
+          <Route path="saved-jobs" element={<SavedJobs />} />
+          <Route path="submit-job" element={<SubmitJob />} />
+          <Route path="saved-candidates" element={<SavedCandidates />} />
         </Route>
       </Routes>
     </BrowserRouter>

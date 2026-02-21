@@ -81,10 +81,9 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("RefreshToken")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("RefreshTokenExpiredAt")
+                    b.Property<DateTime?>("RefreshTokenExpiredAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("SecurityStamp")

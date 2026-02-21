@@ -5,6 +5,22 @@ const REFRESH_TOKEN_KEY = 'refreshToken';
 const USERNAME_KEY = 'username';
 const EXPIRES_KEY = 'tokenExpires';
 
+function parseJwt(token) {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  } catch {
+    return null;
+  }
+}
+
 export function setAuthData({ token, refreshToken, username, expires }) {
   if (typeof window === 'undefined') return;
   localStorage.setItem(TOKEN_KEY, token);
@@ -37,13 +53,48 @@ export function isAuthenticated() {
   return typeof window !== 'undefined' && localStorage.getItem('isAuthenticated') === 'true';
 }
 
+export function getUsername() {
+  return typeof window !== 'undefined' ? localStorage.getItem(USERNAME_KEY) : null;
+}
+
+export function getUserRole() {
+  const token = getToken();
+  if (!token) return null;
+  
+  const payload = parseJwt(token);
+  if (!payload) return null;
+  
+  const role = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] 
+            || payload['role']
+            || payload['roles'];
+  
+  if (Array.isArray(role)) {
+    return role[0];
+  }
+  return role || null;
+}
+
+export async function logout() {
+  const refresh = getRefreshToken();
+  if (refresh) {
+    try {
+      await fetch(`${API_BASE}/Auth/Logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: refresh }),
+      });
+    } catch {
+      // Ignore logout API errors
+    }
+  }
+  clearAuth();
+}
+
 export async function refreshToken() {
   const refresh = getRefreshToken();
   if (!refresh) throw new Error('No refresh token');
-  const res = await fetch(`${API_BASE}/Auth/Refresh`, {
+  const res = await fetch(`${API_BASE}/Auth/Refresh?refreshToken=${encodeURIComponent(refresh)}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refreshToken: refresh }),
   });
   if (!res.ok) {
     const errText = await res.text();
@@ -119,5 +170,29 @@ export async function registerEmployer(data) {
   if (!res.ok) {
     const err = await res.text();
     throw new Error(err || 'Registration failed');
+  }
+}
+
+export async function confirmEmail(userId, token) {
+  const res = await fetch(`${API_BASE}/Auth/confirm-email`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId, token }),
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(err || 'Email confirmation failed');
+  }
+}
+
+export async function resendConfirmationEmail(email) {
+  const res = await fetch(`${API_BASE}/Auth/resend-confirm-email`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(err || 'Failed to resend confirmation email');
   }
 }

@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Threading.Tasks;
 using A =  JobSearch.Persistence.Implementations.Repositories.BlogPage;
 using AA = JobSearch.Application.Interfaces.Repositories.BlogPage;
@@ -34,8 +35,11 @@ namespace JobSearch.Persistence
                 opt.Lockout.MaxFailedAccessAttempts = 5;
                 opt.Lockout.AllowedForNewUsers = true;
                 opt.User.RequireUniqueEmail = true;
+                opt.SignIn.RequireConfirmedEmail = true;
             }
                 ).AddDefaultTokenProviders().AddEntityFrameworkStores<AppDbContext>();
+
+            services.AddHttpContextAccessor();
 
             services.AddScoped<IJobService, JobService>();
             services.AddScoped<IJobRepository, JobRepository>();

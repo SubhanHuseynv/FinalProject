@@ -1,4 +1,4 @@
-﻿namespace JobSearch.Application.DTOs.CandidateProfile
+namespace JobSearch.Application.DTOs.CandidateProfile
 {
     public record GetCandidateProfileDto
     (

@@ -1,3 +1,4 @@
+using JobSearch.API.Middlewares;
 using JobSearch.Application;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Infrastructure;
@@ -79,6 +80,8 @@ using (var scope = app.Services.CreateAsyncScope())
 {
     await app.UseDbContextInitializer(scope);
 }
+
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseHttpsRedirection();
 

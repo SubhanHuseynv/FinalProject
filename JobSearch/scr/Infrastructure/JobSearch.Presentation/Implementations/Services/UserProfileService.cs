@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.UserProfile;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
@@ -58,18 +58,17 @@ namespace JobSearch.Persistence.Implementations.Services
             if (user is null)
                 throw new Exception("User not found");
 
-
-          IdentityResult result =await _userManager.SetUserNameAsync(user,userDto.Username);
-            if (!result.Succeeded)
-            {
-                StringBuilder sb = new StringBuilder();
-                foreach(var error in result.Errors)
+           
+                IdentityResult result = await _userManager.SetUserNameAsync(user, userDto.Username);
+                if (!result.Succeeded)
                 {
-                    sb.Append(error.Description);
+                    StringBuilder sb = new StringBuilder();
+                    foreach (var error in result.Errors)
+                    {
+                        sb.Append(error.Description);
+                    }
+                    throw new Exception(sb.ToString());
                 }
-                throw new Exception(sb.ToString());
-            }
-
 
             if (userDto.Password is not null && userDto.OldPassword is not null)
             {
@@ -85,16 +84,16 @@ namespace JobSearch.Persistence.Implementations.Services
                 }
             }
 
-            if(userDto.Profile is not null)
+            if (userDto.Profile is not null)
             {
-                if(user.Profile != "avatar2.png")
+                if (user.Profile != "avatar2.png" && !string.IsNullOrEmpty(user.Profile))
                 {
                     user.Profile.DeleteFile(_env.WebRootPath, "assets", "images", "profile");
-               
                 }
                 user.Profile = await userDto.Profile.CreateFileAsync(_env.WebRootPath, "assets", "images", "profile");
             }
-           await _userManager.UpdateAsync(_mapper.Map(userDto,user));
+
+            await _userManager.UpdateAsync(user);
         }
     }
 }

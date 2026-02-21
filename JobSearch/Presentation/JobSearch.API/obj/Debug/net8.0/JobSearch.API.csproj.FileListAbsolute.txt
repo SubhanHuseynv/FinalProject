@@ -328,4 +328,9 @@ C:\Users\TTS\Desktop\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\JobSe
 C:\Users\TTS\Desktop\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\JobSearch.Infrastructure.pdb
 C:\Users\TTS\Desktop\JobSearch\Presentation\JobSearch.API\obj\Debug\net8.0\JobSearch.API.MvcApplicationPartsAssemblyInfo.cs
 C:\Users\TTS\Desktop\JobSearch\Presentation\JobSearch.API\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\BouncyCastle.Cryptography.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\MailKit.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\MimeKit.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\System.Security.Cryptography.Pkcs.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\runtimes\win\lib\net8.0\System.Security.Cryptography.Pkcs.dll
 C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

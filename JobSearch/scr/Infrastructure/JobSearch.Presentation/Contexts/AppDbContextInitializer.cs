@@ -42,7 +42,8 @@ namespace JobSearch.Persistence.Contexts
                 {
                     UserName = "admin",
                     Email = "admin123@gmail.com",
-                    Name="Admin"
+                    Name="Admin",
+                    EmailConfirmed = true
                     
                 };
                 await _userManager.CreateAsync(user,"Admin123.");

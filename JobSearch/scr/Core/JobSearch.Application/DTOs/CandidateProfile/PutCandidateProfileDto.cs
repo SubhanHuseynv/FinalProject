@@ -1,4 +1,4 @@
-﻿using JobSearch.Domain.Entities;
+using JobSearch.Domain.Entities;
 using JobSearch.Domain.Entities.Resume;
 using JobSearch.Domain.Enums;
 using System;
@@ -11,15 +11,15 @@ namespace JobSearch.Application.DTOs.CandidateProfile
 {
     public record PutCandidateProfileDto
     (
-         string Headline,
-         string Surname,
+         string? Headline,
+         string? Surname,
          bool IsShown,
          int? MinExpectedSalary,
          int? MaxExpectedSalary,
          int? Age,
          int? Gender,
          long? CityId,
-         string Overview,
+         string? Overview,
          ICollection<long>? SkillIds
         );
 }

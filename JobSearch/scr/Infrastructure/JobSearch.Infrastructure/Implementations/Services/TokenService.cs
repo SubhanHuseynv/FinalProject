@@ -1,6 +1,7 @@
 using JobSearch.Application.DTOs.Token;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
+using JobSearch.Domain.Enums;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System;
@@ -22,9 +23,34 @@ namespace JobSearch.Infrastructure.Implementations.Services
             _configuration = configuration;
         }
 
-        public TokenResponsesDto CreateAccessToken(AppUser user, IEnumerable<Claim> claims, int minutes)
+        public TokenResponsesDto CreateAccessToken(AppUser user,IEnumerable<string> roles, int minutes)
         {
-          
+
+            ICollection<Claim> claims = new List<Claim>
+                {
+                   new Claim(ClaimTypes.NameIdentifier, user.Id),
+                    new Claim(ClaimTypes.Email,user.Email),
+                    new Claim(ClaimTypes.Name,user.UserName),
+                    new Claim(ClaimTypes.GivenName,user.Name)
+                };
+
+            if (roles.Contains(nameof(Roles.Employer)))
+            {
+                claims.Add(new Claim("EmployerId", user.Employer.Id.ToString()));
+            }
+            if (roles.Contains(nameof(Roles.Candidate)))
+            {
+                claims.Add(new Claim("CandidateId", user.Candidate.Id.ToString()));
+                    claims.Add(new Claim(ClaimTypes.Surname,user.Surname));
+            }
+
+
+                foreach (string role in roles)
+                {
+                    claims.Add(new Claim(ClaimTypes.Role, role));
+                }
+
+
             JwtSecurityToken securityToken = new JwtSecurityToken(
                 issuer: _configuration["JWT:issuer"],
                 audience: _configuration["JWT:audience"],
@@ -38,11 +64,11 @@ namespace JobSearch.Infrastructure.Implementations.Services
 
                 );
 
-
+          
 
             return new TokenResponsesDto(
                 new JwtSecurityTokenHandler().WriteToken(securityToken), user.UserName,
-                securityToken.ValidTo,CreateRefreshToken(),securityToken.ValidTo.AddMinutes(minutes/1));
+                securityToken.ValidTo, CreateRefreshToken(), securityToken.ValidTo.AddMinutes(minutes/3));
         }
 
         public string CreateRefreshToken()

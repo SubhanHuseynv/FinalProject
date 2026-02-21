@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.DTOs.CandidateProfile;
+using JobSearch.Application.DTOs.CandidateProfile;
 
 namespace JobSearch.Application.Interfaces.Services
 {

@@ -1,4 +1,4 @@
-﻿using JobSearch.Domain.Entities;
+using JobSearch.Domain.Entities;
 using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
@@ -11,12 +11,12 @@ namespace JobSearch.Application.DTOs.UserProfile
 {
     public record PutUserProfileDto
    (
-    string Name,
+    string? Name,
     IFormFile? Profile,
     string? Bio,
     IEnumerable<string>? Links,
 
-    string Username,
+    string? Username,
     string? Password,
     string? OldPassword
         );

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.EmployerProfile;
 using JobSearch.Domain.Entities;
 using System;
@@ -19,6 +19,7 @@ namespace JobSearch.Application.MappingProfile
                 .ForCtorParam(nameof(GetEmployerProfileDto.Links),opt=>opt.MapFrom(e=>e.AppUser.Links))
                 .ForCtorParam(nameof(GetEmployerProfileDto.Profile),opt=>opt.MapFrom(e=>e.AppUser.Profile))
                 .ForCtorParam(nameof(GetEmployerProfileDto.IsBlocked),opt=>opt.MapFrom(e=>e.AppUser.IsBlocked))
+                .ForCtorParam(nameof(GetEmployerProfileDto.CityId),opt=>opt.MapFrom(e=>e.CityId))
                 .ForCtorParam(nameof(GetEmployerProfileDto.CityName),opt=>opt.MapFrom(e=>e.City.Name))
                 .ForCtorParam(nameof(GetEmployerProfileDto.CountryName),opt=>opt.MapFrom(e=>e.City.Country.Name));
 

@@ -1,4 +1,4 @@
-﻿using JobSearch.Domain.Entities.common;
+using JobSearch.Domain.Entities.common;
 using JobSearch.Domain.Entities.Resume;
 using JobSearch.Domain.Enums;
 using System;
