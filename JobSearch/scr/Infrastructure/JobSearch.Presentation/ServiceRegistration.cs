@@ -36,6 +36,8 @@ namespace JobSearch.Persistence
                 opt.Lockout.AllowedForNewUsers = true;
                 opt.User.RequireUniqueEmail = true;
                 opt.SignIn.RequireConfirmedEmail = true;
+
+                opt.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
             }
                 ).AddDefaultTokenProviders().AddEntityFrameworkStores<AppDbContext>();
 

@@ -1,7 +1,8 @@
 import { API_BASE } from './config';
 import { getToken, refreshToken, clearAuth } from './authService';
 
-export async function authFetch(url, options = {}) {
+export async function authFetch(url, options = {}, config = {}) {
+  const { logoutOnAuthFailure = false } = config;
   let token = getToken();
   const doRequest = (t) => {
     const headers = { ...options.headers };
@@ -14,10 +15,12 @@ export async function authFetch(url, options = {}) {
     try {
       token = await refreshToken();
       res = await doRequest(token);
-    } catch {
-      clearAuth();
-      window.location.href = '/';
-      throw new Error('Session expired');
+    } catch (err) {
+      if (logoutOnAuthFailure) {
+        clearAuth();
+        window.location.href = '/';
+      }
+      throw (err instanceof Error ? err : new Error('Session expired'));
     }
   }
   return res;

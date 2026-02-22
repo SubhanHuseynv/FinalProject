@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.MappingProfile
 {
-    internal class ResumeProfile:Profile
+    internal class ResumeProfile : Profile
     {
         public ResumeProfile()
         {
@@ -22,11 +22,11 @@ namespace JobSearch.Application.MappingProfile
             .ForCtorParam(nameof(GetResumeDto.GetCV), opt => opt.MapFrom(r => r.CVs));
 
             CreateMap<PutResumeDto, MyResume>();
-                
 
 
-           
-           
+
+
+
         }
     }
 }

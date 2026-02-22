@@ -14,6 +14,7 @@ namespace JobSearch.Application.Queries
         string? Keyword,
         long? CityId,
         long? CountryId,
+        long? EmloyerId,
         CandidateSort? sort=CandidateSort.Newest,
         int page=0,
         int take = 0,

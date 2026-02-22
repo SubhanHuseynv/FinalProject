@@ -17,6 +17,7 @@ import JobDetailsV1 from './pages/JobDetailsV1';
 import JobCategories from './pages/JobCategories';
 import Signup from './pages/Signup';
 import EmailConfirmation from './pages/EmailConfirmation';
+import ForgotPassword from './pages/ForgotPassword';
 import NotFound from './pages/NotFound';
 import BlockCandidate from './components/BlockCandidate';
 import DashboardLayout from './components/DashboardLayout';
@@ -48,6 +49,7 @@ function App() {
           <Route path="job-details-v1/:id" element={<JobDetailsV1 />} />
           <Route path="signup" element={<Signup />} />
           <Route path="confirm-email" element={<EmailConfirmation />} />
+          <Route path="forgot-password" element={<ForgotPassword />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         

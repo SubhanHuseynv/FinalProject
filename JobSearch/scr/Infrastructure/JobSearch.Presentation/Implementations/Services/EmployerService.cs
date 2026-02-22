@@ -64,7 +64,7 @@ namespace JobSearch.Persistence.Implementations.Services
                     break;
                 default:
                     sort = c => c.CreatedAt;
-                    isDesc = false;
+                    isDesc = true;
                     break;
 
             }

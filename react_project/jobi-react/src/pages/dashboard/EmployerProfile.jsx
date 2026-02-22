@@ -1,12 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { getToken } from '../../api/authService';
+import React, { useEffect, useRef, useState } from 'react';
+import { getProfileIdsFromToken } from '../../api/authService';
 import { API_BASE } from '../../api/config';
+import { authFetch } from '../../api/api';
+import { extractApiErrorMessage } from '../../api/errorUtils';
 
 const EmployerProfile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+  const fileInputRef = useRef(null);
   
   const [countries, setCountries] = useState([]);
   const [cities, setCities] = useState([]);
@@ -59,12 +63,17 @@ const EmployerProfile = () => {
 
   const fetchProfile = async () => {
     try {
-      const token = getToken();
-      const res = await fetch(`${API_BASE}/Employer/profile/me`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
+      const { employerId } = getProfileIdsFromToken();
+      if (!employerId) {
+        throw new Error('Employer profile claim not found. Please log in again.');
+      }
+
+      const res = await authFetch(`/Employer/profile/${employerId}`);
       
-      if (!res.ok) throw new Error('Failed to fetch profile');
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(extractApiErrorMessage(errText, 'Failed to fetch profile.', res.status));
+      }
       
       const data = await res.json();
       setProfileData(data);
@@ -138,11 +147,14 @@ const EmployerProfile = () => {
     setSuccess(false);
 
     try {
-      const token = getToken();
-      const res = await fetch(`${API_BASE}/Employer/profile/me`, {
+      const { employerId } = getProfileIdsFromToken();
+      if (!employerId) {
+        throw new Error('Employer profile claim not found. Please log in again.');
+      }
+
+      const res = await authFetch(`/Employer/profile/${employerId}`, {
         method: 'PUT',
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(formData)
@@ -150,7 +162,7 @@ const EmployerProfile = () => {
 
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error(errText || 'Failed to update profile');
+        throw new Error(extractApiErrorMessage(errText, 'Failed to update profile.', res.status));
       }
 
       setSuccess(true);
@@ -160,6 +172,59 @@ const EmployerProfile = () => {
       setError(err.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handlePhotoClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setError('Only image files can be uploaded.');
+      return;
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+      setError('Image size cannot exceed 3MB.');
+      return;
+    }
+
+    setUploadingPhoto(true);
+    setError(null);
+
+    try {
+      const { employerId } = getProfileIdsFromToken();
+      if (!employerId) {
+        throw new Error('Employer profile claim not found. Please log in again.');
+      }
+
+      const formDataUpload = new FormData();
+      formDataUpload.append('image', file);
+
+      const res = await authFetch(`/Employer/profile/${employerId}/uploadImage`, {
+        method: 'PUT',
+        body: formDataUpload,
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(extractApiErrorMessage(errText, 'Failed to upload photo.', res.status));
+      }
+
+      setSuccess(true);
+      await fetchProfile();
+      setTimeout(() => setSuccess(false), 3000);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploadingPhoto(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
@@ -254,6 +319,31 @@ const EmployerProfile = () => {
                     {profileData.cityName}, {profileData.countryName}
                   </p>
                 )}
+                <button
+                  type="button"
+                  onClick={handlePhotoClick}
+                  disabled={uploadingPhoto}
+                  className="btn btn-outline-primary btn-sm mb-3"
+                >
+                  {uploadingPhoto ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-1"></span>
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <i className="bi bi-upload me-1"></i>
+                      Upload Photo
+                    </>
+                  )}
+                </button>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handlePhotoChange}
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                />
                 <div className="d-flex justify-content-center gap-2">
                   {profileData.links?.map((link, idx) => (
                     <a key={idx} href={link} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline-secondary">
@@ -398,21 +488,6 @@ const EmployerProfile = () => {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <div className="card border-0 shadow-sm mb-4">
-          <div className="card-header bg-white border-0 py-3 px-4">
-            <h5 className="mb-0 d-flex align-items-center">
-              <i className="bi bi-info-circle me-2 text-primary"></i>
-              Bio
-            </h5>
-          </div>
-          <div className="card-body p-4 pt-0">
-            <p className="mb-0" style={{whiteSpace: 'pre-wrap'}}>
-              {profileData.bio || 'No bio added yet.'}
-            </p>
-            <small className="text-muted">Bio is managed through account settings</small>
           </div>
         </div>
 

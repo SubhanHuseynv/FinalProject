@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using System.Security.Claims;
 using System.Text;
 
@@ -35,6 +36,10 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly IEmailService _emailService;
         private readonly IWebHostEnvironment _env;
         private readonly IHttpContextAccessor _httpContext;
+        private readonly IConfiguration _configuration;
+        
+        private const int AccessTokenMinutes = 15;
+        private const int RefreshTokenDays = 14;
 
         public AccountService(
             UserManager<AppUser> userManager,
@@ -46,7 +51,8 @@ namespace JobSearch.Persistence.Implementations.Services
             ITokenService tokenService,
             IEmailService emailService,
             IWebHostEnvironment env,
-            IHttpContextAccessor httpContext
+            IHttpContextAccessor httpContext,
+            IConfiguration configuration
             )
         {
             _userManager = userManager;
@@ -59,6 +65,7 @@ namespace JobSearch.Persistence.Implementations.Services
             _emailService = emailService;
             _env = env;
             _httpContext = httpContext;
+            _configuration = configuration;
         }
 
         public async Task CandidateRegisterAsync(CandidateRegisterDto userDto)
@@ -110,7 +117,7 @@ namespace JobSearch.Persistence.Implementations.Services
             MyResume resume = new MyResume
             {
                 CandidateId = candidate.Id,
-                Email = candidate.AppUser.Email
+                Email = user.Email
             };
             _resumeRepository.Create(resume);
             await _resumeRepository.SaveChangesAsync();
@@ -119,9 +126,7 @@ namespace JobSearch.Persistence.Implementations.Services
 
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             var request = _httpContext.HttpContext.Request;
-            var link = $"{request.Scheme}://{request.Host}/api/Auth/ConfirmEmail" +
-           $"?userId={user.Id}" +
-           $"&token={token.ToString()}";
+            var link = BuildEmailConfirmationLink(user.Id, token, request);
 
             await _emailService.SendEmailAsync(user.Email, "Email Confirmation", link);
 
@@ -171,7 +176,8 @@ namespace JobSearch.Persistence.Implementations.Services
                 AppUserId = user.Id,
                 CityId = userDto.CityId,
                 About = userDto.Bio,
-                CreatedBy = userDto.Name
+                CreatedBy = userDto.Name,
+                CompanySize =userDto.EmployeeSize
             };
             _employerRepository.Create(employer);
             await _employerRepository.SaveChangesAsync();
@@ -180,9 +186,7 @@ namespace JobSearch.Persistence.Implementations.Services
 
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             var request = _httpContext.HttpContext.Request;
-            var link = $"{request.Scheme}://{request.Host}/api/Auth/ConfirmEmail" +
-           $"?userId={user.Id}" +
-           $"&token={token.ToString()}";
+            var link = BuildEmailConfirmationLink(user.Id, token, request);
 
             await _emailService.SendEmailAsync(user.Email, "Email Confirmation", link);
 
@@ -219,9 +223,7 @@ namespace JobSearch.Persistence.Implementations.Services
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
 
             var request = _httpContext.HttpContext.Request;
-            var link = $"{request.Scheme}://{request.Host}/api/Auth/ConfirmEmail" +
-           $"?userId={user.Id}" +
-           $"&token={token.ToString()}";
+            var link = BuildEmailConfirmationLink(user.Id, token, request);
 
             await _emailService.SendEmailAsync(user.Email, "Confirm your email", link);
         }
@@ -229,7 +231,7 @@ namespace JobSearch.Persistence.Implementations.Services
 
         public async Task ForgotPasswordAsync(ForgotPasswordDto passwordDto)
         {
-            AppUser user = await _userManager.FindByEmailAsync(passwordDto.Email);
+            AppUser? user = await _userManager.FindByEmailAsync(passwordDto.Email);
             if (user is null)
                 throw new Exception("User not found");
 
@@ -241,9 +243,12 @@ namespace JobSearch.Persistence.Implementations.Services
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
             var request = _httpContext.HttpContext.Request;
-            var link = $"{request.Scheme}://{request.Host}/api/Auth/ResetPassword" +
-           $"?email={user.Email}" +
-           $"&token={token.ToString()}";
+
+            var configuredFrontend = _configuration["Frontend:BaseUrl"];
+            var frontendBaseUrl = configuredFrontend.TrimEnd('/');
+            var link = $"{frontendBaseUrl}/forgot-password" +
+                $"?email={Uri.EscapeDataString(user.Email)}" +
+                $"&token={Uri.EscapeDataString(token)}";
 
             await _emailService.SendEmailAsync(user.Email, "Reset Password", link);
 
@@ -271,8 +276,10 @@ namespace JobSearch.Persistence.Implementations.Services
 
         public async Task<TokenResponsesDto> LoginAsync(LoginDto userDto)
         {
-            AppUser? user = await _userManager.FindByNameAsync(userDto.UsernameOrEmail)
-                ?? await _userManager.FindByEmailAsync(userDto.UsernameOrEmail);
+            AppUser? user = await _userManager.Users
+                                      .Include(u => u.Candidate)
+                                      .Include(u => u.Employer)
+            .FirstOrDefaultAsync(u => u.UserName == userDto.UsernameOrEmail || u.Email == userDto.UsernameOrEmail);
             if (user is null)
                 throw new Exception("Username, Email Or Password is invalid");
 
@@ -305,10 +312,10 @@ namespace JobSearch.Persistence.Implementations.Services
         {
             AppUser user = await _userManager.Users.FirstOrDefaultAsync(u => u.RefreshToken == refresh);
             if (user is null)
-                throw new Exception("Not found");
+                throw new UnauthorizedAccessException("Invalid refresh token. Please log in again.");
 
             if (user.RefreshTokenExpiredAt < DateTimeOffset.UtcNow)
-                throw new Exception("Expired Token Exception");
+                throw new UnauthorizedAccessException("Refresh token expired. Please log in again.");
 
             TokenResponsesDto tokenResponses =await _createTokenResponse(user);
 
@@ -332,11 +339,21 @@ namespace JobSearch.Persistence.Implementations.Services
         private async Task<TokenResponsesDto> _createTokenResponse(AppUser user)
         {
             TokenResponsesDto tokenResponses = _tokenService.CreateAccessToken(
-                            user,await _userManager.GetRolesAsync(user), 15);
+                            user, await _userManager.GetRolesAsync(user), AccessTokenMinutes, RefreshTokenDays);
             user.RefreshToken = tokenResponses.RefreshToken;
             user.RefreshTokenExpiredAt = tokenResponses.RefreshExpireTime;
             await _userManager.UpdateAsync(user);
             return tokenResponses;
+        }
+
+        private string BuildEmailConfirmationLink(string userId, string token, HttpRequest request)
+        {
+            var configuredFrontend = _configuration["Frontend:BaseUrl"];
+            var frontendBaseUrl = !string.IsNullOrWhiteSpace(configuredFrontend)
+                ? configuredFrontend.TrimEnd('/')
+                : $"{request.Scheme}://{request.Host}";
+
+            return $"{frontendBaseUrl}/confirm-email?userId={Uri.EscapeDataString(userId)}&token={Uri.EscapeDataString(token)}";
         }
 
      

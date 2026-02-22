@@ -1,16 +1,15 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Mime;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace JobSearch.API.Middlewares
 {
     public class GlobalExceptionMiddleware
     {
-        RequestDelegate _next;
+        private readonly RequestDelegate _next;
         private readonly ILogger<GlobalExceptionMiddleware> _logger;
 
-        public GlobalExceptionMiddleware(RequestDelegate next,ILogger<GlobalExceptionMiddleware> logger)
+        public GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExceptionMiddleware> logger)
         {
             _next = next;
             _logger = logger;
@@ -22,20 +21,23 @@ namespace JobSearch.API.Middlewares
             {
                 await _next(context);
             }
-            catch(Exception e)
+            catch (Exception e)
             {
-                _logger.LogError(e,"ErrorMiddleware : Error");
-                    await HandlerExceptionAsync(context, e);
+                _logger.LogError(e, "ErrorMiddleware : Error");
+                await HandleExceptionAsync(context, e);
             }
-            
         }
 
-        private static Task HandlerExceptionAsync(HttpContext context,Exception e)
+        private static Task HandleExceptionAsync(HttpContext context, Exception e)
         {
             context.Response.ContentType = MediaTypeNames.Application.Json;
-            context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+            context.Response.StatusCode = e switch
+            {
+                UnauthorizedAccessException => (int)HttpStatusCode.Unauthorized,
+                _ => (int)HttpStatusCode.InternalServerError
+            };
 
-             var response = new
+            var response = new
             {
                 StatusCodes = context.Response.StatusCode,
                 Messages = e.Message
@@ -43,6 +45,5 @@ namespace JobSearch.API.Middlewares
 
             return context.Response.WriteAsync(JsonSerializer.Serialize(response));
         }
-
     }
 }

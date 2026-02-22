@@ -118,6 +118,10 @@
                     "type": "integer",
                     "format": "int64"
                   },
+                  "EmployeeSize": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
                   "Profile": {
                     "type": "string",
                     "format": "binary"
@@ -144,6 +148,9 @@
                   "style": "form"
                 },
                 "CityId": {
+                  "style": "form"
+                },
+                "EmployeeSize": {
                   "style": "form"
                 },
                 "Profile": {
@@ -250,7 +257,7 @@
       }
     },
     "/Auth/confirm-email": {
-      "get": {
+      "post": {
         "tags": [
           "Auth"
         ],
@@ -957,6 +964,49 @@
         }
       }
     },
+    "/Candidate/profile/{id}/uploadImage": {
+      "put": {
+        "tags": [
+          "Candidate"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "image": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/Candidates": {
       "get": {
         "tags": [
@@ -991,6 +1041,14 @@
           },
           {
             "name": "CountryId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "EmloyerId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -1886,6 +1944,49 @@
         }
       }
     },
+    "/Employer/profile/{id}/uploadImage": {
+      "put": {
+        "tags": [
+          "Employer"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "image": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/Employers": {
       "get": {
         "tags": [
@@ -2079,9 +2180,7 @@
             "description": "OK"
           }
         }
-      }
-    },
-    "/Experiences/id": {
+      },
       "delete": {
         "tags": [
           "Experiences"
@@ -2089,7 +2188,8 @@
         "parameters": [
           {
             "name": "id",
-            "in": "query",
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "integer",
               "format": "int64"
@@ -2404,7 +2504,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "default": 1
             }
           },
           {
@@ -2412,7 +2513,8 @@
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "default": 300
             }
           }
         ],
@@ -3103,10 +3205,6 @@
             "format": "int32"
           },
           "experience": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "deadlineType": {
             "type": "integer",
             "format": "int32"
           },

@@ -59,7 +59,7 @@
     "ContainingType": "JobSearch.API.Controllers.AuthController",
     "Method": "ConfirmEmail",
     "RelativePath": "Auth/confirm-email",
-    "HttpMethod": "GET",
+    "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
     "Parameters": [
@@ -112,6 +112,11 @@
       {
         "Name": "CityId",
         "Type": "System.Int64",
+        "IsRequired": false
+      },
+      {
+        "Name": "EmployeeSize",
+        "Type": "System.Int32",
         "IsRequired": false
       },
       {
@@ -589,6 +594,27 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "JobSearch.API.Controllers.CandidateController",
+    "Method": "PutUploadImage",
+    "RelativePath": "Candidate/profile/{id}/uploadImage",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int64",
+        "IsRequired": true
+      },
+      {
+        "Name": "image",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "JobSearch.API.Controllers.CandidatesController",
     "Method": "GetAll",
     "RelativePath": "Candidates",
@@ -613,6 +639,11 @@
       },
       {
         "Name": "CountryId",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "EmloyerId",
         "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
         "IsRequired": false
       },
@@ -1185,6 +1216,27 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "JobSearch.API.Controllers.EmployerController",
+    "Method": "PutUploadImage",
+    "RelativePath": "Employer/profile/{id}/uploadImage",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int64",
+        "IsRequired": true
+      },
+      {
+        "Name": "image",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "JobSearch.API.Controllers.EmployersController",
     "Method": "GetAll",
     "RelativePath": "Employers",
@@ -1312,7 +1364,7 @@
   {
     "ContainingType": "JobSearch.API.Controllers.ExperiencesController",
     "Method": "Delete",
-    "RelativePath": "Experiences/id",
+    "RelativePath": "Experiences/{id}",
     "HttpMethod": "DELETE",
     "IsController": true,
     "Order": 0,
@@ -1320,7 +1372,7 @@
       {
         "Name": "id",
         "Type": "System.Int64",
-        "IsRequired": false
+        "IsRequired": true
       }
     ],
     "ReturnTypes": []

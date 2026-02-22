@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,6 +16,7 @@ namespace JobSearch.Application.DTOs.AppUser
         string ConfirmPassword,
         string Bio,
         long CityId,
+        int EmployeeSize,
 
         IFormFile? Profile
      );

@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using JobSearch.Application.DTOs.AppUser;
 using System;
 using System.Collections.Generic;
@@ -16,6 +16,7 @@ namespace JobSearch.Application.Validators.AppUser
             RuleFor(r => r).Must(r => r.ConfirmPassword == r.Password).WithMessage("Confirm Password must be same as a password");
             RuleFor(r=>r.Bio).NotEmpty().MinimumLength(5);
             RuleFor(r => r.CityId).NotEmpty().GreaterThan(0);
+            RuleFor(r=>r.EmployeeSize).NotEmpty().GreaterThan(0);
         }
     }
 }

@@ -12,11 +12,13 @@ namespace JobSearch.Application.Validators.ResumeValidators
     {
         public PutResumeDtoValidator()
         {
-            RuleFor(r => r.Number)
-                 .NotEmpty()
-                 .MinimumLength(5)
-                 .Matches("^[0-9+]+$")
-                 .WithMessage("Number type is not true");
+            When(r => !string.IsNullOrWhiteSpace(r.Number), () =>
+            {
+                RuleFor(r => r.Number)
+                    .MinimumLength(5)
+                    .Matches("^[0-9+]+$")
+                    .WithMessage("Number type is not true");
+            });
             RuleFor(r => r.Links)
                 .NotEmpty();
         }

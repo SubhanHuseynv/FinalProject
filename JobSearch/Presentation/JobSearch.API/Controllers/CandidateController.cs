@@ -1,3 +1,4 @@
+using JobSearch.Application.DTOs.AppUser;
 using JobSearch.Application.DTOs.CandidateProfile;
 using JobSearch.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -27,6 +28,14 @@ namespace JobSearch.API.Controllers
         public async Task<IActionResult> Put(long id, [FromBody] PutCandidateProfileDto userDto)
         {
             await _service.UpdateProfileAsync(id, userDto);
+            return NoContent();
+        }
+
+
+        [HttpPut("{id}/uploadImage")]
+        public async Task<IActionResult> PutUploadImage(long id, [FromForm] UploadImageDto imageDto)
+        {
+            await _service.UploadImageAsync(id, imageDto);
             return NoContent();
         }
 

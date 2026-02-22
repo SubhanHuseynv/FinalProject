@@ -8,7 +8,7 @@ namespace JobSearch.Application.DTOs.Resume
 {
     public record PutResumeDto
     (
-        string Number,
+        string? Number,
         IEnumerable<string> Links,
         string Overview
         );

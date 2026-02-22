@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.DTOs.Experience;
+using JobSearch.Application.DTOs.Experience;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Application.Queries;
 using Microsoft.AspNetCore.Http;
@@ -39,7 +39,7 @@ namespace JobSearch.API.Controllers
             await _service.UpdateAsync(id, experienceDto);
             return NoContent();
         }
-        [HttpDelete("id")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(long id)
         {
             await _service.DeleteAsync(id);

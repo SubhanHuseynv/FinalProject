@@ -1,4 +1,4 @@
-﻿using JobSearch.Domain.Entities.common;
+using JobSearch.Domain.Entities.common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,5 +17,7 @@ namespace JobSearch.Domain.Entities.Resume
         //relations
         public long SchoolId { get; set; }
         public School School { get; set; }
+        public long? MyResumeId { get; set; }
+        public MyResume? Resume { get; set; }
     }
 }

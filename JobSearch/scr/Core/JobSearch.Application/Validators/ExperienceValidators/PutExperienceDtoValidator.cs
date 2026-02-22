@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using JobSearch.Application.DTOs.Experience;
 using System;
 using System.Collections.Generic;
@@ -25,9 +25,18 @@ namespace JobSearch.Application.Validators.ExperienceValidators
             RuleFor(e => e.StartDate)
                 .NotEmpty();
 
-            RuleFor(e => e)
-                .Must(e => e.EndDate > e.StartDate.AddDays(1))
+            RuleFor(e => e.EndDate)
+                .NotNull()
+                .When(e => !e.IsCurrent)
+                .WithMessage("EndDate is required when current is false");
+
+            RuleFor(e => e.EndDate)
+                .Must((e, endDate) => e.IsCurrent || (endDate.HasValue && endDate.Value > e.StartDate.AddDays(1)))
                 .WithMessage("EndDate is invalid");
+
+            RuleFor(e => e.EndDate)
+                .Must((e, endDate) => !e.IsCurrent || endDate is null)
+                .WithMessage("EndDate must be empty when current is true");
         }
     }
 }

@@ -46,6 +46,11 @@ namespace JobSearch.Persistence.Implementations.Services
                 filters.Add(c => c.CandidateSkills.Any(cs => query.SkillIds.Contains(cs.SkillId)));
             }
 
+            if(query.EmloyerId > 0)
+            {
+                filters.Add(c => c.EmployerCandidate.Any(ec => ec.EmployerId == query.EmloyerId));
+            }
+
             Expression<Func<CandidateUser, object>> sort = c => c.CreatedAt;
             bool isDesc = false;
             switch (query.sort)

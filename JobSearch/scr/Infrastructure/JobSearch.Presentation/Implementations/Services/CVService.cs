@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.CV;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
@@ -91,19 +91,21 @@ namespace JobSearch.Persistence.Implementations.Services
             if (existed is null)
                 throw new Exception("Cv not found");
 
-            if(cVDto.IsPrimary == true)
+            var sameResumeCvs = (await _repository.GetAllAsync(filters: [c => c.ResumeId == existed.ResumeId])).ToList();
+
+            if (cVDto.IsPrimary == true)
             {
-                if(await _repository.AnyAsync(c => c.IsPrimary == true && c.Id != id && c.ResumeId ==existed.ResumeId))
+                // Ensure there is only one primary CV per resume.
+                foreach (var cv in sameResumeCvs.Where(c => c.Id != id && c.IsPrimary))
                 {
-                IEnumerable<CV> cVs=await _repository.GetAllAsync();  
-                  CV primaryCV = cVs.FirstOrDefault(c=>c.IsPrimary == true);
-                    primaryCV.IsPrimary = false;
-                    _repository.Update(primaryCV);
-                }     
+                    cv.IsPrimary = false;
+                    _repository.Update(cv);
+                }
             }
             else
             {
-                if(!await _repository.AnyAsync(c=>c.IsPrimary==true && c.Id != id))
+                // Prevent a resume from having zero primary CVs.
+                if (!sameResumeCvs.Any(c => c.Id != id && c.IsPrimary))
                 {
                     throw new Exception("Primary cv must not be empty");
                 }

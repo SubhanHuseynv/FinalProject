@@ -5,18 +5,31 @@ import { API_BASE } from '../api/config';
 
 const Signup = () => {
   const [regCandidate, setRegCandidate] = useState({ name: '', surname: '', username: '', email: '', password: '', confirmPassword: '', headline: '', bio: '', profile: null });
-  const [regEmployer, setRegEmployer] = useState({ name: '', username: '', email: '', password: '', confirmPassword: '', bio: '', cityId: '', profile: null });
+  const [regEmployer, setRegEmployer] = useState({ name: '', username: '', email: '', password: '', confirmPassword: '', bio: '', countryId: '', cityId: '', employeeSize: '', profile: null });
+  const [countries, setCountries] = useState([]);
   const [cities, setCities] = useState([]);
   const [regError, setRegError] = useState('');
   const [regLoading, setRegLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
 
   useEffect(() => {
-    fetch(`${API_BASE}/Cities`)
+    fetch(`${API_BASE}/Countries`)
+      .then(res => res.ok ? res.json() : [])
+      .then(d => setCountries(Array.isArray(d) ? d : []))
+      .catch(() => setCountries([]));
+  }, []);
+
+  useEffect(() => {
+    const countryId = Number(regEmployer.countryId) || 0;
+    if (countryId <= 0) {
+      setCities([]);
+      return;
+    }
+    fetch(`${API_BASE}/Cities?countryId=${countryId}`)
       .then(res => res.ok ? res.json() : [])
       .then(d => setCities(Array.isArray(d) ? d : []))
       .catch(() => setCities([]));
-  }, []);
+  }, [regEmployer.countryId]);
 
   const openLoginModal = () => {
     const el = document.getElementById('loginModal');
@@ -30,9 +43,8 @@ const Signup = () => {
     setRegLoading(true);
     try {
       await registerCandidate(regCandidate);
-      setSuccessMsg('Registration successful! You can now sign in.');
+      setSuccessMsg('Registration successful. We sent a verification email. Please confirm your email before signing in.');
       setRegCandidate({ name: '', surname: '', username: '', email: '', password: '', confirmPassword: '', headline: '', bio: '', profile: null });
-      setTimeout(openLoginModal, 500);
     } catch (err) {
       setRegError(err.message || 'Registration failed');
     } finally {
@@ -44,17 +56,27 @@ const Signup = () => {
     e.preventDefault();
     setRegError('');
     setSuccessMsg('');
+    const countryId = Number(regEmployer.countryId) || 0;
     const cityId = Number(regEmployer.cityId) || 0;
+    const employeeSize = Number(regEmployer.employeeSize) || 0;
+    if (countryId <= 0) {
+      setRegError('Please select a country');
+      return;
+    }
     if (cityId <= 0) {
       setRegError('Please select a city');
       return;
     }
+    if (employeeSize <= 0) {
+      setRegError('Please select employer size');
+      return;
+    }
     setRegLoading(true);
     try {
-      await registerEmployer({ ...regEmployer, cityId });
-      setSuccessMsg('Registration successful! You can now sign in.');
-      setRegEmployer({ name: '', username: '', email: '', password: '', confirmPassword: '', bio: '', cityId: '', profile: null });
-      setTimeout(openLoginModal, 500);
+      await registerEmployer({ ...regEmployer, cityId, employeeSize });
+      setSuccessMsg('Registration successful. We sent a verification email. Please confirm your email before signing in.');
+      setRegEmployer({ name: '', username: '', email: '', password: '', confirmPassword: '', bio: '', countryId: '', cityId: '', employeeSize: '', profile: null });
+      setCities([]);
     } catch (err) {
       setRegError(err.message || 'Registration failed');
     } finally {
@@ -158,14 +180,6 @@ const Signup = () => {
                         </div>
                       </div>
                       <div className="col-12">
-                        <div className="agreement-checkbox d-flex justify-content-between align-items-center">
-                          <div>
-                            <input type="checkbox" id="remember" required />
-                            <label htmlFor="remember">By hitting the "Register" button, you agree to the <a href="#">Terms conditions</a> & <a href="#">Privacy Policy</a></label>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-12">
                         <button type="submit" className="btn-eleven fw-500 tran3s d-block mt-20" disabled={regLoading}>{regLoading ? 'Registering...' : 'Register'}</button>
                       </div>
                     </div>
@@ -202,10 +216,32 @@ const Signup = () => {
                       </div>
                       <div className="col-12">
                         <div className="input-group-meta position-relative mb-25">
+                          <label>Country*</label>
+                          <select value={regEmployer.countryId} onChange={e => setRegEmployer(p => ({ ...p, countryId: e.target.value, cityId: '' }))} required>
+                            <option value="">Select Country</option>
+                            {countries.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                          </select>
+                        </div>
+                      </div>
+                      <div className="col-12">
+                        <div className="input-group-meta position-relative mb-25">
                           <label>City*</label>
-                          <select value={regEmployer.cityId} onChange={e => setRegEmployer(p => ({ ...p, cityId: e.target.value }))} required>
+                          <select value={regEmployer.cityId} onChange={e => setRegEmployer(p => ({ ...p, cityId: e.target.value }))} required disabled={!regEmployer.countryId}>
                             <option value="">Select City</option>
                             {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                          </select>
+                        </div>
+                      </div>
+                      <div className="col-12">
+                        <div className="input-group-meta position-relative mb-25">
+                          <label>Employer Size*</label>
+                          <select value={regEmployer.employeeSize} onChange={e => setRegEmployer(p => ({ ...p, employeeSize: e.target.value }))} required>
+                            <option value="">Select Size</option>
+                            <option value="1">1-10 employees</option>
+                            <option value="2">11-50 employees</option>
+                            <option value="3">51-200 employees</option>
+                            <option value="4">201-500 employees</option>
+                            <option value="5">500+ employees</option>
                           </select>
                         </div>
                       </div>
@@ -229,37 +265,10 @@ const Signup = () => {
                         </div>
                       </div>
                       <div className="col-12">
-                        <div className="agreement-checkbox d-flex justify-content-between align-items-center">
-                          <div>
-                            <input type="checkbox" id="remember2" required />
-                            <label htmlFor="remember2">By hitting the "Register" button, you agree to the <a href="#">Terms conditions</a> & <a href="#">Privacy Policy</a></label>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="col-12">
                         <button type="submit" className="btn-eleven fw-500 tran3s d-block mt-20" disabled={regLoading}>{regLoading ? 'Registering...' : 'Register'}</button>
                       </div>
                     </div>
                   </form>
-                </div>
-              </div>
-              <div className="d-flex align-items-center mt-30 mb-10">
-                <div className="line"></div>
-                <span className="pe-3 ps-3">OR</span>
-                <div className="line"></div>
-              </div>
-              <div className="row">
-                <div className="col-sm-6">
-                  <a href="#" className="social-use-btn d-flex align-items-center justify-content-center tran3s w-100 mt-10">
-                    <img src="/images/icon/google.png" alt="" />
-                    <span className="ps-2">Signup with Google</span>
-                  </a>
-                </div>
-                <div className="col-sm-6">
-                  <a href="#" className="social-use-btn d-flex align-items-center justify-content-center tran3s w-100 mt-10">
-                    <img src="/images/icon/facebook.png" alt="" />
-                    <span className="ps-2">Signup with Facebook</span>
-                  </a>
                 </div>
               </div>
               <p className="text-center mt-10">Have an account? <a href="#" className="fw-500" onClick={(e) => { e.preventDefault(); openLoginModal(); }}>Sign In</a></p>

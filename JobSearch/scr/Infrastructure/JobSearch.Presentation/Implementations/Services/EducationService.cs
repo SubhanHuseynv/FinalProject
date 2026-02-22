@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.Education;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
@@ -53,7 +53,9 @@ namespace JobSearch.Persistence.Implementations.Services
             if (!await _resumeRepository.AnyAsync(r => r.Id == educationDto.ResumeId))
                 throw new Exception("Resume not found");
 
-            _repository.Create(_mapper.Map<Education>(educationDto));
+            var education = _mapper.Map<Education>(educationDto);
+            education.MyResumeId = educationDto.ResumeId;
+            _repository.Create(education);
             await _repository.SaveChangesAsync();
         }
 

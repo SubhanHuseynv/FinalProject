@@ -51,11 +51,11 @@ namespace JobSearch.API.Controllers
             return Ok(await _service.LoginByRefresh(refreshToken));
         }
 
-        [HttpGet("confirm-email")]
+        [HttpPost("confirm-email")]
         public async Task<IActionResult> ConfirmEmail([FromBody]EmailConfirmationDto confirmationDto)
         {
             await _service.ConfirmEmailAsync(confirmationDto);
-            return Ok();
+            return Ok("Succesfully confirmed");
         }
 
         [HttpPost("resend-confirm-email")]

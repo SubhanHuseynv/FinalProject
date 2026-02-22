@@ -1,8 +1,12 @@
 using AutoMapper;
+using JobSearch.Application.DTOs.AppUser;
 using JobSearch.Application.DTOs.EmployerProfile;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
+using JobSearch.Persistence.Utilities.Enums;
+using JobSearch.Persistence.Utilities.Extensions;
+using Microsoft.AspNetCore.Hosting;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,15 +20,18 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly IEmployerRepository _repository;
         private readonly IMapper _mapper;
         private readonly ICityRepository _cityRepository;
+        private readonly IWebHostEnvironment _env;
 
         public EmployerProfileService(
             IEmployerRepository repository,
             IMapper mapper,
-            ICityRepository cityRepository)
+            ICityRepository cityRepository,
+            IWebHostEnvironment env)
         {
             _repository = repository;
            _mapper = mapper;
            _cityRepository = cityRepository;
+           _env = env;
         }
 
         public async Task<GetEmployerProfileDto> GetProfileAsync(long id)
@@ -56,5 +63,32 @@ namespace JobSearch.Persistence.Implementations.Services
             _repository.Update(_mapper.Map(userDto, user));
             await _repository.SaveChangesAsync();
         }
+
+        public async Task UploadImageAsync(long id, UploadImageDto imageDto)
+        {
+            EmployerUser user = await _repository.GetByIdAsync(id, includes: [nameof(EmployerUser.AppUser)]);
+            if (user is null)
+                throw new Exception("User not found");
+
+            if (imageDto.image is null)
+                throw new Exception("Image is required");
+
+            if (!imageDto.image.FileValidateType("image/"))
+                throw new Exception("File type is invalid");
+
+            if (!imageDto.image.FileValidateSize(3, FileSize.MB))
+                throw new Exception("File size is invalid");
+
+            if (user.AppUser.Profile != "avatar2.png")
+            {
+                user.AppUser.Profile.DeleteFile(_env.WebRootPath, "assets", "images", "profile");
+            }
+
+            user.AppUser.Profile = await imageDto.image.CreateFileAsync(_env.WebRootPath, "assets", "images", "profile");
+            _repository.Update(user);
+            await _repository.SaveChangesAsync();
+        }
+
+
     }
 }

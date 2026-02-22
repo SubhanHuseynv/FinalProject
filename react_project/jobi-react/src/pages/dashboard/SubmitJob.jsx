@@ -1,143 +1,263 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { API_BASE } from '../../api/config';
+import { getProfileIdsFromToken } from '../../api/authService';
+import { authFetch } from '../../api/api';
+import { extractApiErrorMessage } from '../../api/errorUtils';
 
 const SubmitJob = () => {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [categories, setCategories] = useState([]);
+  const [skills, setSkills] = useState([]);
+
   const [formData, setFormData] = useState({
-    title: '',
+    name: '',
     description: '',
-    category: '',
-    jobType: '',
-    salaryType: '',
-    salaryMin: '',
-    salaryMax: '',
+    range: 0,
+    minSalary: '',
+    maxSalary: '',
+    expertise: 0,
+    jobType: 0,
     experience: '',
-    location: '',
-    industry: '',
-    englishLevel: ''
+    categoryId: 0,
+    endedAt: '',
+    benefitsText: '',
+    requiredSkillsText: '',
+    responsibilitiesText: '',
+    skillIds: [],
   });
 
-  const [skills, setSkills] = useState([]);
-  const [newSkill, setNewSkill] = useState('');
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [categoriesRes, skillsRes] = await Promise.all([
+          fetch(`${API_BASE}/Categories?page=1&take=100`),
+          fetch(`${API_BASE}/Skills`),
+        ]);
+
+        if (categoriesRes.ok) {
+          const categoriesData = await categoriesRes.json();
+          setCategories(Array.isArray(categoriesData) ? categoriesData : []);
+        }
+
+        if (skillsRes.ok) {
+          const skillsData = await skillsRes.json();
+          setSkills(Array.isArray(skillsData) ? skillsData : []);
+        }
+      } catch {
+        setError('Failed to load categories or skills.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    const numericFields = ['range', 'expertise', 'jobType', 'categoryId', 'minSalary', 'maxSalary', 'experience'];
+    setFormData((prev) => ({
+      ...prev,
+      [name]: numericFields.includes(name) ? (value === '' ? '' : Number(value)) : value,
+    }));
   };
 
-  const addSkill = (skill) => {
-    if (skill && !skills.includes(skill)) {
-      setSkills([...skills, skill]);
+  const toggleSkill = (skillId) => {
+    setFormData((prev) => ({
+      ...prev,
+      skillIds: prev.skillIds.includes(skillId)
+        ? prev.skillIds.filter((id) => id !== skillId)
+        : [...prev.skillIds, skillId],
+    }));
+  };
+
+  const parseLines = (text) =>
+    text
+      .split('\n')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    setSaving(true);
+
+    try {
+      const { employerId } = getProfileIdsFromToken();
+      if (!employerId) throw new Error('Employer claim not found. Please log in again.');
+
+      const responsibilities = parseLines(formData.responsibilitiesText);
+      const requiredSkills = parseLines(formData.requiredSkillsText);
+      const benefits = parseLines(formData.benefitsText);
+
+      if (Number(formData.categoryId) <= 0) throw new Error('Please select category.');
+      if (Number(formData.jobType) <= 0) throw new Error('Please select job type.');
+      if (Number(formData.range) <= 0) throw new Error('Please select salary range.');
+      if (Number(formData.expertise) <= 0) throw new Error('Please select expertise.');
+      if (Number(formData.experience) <= 0) throw new Error('Experience must be greater than 0.');
+      if (Number(formData.maxSalary) < Number(formData.minSalary)) {
+        throw new Error('Max salary must be greater than min salary.');
+      }
+      if (formData.skillIds.length === 0) throw new Error('Please select at least one skill.');
+      if (responsibilities.length === 0) throw new Error('Please enter at least one responsibility.');
+      if (requiredSkills.length === 0) throw new Error('Please enter at least one required skill text.');
+      if (benefits.length === 0) throw new Error('Please enter at least one benefit.');
+      if (!formData.endedAt) throw new Error('Please select deadline.');
+
+      const deadline = new Date(formData.endedAt);
+      const minDeadline = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      if (deadline < minDeadline) throw new Error('Deadline must be at least 1 day later.');
+
+      const payload = {
+        name: formData.name,
+        description: formData.description,
+        range: Number(formData.range),
+        minSalary: Number(formData.minSalary),
+        maxSalary: Number(formData.maxSalary),
+        expertise: Number(formData.expertise),
+        jobType: Number(formData.jobType),
+        experience: Number(formData.experience),
+        deadlineType: 1,
+        categoryId: Number(formData.categoryId),
+        employerUserId: employerId,
+        endedAt: deadline.toISOString(),
+        benefits,
+        requiredSkills,
+        responsibilities,
+        skillIds: formData.skillIds,
+      };
+
+      const res = await authFetch(
+        '/Jobs',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        },
+        { logoutOnAuthFailure: false }
+      );
+
+      if (!res.ok) {
+        const errText = await res.text();
+        if (!errText) {
+          if (res.status === 401) throw new Error('Session expired. Please log in again.');
+          if (res.status === 403) throw new Error('Only employer accounts can post jobs.');
+          if (res.status === 400) throw new Error('Invalid job payload. Please check all required fields.');
+        }
+        throw new Error(extractApiErrorMessage(errText, 'Failed to post job.', res.status));
+      }
+
+      setSuccess('Job posted successfully.');
+      setFormData({
+        name: '',
+        description: '',
+        range: 0,
+        minSalary: '',
+        maxSalary: '',
+        expertise: 0,
+        jobType: 0,
+        experience: '',
+        categoryId: 0,
+        endedAt: '',
+        benefitsText: '',
+        requiredSkillsText: '',
+        responsibilitiesText: '',
+        skillIds: [],
+      });
+    } catch (err) {
+      setError(err.message || 'Post job failed.');
+    } finally {
+      setSaving(false);
     }
   };
 
-  const removeSkill = (skillToRemove) => {
-    setSkills(skills.filter(skill => skill !== skillToRemove));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log('Job data:', { ...formData, skills });
-  };
-
-  const suggestedSkills = ['React', 'JavaScript', 'Python', 'Java', 'Node.js', 'SQL', 'AWS', 'Docker', 'Git', 'Agile'];
+  if (loading) {
+    return (
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '320px' }}>
+        <div className="spinner-border text-success" role="status" />
+      </div>
+    );
+  }
 
   return (
     <div>
       <h2 className="mb-4">Post a New Job</h2>
 
+      {error && <div className="alert alert-danger">{error}</div>}
+      {success && <div className="alert alert-success">{success}</div>}
+
       <form onSubmit={handleSubmit}>
         <div className="card border-0 shadow-sm mb-4">
           <div className="card-body p-4">
             <h5 className="mb-4">Job Details</h5>
-            
-            <div className="mb-3">
-              <label className="form-label">Job Title*</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                placeholder="e.g. Senior React Developer"
-              />
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label">Job Description*</label>
-              <textarea 
-                className="form-control" 
-                rows="5"
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                placeholder="Write detailed information about the job..."
-              ></textarea>
-            </div>
-
             <div className="row">
-              <div className="col-md-6 mb-3">
-                <label className="form-label">Category</label>
-                <select 
-                  className="form-select"
-                  name="category"
-                  value={formData.category}
-                  onChange={handleChange}
-                >
-                  <option value="">Select</option>
-                  <option value="design">Design</option>
-                  <option value="development">IT & Development</option>
-                  <option value="marketing">Marketing</option>
-                  <option value="finance">Finance</option>
+              <div className="col-md-8 mb-3">
+                <label className="form-label">Job Title*</label>
+                <input className="form-control" name="name" value={formData.name} onChange={handleChange} required />
+              </div>
+              <div className="col-md-4 mb-3">
+                <label className="form-label">Category*</label>
+                <select className="form-select" name="categoryId" value={formData.categoryId} onChange={handleChange} required>
+                  <option value={0}>Select</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
                 </select>
               </div>
-              <div className="col-md-6 mb-3">
-                <label className="form-label">Job Type</label>
-                <select 
-                  className="form-select"
-                  name="jobType"
-                  value={formData.jobType}
-                  onChange={handleChange}
-                >
-                  <option value="">Select</option>
-                  <option value="fulltime">Full Time</option>
-                  <option value="parttime">Part Time</option>
-                  <option value="contract">Contract</option>
-                  <option value="remote">Remote</option>
+              <div className="col-12 mb-3">
+                <label className="form-label">Description*</label>
+                <textarea className="form-control" rows="4" name="description" value={formData.description} onChange={handleChange} required />
+              </div>
+              <div className="col-md-4 mb-3">
+                <label className="form-label">Job Type*</label>
+                <select className="form-select" name="jobType" value={formData.jobType} onChange={handleChange} required>
+                  <option value={0}>Select</option>
+                  <option value={1}>Full Time</option>
+                  <option value={2}>Part Time</option>
+                  <option value={3}>Hourly Contract</option>
+                  <option value={4}>Fixed Price</option>
                 </select>
               </div>
               <div className="col-md-4 mb-3">
-                <label className="form-label">Salary Type*</label>
-                <select 
-                  className="form-select"
-                  name="salaryType"
-                  value={formData.salaryType}
-                  onChange={handleChange}
-                >
-                  <option value="">Select</option>
-                  <option value="monthly">Monthly</option>
-                  <option value="yearly">Yearly</option>
-                  <option value="hourly">Hourly</option>
+                <label className="form-label">Salary Range*</label>
+                <select className="form-select" name="range" value={formData.range} onChange={handleChange} required>
+                  <option value={0}>Select</option>
+                  <option value={1}>Daily</option>
+                  <option value={2}>Weekly</option>
+                  <option value={3}>Monthly</option>
+                  <option value={4}>Yearly</option>
                 </select>
               </div>
               <div className="col-md-4 mb-3">
-                <label className="form-label">Minimum Salary</label>
-                <input 
-                  type="number" 
-                  className="form-control"
-                  name="salaryMin"
-                  value={formData.salaryMin}
-                  onChange={handleChange}
-                  placeholder="Min"
-                />
+                <label className="form-label">Expertise*</label>
+                <select className="form-select" name="expertise" value={formData.expertise} onChange={handleChange} required>
+                  <option value={0}>Select</option>
+                  <option value={1}>No Experience</option>
+                  <option value={2}>Intermediate</option>
+                  <option value={3}>Expert</option>
+                </select>
               </div>
               <div className="col-md-4 mb-3">
-                <label className="form-label">Maximum Salary</label>
-                <input 
-                  type="number" 
-                  className="form-control"
-                  name="salaryMax"
-                  value={formData.salaryMax}
-                  onChange={handleChange}
-                  placeholder="Max"
-                />
+                <label className="form-label">Min Salary*</label>
+                <input type="number" className="form-control" name="minSalary" value={formData.minSalary} onChange={handleChange} min={1} required />
+              </div>
+              <div className="col-md-4 mb-3">
+                <label className="form-label">Max Salary*</label>
+                <input type="number" className="form-control" name="maxSalary" value={formData.maxSalary} onChange={handleChange} min={1} required />
+              </div>
+              <div className="col-md-4 mb-3">
+                <label className="form-label">Experience (years)*</label>
+                <input type="number" className="form-control" name="experience" value={formData.experience} onChange={handleChange} min={1} required />
+              </div>
+              <div className="col-md-6 mb-0">
+                <label className="form-label">Application Deadline*</label>
+                <input type="datetime-local" className="form-control" name="endedAt" value={formData.endedAt} onChange={handleChange} required />
               </div>
             </div>
           </div>
@@ -145,138 +265,47 @@ const SubmitJob = () => {
 
         <div className="card border-0 shadow-sm mb-4">
           <div className="card-body p-4">
-            <h5 className="mb-4">Skills & Experience</h5>
-            
-            <div className="mb-4">
-              <label className="form-label">Required Skills*</label>
-              <div className="d-flex flex-wrap gap-2 mb-3">
-                {skills.map((skill, index) => (
-                  <span key={index} className="badge bg-success d-flex align-items-center gap-1 py-2 px-3">
-                    {skill}
-                    <button 
-                      type="button" 
-                      className="btn-close btn-close-white" 
-                      style={{fontSize: '8px'}}
-                      onClick={() => removeSkill(skill)}
-                    ></button>
-                  </span>
-                ))}
-              </div>
-              <div className="input-group mb-2">
-                <input 
-                  type="text" 
-                  className="form-control" 
-                  placeholder="Add skill"
-                  value={newSkill}
-                  onChange={(e) => setNewSkill(e.target.value)}
-                  onKeyPress={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      addSkill(newSkill);
-                      setNewSkill('');
-                    }
-                  }}
-                />
-                <button 
-                  className="btn btn-success" 
-                  type="button"
-                  onClick={() => {
-                    addSkill(newSkill);
-                    setNewSkill('');
-                  }}
-                >
-                  <i className="bi bi-plus"></i>
-                </button>
-              </div>
-              <div className="d-flex flex-wrap gap-2">
-                {suggestedSkills.filter(s => !skills.includes(s)).map((skill, index) => (
-                  <button 
-                    key={index}
+            <h5 className="mb-4">Skills</h5>
+            <div className="d-flex flex-wrap gap-2">
+              {skills.map((skill) => {
+                const selected = formData.skillIds.includes(skill.id);
+                return (
+                  <button
+                    key={skill.id}
                     type="button"
-                    className="btn btn-sm btn-outline-secondary"
-                    onClick={() => addSkill(skill)}
+                    className={`btn btn-sm ${selected ? 'btn-success' : 'btn-outline-secondary'}`}
+                    onClick={() => toggleSkill(skill.id)}
                   >
-                    {skill}
+                    {selected ? '✓ ' : ''}{skill.name}
                   </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="row">
-              <div className="col-md-6 mb-3">
-                <label className="form-label">Experience Level*</label>
-                <select 
-                  className="form-select"
-                  name="experience"
-                  value={formData.experience}
-                  onChange={handleChange}
-                >
-                  <option value="">Select</option>
-                  <option value="entry">Entry Level</option>
-                  <option value="junior">Junior (0-2 years)</option>
-                  <option value="mid">Mid-Level (2-5 years)</option>
-                  <option value="senior">Senior (5+ years)</option>
-                </select>
-              </div>
-              <div className="col-md-6 mb-3">
-                <label className="form-label">Location*</label>
-                <select 
-                  className="form-select"
-                  name="location"
-                  value={formData.location}
-                  onChange={handleChange}
-                >
-                  <option value="">Select</option>
-                  <option value="baku">Baku</option>
-                  <option value="remote">Remote</option>
-                  <option value="hybrid">Hybrid</option>
-                </select>
-              </div>
-              <div className="col-md-6 mb-3">
-                <label className="form-label">Industry*</label>
-                <select 
-                  className="form-select"
-                  name="industry"
-                  value={formData.industry}
-                  onChange={handleChange}
-                >
-                  <option value="">Select</option>
-                  <option value="it">IT</option>
-                  <option value="finance">Finance</option>
-                  <option value="marketing">Marketing</option>
-                  <option value="healthcare">Healthcare</option>
-                </select>
-              </div>
-              <div className="col-md-6 mb-3">
-                <label className="form-label">English Level</label>
-                <select 
-                  className="form-select"
-                  name="englishLevel"
-                  value={formData.englishLevel}
-                  onChange={handleChange}
-                >
-                  <option value="">Select</option>
-                  <option value="basic">Basic</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="fluent">Fluent</option>
-                  <option value="native">Native</option>
-                </select>
-              </div>
+                );
+              })}
             </div>
           </div>
         </div>
 
         <div className="card border-0 shadow-sm mb-4">
           <div className="card-body p-4">
-            <h5 className="mb-4">Add File</h5>
-            <input type="file" className="form-control" />
-            <small className="text-muted">You can upload additional documents (PDF, DOC)</small>
+            <h5 className="mb-4">Responsibilities / Requirements / Benefits</h5>
+            <div className="mb-3">
+              <label className="form-label">Responsibilities* (one per line)</label>
+              <textarea className="form-control" rows="4" name="responsibilitiesText" value={formData.responsibilitiesText} onChange={handleChange} required />
+            </div>
+            <div className="mb-3">
+              <label className="form-label">Required Skills Text* (one per line)</label>
+              <textarea className="form-control" rows="4" name="requiredSkillsText" value={formData.requiredSkillsText} onChange={handleChange} required />
+            </div>
+            <div className="mb-0">
+              <label className="form-label">Benefits* (one per line)</label>
+              <textarea className="form-control" rows="4" name="benefitsText" value={formData.benefitsText} onChange={handleChange} required />
+            </div>
           </div>
         </div>
 
         <div className="d-flex gap-2">
-          <button type="submit" className="btn btn-success btn-lg">Post Job</button>
-          <button type="button" className="btn btn-outline-secondary btn-lg">Cancel</button>
+          <button type="submit" className="btn btn-success btn-lg" disabled={saving}>
+            {saving ? 'Posting...' : 'Post Job'}
+          </button>
         </div>
       </form>
     </div>

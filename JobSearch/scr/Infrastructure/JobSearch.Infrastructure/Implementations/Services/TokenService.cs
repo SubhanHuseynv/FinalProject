@@ -23,9 +23,8 @@ namespace JobSearch.Infrastructure.Implementations.Services
             _configuration = configuration;
         }
 
-        public TokenResponsesDto CreateAccessToken(AppUser user,IEnumerable<string> roles, int minutes)
+        public TokenResponsesDto CreateAccessToken(AppUser user, IEnumerable<string> roles, int accessTokenMinutes, int refreshTokenDays)
         {
-
             ICollection<Claim> claims = new List<Claim>
                 {
                    new Claim(ClaimTypes.NameIdentifier, user.Id),
@@ -54,7 +53,7 @@ namespace JobSearch.Infrastructure.Implementations.Services
             JwtSecurityToken securityToken = new JwtSecurityToken(
                 issuer: _configuration["JWT:issuer"],
                 audience: _configuration["JWT:audience"],
-                expires: DateTime.UtcNow.AddMinutes(minutes),
+                expires: DateTime.UtcNow.AddMinutes(accessTokenMinutes),
                 notBefore: DateTime.UtcNow,
                 claims: claims,
                 signingCredentials: new SigningCredentials(
@@ -68,7 +67,7 @@ namespace JobSearch.Infrastructure.Implementations.Services
 
             return new TokenResponsesDto(
                 new JwtSecurityTokenHandler().WriteToken(securityToken), user.UserName,
-                securityToken.ValidTo, CreateRefreshToken(), securityToken.ValidTo.AddMinutes(minutes/3));
+                securityToken.ValidTo, CreateRefreshToken(), DateTime.UtcNow.AddDays(refreshTokenDays));
         }
 
         public string CreateRefreshToken()

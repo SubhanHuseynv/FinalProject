@@ -13,9 +13,11 @@ namespace JobSearch.Application.MappingProfile
                 .ForCtorParam(nameof(GetCandidateProfileDto.Name), opt => opt.MapFrom(c => c.AppUser.Name))
                 .ForCtorParam(nameof(GetCandidateProfileDto.Surname), opt => opt.MapFrom(c => c.AppUser.Surname))
                 .ForCtorParam(nameof(GetCandidateProfileDto.Profile), opt => opt.MapFrom(c => c.AppUser.Profile))
-                .ForCtorParam(nameof(GetCandidateProfileDto.Bio), opt => opt.MapFrom(c => c.AppUser.Bio))
+                .ForCtorParam(nameof(GetCandidateProfileDto.Bio), opt => opt.MapFrom(c => c.Resume != null ? c.Resume.Overview : c.AppUser.Bio))
                 .ForCtorParam(nameof(GetCandidateProfileDto.Links), opt => opt.MapFrom(c => c.AppUser.Links))
                 .ForCtorParam(nameof(GetCandidateProfileDto.IsBlocked), opt => opt.MapFrom(c => c.AppUser.IsBlocked))
+                .ForCtorParam(nameof(GetCandidateProfileDto.ResumeId), opt => opt.MapFrom(c => c.Resume.Id))
+                .ForCtorParam(nameof(GetCandidateProfileDto.CityId),opt=>opt.MapFrom(c=>c.CityId))
                 .ForCtorParam(nameof(GetCandidateProfileDto.CityName), opt => opt.MapFrom(c => c.City.Name))
                 .ForCtorParam(nameof(GetCandidateProfileDto.CountryName), opt => opt.MapFrom(c =>  c.City.Country.Name))
                 .ForCtorParam(nameof(GetCandidateProfileDto.Skills),opt=>opt.MapFrom(c=>c.CandidateSkills

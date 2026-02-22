@@ -1,9 +1,51 @@
 import { API_BASE } from './config';
+import { extractApiErrorMessage } from './errorUtils';
 
 const TOKEN_KEY = 'token';
 const REFRESH_TOKEN_KEY = 'refreshToken';
 const USERNAME_KEY = 'username';
 const EXPIRES_KEY = 'tokenExpires';
+
+function normalizeAuthMessage(rawMessage, status, context) {
+  const msg = String(rawMessage || '').toLowerCase();
+
+  if (status === 401) return 'Session expired. Please log in again.';
+  if (status === 403) return 'You do not have permission for this action.';
+
+  if (context === 'login') {
+    if (msg.includes('username, email or password is invalid')) {
+      return 'Username/email or password is incorrect.';
+    }
+    if (msg.includes('email not confirmed')) {
+      return 'Please verify your email before signing in.';
+    }
+    if (msg.includes('account has been blocked') || msg.includes('locked')) {
+      return 'Your account is blocked. Please contact support.';
+    }
+    return 'Login failed. Please try again.';
+  }
+
+  if (context === 'register') {
+    if (msg.includes('duplicate') || msg.includes('already')) {
+      return 'This username or email is already in use.';
+    }
+    if (msg.includes('password')) {
+      return 'Password does not meet requirements. Please choose a stronger password.';
+    }
+    if (msg.includes('city not found')) {
+      return 'Selected city is invalid. Please choose another city.';
+    }
+    if (msg.includes('file type is invalid')) {
+      return 'Invalid file type. Please upload an image file.';
+    }
+    if (msg.includes('file size is invalid')) {
+      return 'File is too large. Please upload an image up to 3MB.';
+    }
+    return 'Registration failed. Please check your information and try again.';
+  }
+
+  return rawMessage || 'Request failed.';
+}
 
 function parseJwt(token) {
   try {
@@ -74,6 +116,47 @@ export function getUserRole() {
   return role || null;
 }
 
+function getClaimValue(payload, keys) {
+  if (!payload || typeof payload !== 'object') return null;
+
+  for (const key of keys) {
+    if (payload[key] !== undefined && payload[key] !== null) {
+      return payload[key];
+    }
+  }
+
+  // Fallback to case-insensitive lookup for custom claims.
+  const entries = Object.entries(payload);
+  for (const [claimKey, claimValue] of entries) {
+    if (keys.some((k) => k.toLowerCase() === String(claimKey).toLowerCase())) {
+      return claimValue;
+    }
+  }
+
+  return null;
+}
+
+function toPositiveNumber(value) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+export function getProfileIdsFromToken() {
+  const token = getToken();
+  if (!token) return { candidateId: null, employerId: null };
+
+  const payload = parseJwt(token);
+  if (!payload) return { candidateId: null, employerId: null };
+
+  const candidateIdRaw = getClaimValue(payload, ['CandidateId', 'candidateId']);
+  const employerIdRaw = getClaimValue(payload, ['EmployerId', 'employerId']);
+
+  return {
+    candidateId: toPositiveNumber(candidateIdRaw),
+    employerId: toPositiveNumber(employerIdRaw),
+  };
+}
+
 export async function logout() {
   const refresh = getRefreshToken();
   if (refresh) {
@@ -98,7 +181,7 @@ export async function refreshToken() {
   });
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(errText || 'Refresh failed');
+    throw new Error(extractApiErrorMessage(errText, 'Refresh failed', res.status));
   }
   const data = await res.json();
   setAuthData({
@@ -120,7 +203,8 @@ export async function login(usernameOrEmail, password) {
   });
   if (!res.ok) {
     const err = await res.text();
-    throw new Error(err || 'Login failed');
+    const parsed = extractApiErrorMessage(err, 'Login failed', res.status);
+    throw new Error(normalizeAuthMessage(parsed, res.status, 'login'));
   }
   const data = await res.json();
   setAuthData({
@@ -149,7 +233,8 @@ export async function registerCandidate(data) {
   });
   if (!res.ok) {
     const err = await res.text();
-    throw new Error(err || 'Registration failed');
+    const parsed = extractApiErrorMessage(err, 'Registration failed', res.status);
+    throw new Error(normalizeAuthMessage(parsed, res.status, 'register'));
   }
 }
 
@@ -162,6 +247,7 @@ export async function registerEmployer(data) {
   form.append('ConfirmPassword', data.confirmPassword);
   form.append('Bio', data.bio);
   form.append('CityId', String(data.cityId));
+  form.append('EmployeeSize', String(data.employeeSize));
   if (data.profile && data.profile instanceof File) form.append('Profile', data.profile);
   const res = await fetch(`${API_BASE}/Auth/Employer`, {
     method: 'POST',
@@ -169,7 +255,8 @@ export async function registerEmployer(data) {
   });
   if (!res.ok) {
     const err = await res.text();
-    throw new Error(err || 'Registration failed');
+    const parsed = extractApiErrorMessage(err, 'Registration failed', res.status);
+    throw new Error(normalizeAuthMessage(parsed, res.status, 'register'));
   }
 }
 
@@ -181,7 +268,7 @@ export async function confirmEmail(userId, token) {
   });
   if (!res.ok) {
     const err = await res.text();
-    throw new Error(err || 'Email confirmation failed');
+    throw new Error(extractApiErrorMessage(err, 'Email confirmation failed', res.status));
   }
 }
 
@@ -193,6 +280,30 @@ export async function resendConfirmationEmail(email) {
   });
   if (!res.ok) {
     const err = await res.text();
-    throw new Error(err || 'Failed to resend confirmation email');
+    throw new Error(extractApiErrorMessage(err, 'Failed to resend confirmation email', res.status));
+  }
+}
+
+export async function forgotPassword(email) {
+  const res = await fetch(`${API_BASE}/Auth/forgot-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(extractApiErrorMessage(err, 'Failed to send reset password email', res.status));
+  }
+}
+
+export async function resetPassword(email, token, newPassword) {
+  const res = await fetch(`${API_BASE}/Auth/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, token, newPassword }),
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(extractApiErrorMessage(err, 'Failed to reset password', res.status));
   }
 }

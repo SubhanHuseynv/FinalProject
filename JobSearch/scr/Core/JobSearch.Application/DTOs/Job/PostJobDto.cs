@@ -15,7 +15,6 @@ namespace JobSearch.Application.DTOs.Job
         int Expertise,
         int JobType,
         int Experience,
-        int DeadlineType,
         long CategoryId,
         long EmployerUserId,
         DateTime EndedAt,

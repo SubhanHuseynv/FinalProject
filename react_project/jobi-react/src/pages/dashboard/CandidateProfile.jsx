@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { getToken } from '../../api/authService';
+import { getProfileIdsFromToken } from '../../api/authService';
 import { API_BASE } from '../../api/config';
+import { authFetch } from '../../api/api';
+import { extractApiErrorMessage } from '../../api/errorUtils';
 
 const CandidateProfile = () => {
   const [loading, setLoading] = useState(true);
@@ -71,15 +73,13 @@ const CandidateProfile = () => {
 
   const fetchProfile = async () => {
     try {
-      const token = getToken();
-      if (!token) {
-        setError('Token not found. Please log in again.');
+      const { candidateId } = getProfileIdsFromToken();
+      if (!candidateId) {
+        setError('Candidate profile claim not found. Please log in again.');
         return;
       }
       
-      const res = await fetch(`${API_BASE}/Candidate/profile/me`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
+      const res = await authFetch(`/Candidate/profile/${candidateId}`);
       
       if (!res.ok) {
         const errorText = await res.text();
@@ -88,7 +88,7 @@ const CandidateProfile = () => {
         } else if (res.status === 403) {
           setError('You do not have access to this page.');
         } else {
-          setError(errorText || `Failed to load profile (Status: ${res.status})`);
+          setError(extractApiErrorMessage(errorText, `Failed to load profile (Status: ${res.status})`, res.status));
         }
         return;
       }
@@ -102,11 +102,11 @@ const CandidateProfile = () => {
         headline: data.headline || '',
         surname: data.surname || '',
         isShown: data.isShown || false,
-        minExpectedSalary: data.minExpectedSalary || null,
-        maxExpectedSalary: data.maxExpectedSalary || null,
-        age: data.age || null,
+        minExpectedSalary: data.minExpectedSalary ?? null,
+        maxExpectedSalary: data.maxExpectedSalary ?? null,
+        age: data.age ?? null,
         gender: genderValue,
-        cityId: data.cityId || null,
+        cityId: data.cityId ?? null,
         overview: data.bio || '',
         skillIds: data.skills?.map(s => s.id) || []
       });
@@ -125,7 +125,9 @@ const CandidateProfile = () => {
         }
       }
     } catch (err) {
-      setError(`Network error: ${err.message}`);
+      setError(err?.message === 'Session expired'
+        ? 'Session expired. Please log in again.'
+        : `Network error: ${err.message}`);
     }
   };
 
@@ -217,26 +219,23 @@ const CandidateProfile = () => {
     setError(null);
 
     try {
-      const token = getToken();
-      if (!token) {
-        setError('Token not found. Please log in again.');
+      const { candidateId } = getProfileIdsFromToken();
+      if (!candidateId) {
+        setError('Candidate profile claim not found. Please log in again.');
         return;
       }
 
       const formDataUpload = new FormData();
-      formDataUpload.append('Profile', file);
+      formDataUpload.append('image', file);
 
-      const res = await fetch(`${API_BASE}/User/me`, {
+      const res = await authFetch(`/Candidate/profile/${candidateId}/uploadImage`, {
         method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
         body: formDataUpload
       });
 
       if (!res.ok) {
         const errText = await res.text();
-        setError(errText || 'Failed to upload photo.');
+        setError(extractApiErrorMessage(errText, 'Failed to upload photo.', res.status));
         return;
       }
 
@@ -244,7 +243,9 @@ const CandidateProfile = () => {
       await fetchProfile();
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      setError(`Network error: ${err.message}`);
+      setError(err?.message === 'Session expired'
+        ? 'Session expired. Please log in again.'
+        : `Network error: ${err.message}`);
     } finally {
       setUploadingPhoto(false);
       if (fileInputRef.current) {
@@ -260,9 +261,9 @@ const CandidateProfile = () => {
     setSuccess(false);
 
     try {
-      const token = getToken();
-      if (!token) {
-        setError('Token not found. Please log in again.');
+      const { candidateId } = getProfileIdsFromToken();
+      if (!candidateId) {
+        setError('Candidate profile claim not found. Please log in again.');
         return;
       }
 
@@ -279,10 +280,9 @@ const CandidateProfile = () => {
         skillIds: formData.skillIds
       };
 
-      const res = await fetch(`${API_BASE}/Candidate/profile/me`, {
+      const res = await authFetch(`/Candidate/profile/${candidateId}`, {
         method: 'PUT',
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(updateData)
@@ -295,7 +295,7 @@ const CandidateProfile = () => {
         } else if (res.status === 403) {
           setError('You do not have permission for this action.');
         } else {
-          setError(errText || `Update failed (Status: ${res.status})`);
+          setError(extractApiErrorMessage(errText, `Update failed (Status: ${res.status})`, res.status));
         }
         return;
       }
@@ -304,7 +304,9 @@ const CandidateProfile = () => {
       await fetchProfile();
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      setError(`Network error: ${err.message}`);
+      setError(err?.message === 'Session expired'
+        ? 'Session expired. Please log in again.'
+        : `Network error: ${err.message}`);
     } finally {
       setSaving(false);
     }

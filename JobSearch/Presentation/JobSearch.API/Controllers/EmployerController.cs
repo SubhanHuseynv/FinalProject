@@ -1,3 +1,4 @@
+using JobSearch.Application.DTOs.AppUser;
 using JobSearch.Application.DTOs.EmployerProfile;
 using JobSearch.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -12,7 +13,8 @@ namespace JobSearch.API.Controllers
     {
         private readonly IEmployerProfileService _service;
 
-        public EmployerController(IEmployerProfileService service)
+        public EmployerController(
+            IEmployerProfileService service)
         {
             _service = service;
         }
@@ -30,5 +32,11 @@ namespace JobSearch.API.Controllers
             return NoContent();
         }
 
+        [HttpPut("{id}/uploadImage")]
+        public async Task<IActionResult> PutUploadImage(long id, [FromForm] UploadImageDto imageDto)
+        {
+            await _service.UploadImageAsync(id, imageDto);
+            return NoContent();
+        }
     }
 }

@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.DTOs.School;
+using JobSearch.Application.DTOs.School;
 using JobSearch.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -17,8 +17,9 @@ namespace JobSearch.API.Controllers
         {
             _service = service;
         }
+        [AllowAnonymous]
         [HttpGet]
-        public async Task<IActionResult> GetAll(int page,int take)
+        public async Task<IActionResult> GetAll(int page , int take)
         {
             return Ok(await _service.GetAllAsync(page,take));
         }

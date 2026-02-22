@@ -38,12 +38,17 @@ const Header = () => {
   const [userRole, setUserRole] = useState(getUserRole());
   const [loginForm, setLoginForm] = useState({ usernameOrEmail: '', password: '' });
   const [loginError, setLoginError] = useState('');
+  const [loginNotice, setLoginNotice] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const [regCandidate, setRegCandidate] = useState({ name: '', surname: '', username: '', email: '', password: '', confirmPassword: '', headline: '', bio: '', profile: null });
-  const [regEmployer, setRegEmployer] = useState({ name: '', username: '', email: '', password: '', confirmPassword: '', bio: '', cityId: '', profile: null });
+  const [regEmployer, setRegEmployer] = useState({ name: '', username: '', email: '', password: '', confirmPassword: '', bio: '', countryId: '', cityId: '', employeeSize: '', profile: null });
+  const [countries, setCountries] = useState([]);
   const [cities, setCities] = useState([]);
   const [regError, setRegError] = useState('');
   const [regLoading, setRegLoading] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegCandidatePassword, setShowRegCandidatePassword] = useState(false);
+  const [showRegEmployerPassword, setShowRegEmployerPassword] = useState(false);
 
   useEffect(() => {
     const onAuthChange = () => {
@@ -62,6 +67,7 @@ const Header = () => {
       await login(loginForm.usernameOrEmail, loginForm.password);
       document.getElementById('loginModal') && window.bootstrap?.Modal.getOrCreateInstance(document.getElementById('loginModal')).hide();
       setLoginForm({ usernameOrEmail: '', password: '' });
+      setLoginNotice('');
     } catch (err) {
       setLoginError(err.message || 'Login failed');
     } finally {
@@ -78,6 +84,7 @@ const Header = () => {
       document.getElementById('registerModal') && window.bootstrap?.Modal.getOrCreateInstance(document.getElementById('registerModal')).hide();
       setRegCandidate({ name: '', surname: '', username: '', email: '', password: '', confirmPassword: '', headline: '', bio: '', profile: null });
       setRegError('');
+      setLoginNotice('Registration successful. We sent a verification email. Please confirm your email before signing in.');
       openLoginModal({ preventDefault: () => {} });
     } catch (err) {
       setRegError(err.message || 'Registration failed');
@@ -89,17 +96,29 @@ const Header = () => {
   const handleRegEmployer = async (e) => {
     e.preventDefault();
     setRegError('');
+    const countryId = Number(regEmployer.countryId) || 0;
     const cityId = Number(regEmployer.cityId) || 0;
+    const employeeSize = Number(regEmployer.employeeSize) || 0;
+    if (countryId <= 0) {
+      setRegError('Please select a country');
+      return;
+    }
     if (cityId <= 0) {
       setRegError('Please select a city');
       return;
     }
+    if (employeeSize <= 0) {
+      setRegError('Please select employer size');
+      return;
+    }
     setRegLoading(true);
     try {
-      await registerEmployer({ ...regEmployer, cityId });
+      await registerEmployer({ ...regEmployer, cityId, employeeSize });
       document.getElementById('registerModal') && window.bootstrap?.Modal.getOrCreateInstance(document.getElementById('registerModal')).hide();
-      setRegEmployer({ name: '', username: '', email: '', password: '', confirmPassword: '', bio: '', cityId: '', profile: null });
+      setRegEmployer({ name: '', username: '', email: '', password: '', confirmPassword: '', bio: '', countryId: '', cityId: '', employeeSize: '', profile: null });
+      setCities([]);
       setRegError('');
+      setLoginNotice('Registration successful. We sent a verification email. Please confirm your email before signing in.');
       openLoginModal({ preventDefault: () => {} });
     } catch (err) {
       setRegError(err.message || 'Registration failed');
@@ -114,14 +133,34 @@ const Header = () => {
   };
 
   useEffect(() => {
-    const fetchCities = async () => {
+    const fetchCountries = async () => {
       try {
-        const res = await fetch(`${BASE_URL}/Cities`);
-        if (res.ok) setCities(await res.json().then(d => Array.isArray(d) ? d : []));
-      } catch { setCities([]); }
+        const res = await fetch(`${BASE_URL}/Countries`);
+        if (res.ok) setCountries(await res.json().then(d => Array.isArray(d) ? d : []));
+      } catch {
+        setCountries([]);
+      }
     };
-    fetchCities();
+    fetchCountries();
   }, []);
+
+  useEffect(() => {
+    const fetchCitiesByCountry = async () => {
+      const countryId = Number(regEmployer.countryId) || 0;
+      if (countryId <= 0) {
+        setCities([]);
+        return;
+      }
+      try {
+        const res = await fetch(`${BASE_URL}/Cities?countryId=${countryId}`);
+        if (res.ok) setCities(await res.json().then(d => Array.isArray(d) ? d : []));
+        else setCities([]);
+      } catch {
+        setCities([]);
+      }
+    };
+    fetchCitiesByCountry();
+  }, [regEmployer.countryId]);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -359,6 +398,7 @@ const Header = () => {
               </div>
               <div className="form-wrapper m-auto">
                 <form onSubmit={handleLogin} className="mt-10">
+                  {loginNotice && <div className="alert alert-info mb-20">{loginNotice}</div>}
                   {loginError && <div className="alert alert-danger mb-20">{loginError}</div>}
                   <div className="row">
                     <div className="col-12">
@@ -370,43 +410,44 @@ const Header = () => {
                     <div className="col-12">
                       <div className="input-group-meta position-relative mb-20">
                         <label>Password*</label>
-                        <input type="password" placeholder="Enter Password" className="pass_log_id" value={loginForm.password} onChange={e => setLoginForm(p => ({ ...p, password: e.target.value }))} required />
-                        <span className="placeholder_icon"><span className="passVicon"><img src="/images/icon/icon_60.svg" alt="" /></span></span>
+                        <input 
+                          type={showLoginPassword ? "text" : "password"} 
+                          placeholder="Enter Password" 
+                          className="pass_log_id" 
+                          value={loginForm.password} 
+                          onChange={e => setLoginForm(p => ({ ...p, password: e.target.value }))} 
+                          required 
+                        />
+                        <span 
+                          className="placeholder_icon" 
+                          onClick={() => setShowLoginPassword(!showLoginPassword)}
+                          style={{ cursor: 'pointer' }}
+                        >
+                          <span className="passVicon eye-slash" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            {showLoginPassword ? (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                              </svg>
+                            ) : (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                                <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                                <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+                              </svg>
+                            )}
+                          </span>
+                        </span>
                       </div>
                     </div>
-                    <div className="col-12">
-                      <div className="agreement-checkbox d-flex justify-content-between align-items-center">
-                        <div>
-                          <input type="checkbox" id="remember" />
-                          <label htmlFor="remember">Keep me logged in</label>
-                        </div>
-                        <a href="#">Forget Password?</a>
-                      </div> 
+                    <div className="col-12 text-end mb-2">
+                        <Link to="/forgot-password">Forget Password?</Link>
                     </div>
                     <div className="col-12">
                       <button type="submit" className="btn-eleven fw-500 tran3s d-block mt-20" disabled={loginLoading}>{loginLoading ? 'Logging in...' : 'Login'}</button>
                     </div>
                   </div>
                 </form>
-                <div className="d-flex align-items-center mt-30 mb-10">
-                  <div className="line"></div>
-                  <span className="pe-3 ps-3">OR</span>
-                  <div className="line"></div>
-                </div>
-                <div className="row">
-                  <div className="col-md-6">
-                    <a href="#" className="social-use-btn d-flex align-items-center justify-content-center tran3s w-100 mt-10">
-                      <img src="/images/icon/google.png" alt="" />
-                      <span className="ps-2">Login with Google</span>
-                    </a>
-                  </div>
-                  <div className="col-md-6">
-                    <a href="#" className="social-use-btn d-flex align-items-center justify-content-center tran3s w-100 mt-10">
-                      <img src="/images/icon/facebook.png" alt="" />
-                      <span className="ps-2">Login with Facebook</span>
-                    </a>
-                  </div>
-                </div>
                 <p className="text-center mt-10">Don't have an account? <Link to="/signup" className="fw-500" onClick={openRegisterModal}>Sign up</Link></p>
               </div>
             </div>
@@ -480,23 +521,47 @@ const Header = () => {
                         <div className="col-12">
                           <div className="input-group-meta position-relative mb-20">
                             <label>Password*</label>
-                            <input type="password" placeholder="Enter Password" className="pass_log_id" value={regCandidate.password} onChange={e => setRegCandidate(p => ({ ...p, password: e.target.value }))} required />
-                            <span className="placeholder_icon"><span className="passVicon"><img src="/images/icon/icon_60.svg" alt="" /></span></span>
+                            <input 
+                              type={showRegCandidatePassword ? "text" : "password"} 
+                              placeholder="Enter Password" 
+                              className="pass_log_id" 
+                              value={regCandidate.password} 
+                              onChange={e => setRegCandidate(p => ({ ...p, password: e.target.value }))} 
+                              required 
+                            />
+                            <span 
+                              className="placeholder_icon" 
+                              onClick={() => setShowRegCandidatePassword(!showRegCandidatePassword)}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              <span className="passVicon eye-slash" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                {showRegCandidatePassword ? (
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                    <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                                    <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                                  </svg>
+                                ) : (
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                    <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                                    <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                                    <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+                                  </svg>
+                                )}
+                              </span>
+                            </span>
                           </div>
                         </div>
                         <div className="col-12">
                           <div className="input-group-meta position-relative mb-20">
                             <label>Confirm Password*</label>
-                            <input type="password" placeholder="Confirm Password" value={regCandidate.confirmPassword} onChange={e => setRegCandidate(p => ({ ...p, confirmPassword: e.target.value }))} required />
+                            <input 
+                              type={showRegCandidatePassword ? "text" : "password"} 
+                              placeholder="Confirm Password" 
+                              value={regCandidate.confirmPassword} 
+                              onChange={e => setRegCandidate(p => ({ ...p, confirmPassword: e.target.value }))} 
+                              required 
+                            />
                           </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="agreement-checkbox d-flex justify-content-between align-items-center">
-                            <div>
-                              <input type="checkbox" id="remember_reg1" required />
-                              <label htmlFor="remember_reg1">By hitting the "Register" button, you agree to the <a href="#">Terms conditions</a> & <a href="#">Privacy Policy</a></label>
-                            </div>
-                          </div> 
                         </div>
                         <div className="col-12">
                           <button type="submit" className="btn-eleven fw-500 tran3s d-block mt-20" disabled={regLoading}>{regLoading ? 'Registering...' : 'Register'}</button>
@@ -534,10 +599,32 @@ const Header = () => {
                         </div>
                         <div className="col-12">
                           <div className="input-group-meta position-relative mb-25">
+                            <label>Country*</label>
+                            <select value={regEmployer.countryId} onChange={e => setRegEmployer(p => ({ ...p, countryId: e.target.value, cityId: '' }))} required>
+                              <option value="">Select Country</option>
+                              {countries.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                            </select>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
                             <label>City*</label>
-                            <select value={regEmployer.cityId} onChange={e => setRegEmployer(p => ({ ...p, cityId: e.target.value }))} required>
+                            <select value={regEmployer.cityId} onChange={e => setRegEmployer(p => ({ ...p, cityId: e.target.value }))} required disabled={!regEmployer.countryId}>
                               <option value="">Select City</option>
                               {cities.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                            </select>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <div className="input-group-meta position-relative mb-25">
+                            <label>Employer Size*</label>
+                            <select value={regEmployer.employeeSize} onChange={e => setRegEmployer(p => ({ ...p, employeeSize: e.target.value }))} required>
+                              <option value="">Select Size</option>
+                              <option value="1">1-10 employees</option>
+                              <option value="2">11-50 employees</option>
+                              <option value="3">51-200 employees</option>
+                              <option value="4">201-500 employees</option>
+                              <option value="5">500+ employees</option>
                             </select>
                           </div>
                         </div>
@@ -550,48 +637,53 @@ const Header = () => {
                         <div className="col-12">
                           <div className="input-group-meta position-relative mb-20">
                             <label>Password*</label>
-                            <input type="password" placeholder="Enter Password" className="pass_log_id" value={regEmployer.password} onChange={e => setRegEmployer(p => ({ ...p, password: e.target.value }))} required />
-                            <span className="placeholder_icon"><span className="passVicon"><img src="/images/icon/icon_60.svg" alt="" /></span></span>
+                            <input 
+                              type={showRegEmployerPassword ? "text" : "password"} 
+                              placeholder="Enter Password" 
+                              className="pass_log_id" 
+                              value={regEmployer.password} 
+                              onChange={e => setRegEmployer(p => ({ ...p, password: e.target.value }))} 
+                              required 
+                            />
+                            <span 
+                              className="placeholder_icon" 
+                              onClick={() => setShowRegEmployerPassword(!showRegEmployerPassword)}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              <span className="passVicon eye-slash" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                {showRegEmployerPassword ? (
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                    <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                                    <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                                  </svg>
+                                ) : (
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                    <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                                    <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                                    <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+                                  </svg>
+                                )}
+                              </span>
+                            </span>
                           </div>
                         </div>
                         <div className="col-12">
                           <div className="input-group-meta position-relative mb-20">
                             <label>Confirm Password*</label>
-                            <input type="password" placeholder="Confirm Password" value={regEmployer.confirmPassword} onChange={e => setRegEmployer(p => ({ ...p, confirmPassword: e.target.value }))} required />
+                            <input 
+                              type={showRegEmployerPassword ? "text" : "password"} 
+                              placeholder="Confirm Password" 
+                              value={regEmployer.confirmPassword} 
+                              onChange={e => setRegEmployer(p => ({ ...p, confirmPassword: e.target.value }))} 
+                              required 
+                            />
                           </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="agreement-checkbox d-flex justify-content-between align-items-center">
-                            <div>
-                              <input type="checkbox" id="remember_reg2" required />
-                              <label htmlFor="remember_reg2">By hitting the "Register" button, you agree to the <a href="#">Terms conditions</a> & <a href="#">Privacy Policy</a></label>
-                            </div>
-                          </div> 
                         </div>
                         <div className="col-12">
                           <button type="submit" className="btn-eleven fw-500 tran3s d-block mt-20" disabled={regLoading}>{regLoading ? 'Registering...' : 'Register'}</button>
                         </div>
                       </div>
                     </form>
-                  </div>
-                </div>
-                <div className="d-flex align-items-center mt-30 mb-10">
-                  <div className="line"></div>
-                  <span className="pe-3 ps-3">OR</span>
-                  <div className="line"></div>
-                </div>
-                <div className="row">
-                  <div className="col-sm-6">
-                    <a href="#" className="social-use-btn d-flex align-items-center justify-content-center tran3s w-100 mt-10">
-                      <img src="/images/icon/google.png" alt="" />
-                      <span className="ps-2">Signup with Google</span>
-                    </a>
-                  </div>
-                  <div className="col-sm-6">
-                    <a href="#" className="social-use-btn d-flex align-items-center justify-content-center tran3s w-100 mt-10">
-                      <img src="/images/icon/facebook.png" alt="" />
-                      <span className="ps-2">Signup with Facebook</span>
-                    </a>
                   </div>
                 </div>
                 <p className="text-center mt-10">Have an account? <a href="#" className="fw-500" onClick={openLoginModal}>Sign In</a></p>
