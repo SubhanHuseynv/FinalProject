@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 
 const BASE_URL = "http://localhost:5183";
 
-// Smart mapping for icons, colors and groups based on keywords - GREEN THEME
 const getCategoryStyle = (name) => {
   const lowerName = name.toLowerCase();
   
@@ -25,9 +24,7 @@ const getCategoryStyle = (name) => {
   if (lowerName.includes('support') || lowerName.includes('help')) {
     return { icon: 'bi-headset', color: '#66CDAA', bg: 'rgba(102, 205, 170, 0.1)', group: 'Support' }; // MediumAquamarine
   }
-  
-  // Default
-  return { icon: 'bi-briefcase', color: '#556B2F', bg: 'rgba(85, 107, 47, 0.1)', group: 'Other Opportunities' }; // DarkOliveGreen
+  return { icon: 'bi-briefcase', color: '#556B2F', bg: 'rgba(85, 107, 47, 0.1)', group: 'Other Opportunities' };
 };
 
 const JobCategories = () => {
@@ -43,7 +40,6 @@ const JobCategories = () => {
           const data = await response.json();
           setCategories(data);
           
-          // Group categories
           const groups = {};
           data.forEach(cat => {
             const style = getCategoryStyle(cat.name);
@@ -68,7 +64,6 @@ const JobCategories = () => {
 
   return (
     <div className="main-page-wrapper">
-      {/* Inner Banner - PC tutumlu genişlik */}
       <div className="inner-banner-one position-relative">
         <div className="container-fluid px-xxl-5 px-xl-4" style={{ maxWidth: '1600px', margin: '0 auto' }}>
           <div className="position-relative">
@@ -88,7 +83,6 @@ const JobCategories = () => {
         <img src="/images/shape/shape_03.svg" alt="" className="shapes shape_02" />
       </div>
 
-      {/* Category Grid */}
       <section
         className="position-relative pt-100 lg-pt-70 pb-100 lg-pb-70"
         style={{
@@ -96,7 +90,6 @@ const JobCategories = () => {
           minHeight: loading ? '320px' : undefined,
         }}
       >
-        {/* Subtle background accents */}
         <div
           style={{
             position: 'absolute',
@@ -136,7 +129,6 @@ const JobCategories = () => {
             </div>
           ) : Object.keys(groupedCategories).length > 0 ? (
             <>
-              {/* Section intro */}
               <div className="text-center mb-55 lg-mb-40">
                 <h3 className="fw-bold text-dark mb-2" style={{ fontSize: '40px', color: '#134e4a', letterSpacing: '-0.01em' }}>
                   Explore by category
@@ -256,7 +248,7 @@ const JobCategories = () => {
                         <div key={item.id} className="col-xl-2 col-lg-3 col-md-4 col-sm-6">
                           {hasJobs ? (
                             <Link
-                              to={`/job-grid-v3?categoryId=${item.id}`}
+                              to={`/jobs?categoryId=${item.id}`}
                               className="d-block text-center h-100 position-relative overflow-hidden rounded-3 tran3s category-card-link text-decoration-none"
                               onMouseEnter={(e) => {
                                 const el = e.currentTarget;

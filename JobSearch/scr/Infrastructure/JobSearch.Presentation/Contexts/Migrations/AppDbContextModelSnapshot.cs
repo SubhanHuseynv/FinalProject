@@ -280,6 +280,21 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.ToTable("CandidateJobs");
                 });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.CandidateSavedJob", b =>
+                {
+                    b.Property<long>("CandidateId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("JobId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("CandidateId", "JobId");
+
+                    b.HasIndex("JobId");
+
+                    b.ToTable("CandidateSavedJobs");
+                });
+
             modelBuilder.Entity("JobSearch.Domain.Entities.CandidateSkill", b =>
                 {
                     b.Property<long>("SkillId")
@@ -1066,6 +1081,25 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Navigation("Job");
                 });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.CandidateSavedJob", b =>
+                {
+                    b.HasOne("JobSearch.Domain.Entities.CandidateUser", "Candidate")
+                        .WithMany("CandidateSavedJobs")
+                        .HasForeignKey("CandidateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JobSearch.Domain.Entities.Job", "Job")
+                        .WithMany("CandidateSavedJobs")
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Candidate");
+
+                    b.Navigation("Job");
+                });
+
             modelBuilder.Entity("JobSearch.Domain.Entities.CandidateSkill", b =>
                 {
                     b.HasOne("JobSearch.Domain.Entities.CandidateUser", "CandidateUser")
@@ -1200,7 +1234,7 @@ namespace JobSearch.Persistence.Contexts.Migrations
 
             modelBuilder.Entity("JobSearch.Domain.Entities.Resume.Education", b =>
                 {
-                    b.HasOne("JobSearch.Domain.Entities.Resume.MyResume", null)
+                    b.HasOne("JobSearch.Domain.Entities.Resume.MyResume", "Resume")
                         .WithMany("Educations")
                         .HasForeignKey("MyResumeId");
 
@@ -1209,6 +1243,8 @@ namespace JobSearch.Persistence.Contexts.Migrations
                         .HasForeignKey("SchoolId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Resume");
 
                     b.Navigation("School");
                 });
@@ -1314,6 +1350,8 @@ namespace JobSearch.Persistence.Contexts.Migrations
                 {
                     b.Navigation("CandidateJob");
 
+                    b.Navigation("CandidateSavedJobs");
+
                     b.Navigation("CandidateSkills");
 
                     b.Navigation("EmployerCandidate");
@@ -1349,6 +1387,8 @@ namespace JobSearch.Persistence.Contexts.Migrations
             modelBuilder.Entity("JobSearch.Domain.Entities.Job", b =>
                 {
                     b.Navigation("CandidateJob");
+
+                    b.Navigation("CandidateSavedJobs");
 
                     b.Navigation("JobSkill");
                 });

@@ -6,7 +6,7 @@ namespace JobSearch.Application.Interfaces.Services
 {
     public interface ICandidateService
     {
-        Task<IReadOnlyList<GetCandidateItemDto>> GetAllAsync(CandidateQuery query);
+        Task<GetCandidatesResponseDto> GetAllAsync(CandidateQuery query);
         Task<GetCandidateDto> GetByIdAsync(long id);
     }
 }

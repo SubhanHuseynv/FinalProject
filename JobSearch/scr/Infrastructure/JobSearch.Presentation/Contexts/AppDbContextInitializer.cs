@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.Interfaces.Services;
+using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
 using JobSearch.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
@@ -23,8 +23,7 @@ namespace JobSearch.Persistence.Contexts
            _userManager = userManager;
             _context = context;
         }
-        //ilk once migration lar atilir daha sonra ise rollar elave edilir ve
-        //sonda da admin teyin olunur
+
         public async Task InitializeDbContext()
         {
             if (_context.Database.EnsureCreated())
@@ -50,7 +49,7 @@ namespace JobSearch.Persistence.Contexts
                 await _userManager.AddToRoleAsync(user,Roles.Admin.ToString());
             }
         }
-        //bunu istesek biz app setting jsondan yadaki basqa meselen azure cloudan ceke bilerik.
+
         public async Task InitializeRoles()
         {
 
@@ -62,7 +61,5 @@ namespace JobSearch.Persistence.Contexts
                 }
             }
         }
-        //ilk once rollar teyin olunur initializedbcontextden evvel daha sonra ise 
-
     }
 }

@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.DTOs.BlogPage.Category;
+using JobSearch.Application.DTOs.BlogPage.Category;
 using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
@@ -9,13 +9,14 @@ using System.Threading.Tasks;
 namespace JobSearch.Application.DTOs.BlogPage.Blog
 {
     public record PutBlogDto(
-      string Name,
+        string Name,
         string MainContent,
         long CategoryId,
         ICollection<long> TagIds,
         IFormFile? MainPhoto,
         List<IFormFile>? Additional,
-         long EmployerUserId
+        ICollection<string>? RemoveImageNames,
+        long EmployerUserId
         );
     
     

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { authFetch } from '../api/api';
+import { getProfileIdsFromToken, getUserRole, isAuthenticated } from '../api/authService';
 
 
 const BASE_URL = "http://localhost:5183";
@@ -13,7 +15,6 @@ const JobGridV3 = () => {
   const [Name, setName] = useState("");
   const [minSalary, setminSalary] = useState(200);
   const [maxSalary, setmaxSalary] = useState(200);
-  // const [SalaryRange, setSalaryRange] = useState("");
   const [City, setCity] = useState("");
   const [Country, setCountry] = useState("");
   const [jobs, setJobs] = useState([]);
@@ -23,17 +24,13 @@ const JobGridV3 = () => {
   const [categoryInput, setCategoryInput] = useState("");
   const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  
-  // New states for input values and active filters
   const [tempSearchTerm, setTempSearchTerm] = useState("");
   const [activeCategory, setActiveCategory] = useState("");
   const [modalKeyword, setModalKeyword] = useState("");
   const [activeCountry, setActiveCountry] = useState("");
   const [activeCity, setActiveCity] = useState("");
   const [activeEmployerId, setActiveEmployerId] = useState("");
-  
-  // Sort state
-  const [sort, setSort] = useState(0); // 0: Newest
+  const [sort, setSort] = useState(0);
   const [isSortOpen, setIsSortOpen] = useState(false);
   const sortOptions = [
     { value: 0, label: "Newest" },
@@ -41,8 +38,6 @@ const JobGridV3 = () => {
     { value: 2, label: "Lowest Salary" },
     { value: 3, label: "Highest Salary" }
   ];
-  
-  // Custom dropdown state
   const [isModalCategoryOpen, setIsModalCategoryOpen] = useState(false);
   const [modalVisibleCount, setModalVisibleCount] = useState(10);
   
@@ -51,8 +46,6 @@ const JobGridV3 = () => {
 
   const [isModalCityOpen, setIsModalCityOpen] = useState(false);
   const [modalCityVisibleCount, setModalCityVisibleCount] = useState(10);
-
-  // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
   const [totalJobsCount, setTotalJobsCount] = useState(0);
@@ -60,8 +53,17 @@ const JobGridV3 = () => {
   const [selectedJobTypes, setSelectedJobTypes] = useState([]);
   const [selectedExperience, setSelectedExperience] = useState([]);
   const [salaryRange, setSalaryRange] = useState({ min: 0, max: 20000 });
-  
-  // Temp states for modal filters
+  const [savedJobIds, setSavedJobIds] = useState(new Set());
+  const [savingJobId, setSavingJobId] = useState(null);
+  const [saveError, setSaveError] = useState("");
+  const { candidateId } = getProfileIdsFromToken();
+  const userRole = getUserRole();
+  const [authState, setAuthState] = useState(isAuthenticated());
+  useEffect(() => {
+    const onAuthChange = () => setAuthState(isAuthenticated());
+    window.addEventListener('auth-change', onAuthChange);
+    return () => window.removeEventListener('auth-change', onAuthChange);
+  }, []);
   const [tempCategory, setTempCategory] = useState("");
   const [tempCountry, setTempCountry] = useState("");
   const [tempCity, setTempCity] = useState("");
@@ -78,12 +80,10 @@ const JobGridV3 = () => {
 
     setTempSalaryRange(prev => {
       if (isMin) {
-        // Changing Min
-        if (prev.max - value < priceGap) return prev; // Maintain gap
+        if (prev.max - value < priceGap) return prev;
         return { ...prev, min: value };
       } else {
-        // Changing Max
-        if (value - prev.min < priceGap) return prev; // Maintain gap
+        if (value - prev.min < priceGap) return prev;
         return { ...prev, max: value };
       }
     });
@@ -130,7 +130,7 @@ const JobGridV3 = () => {
     setTempExperience([]);
     setTempSalaryRange({ min: 0, max: 20000 });
     setCurrentPage(1);
-    if (location.search) navigate('/job-grid-v3', { replace: true });
+    if (location.search) navigate('/jobs', { replace: true });
     if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
       const modalEl = document.getElementById('filterPopUp');
       if (modalEl) {
@@ -153,7 +153,6 @@ const JobGridV3 = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Read employerId from URL (e.g. from CompanyV2 "View Jobs")
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
     const employerId = searchParams.get("employerId") || "";
@@ -172,7 +171,6 @@ const JobGridV3 = () => {
     }
   }, [location]);
 
-  // Handle category from URL query params
   useEffect(() => {
     if (categories.length > 0) {
       const searchParams = new URLSearchParams(location.search);
@@ -188,7 +186,6 @@ const JobGridV3 = () => {
     }
   }, [location.search, categories]);
 
-  // Enum Mappings
   const JobTypeMapping = {
     "FullTime": 1,
     "PartTime": 2,
@@ -252,7 +249,7 @@ const JobGridV3 = () => {
              setTotalJobsCount(data.totalCount);
           } else if (Array.isArray(data)) {
             setJobs(data);
-            setTotalJobsCount(data.length); // Fallback
+            setTotalJobsCount(data.length);
           } else {
             setJobs([]);
             setTotalJobsCount(0);
@@ -268,7 +265,6 @@ const JobGridV3 = () => {
     fetchJobs();
   }, [currentPage, searchTerm, activeCategory, activeCountry, activeCity, activeEmployerId, selectedJobTypes, selectedExperience, salaryRange, sort, categories, countries, cities]);
 
-  // Initial Data Fetch
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -317,17 +313,111 @@ const JobGridV3 = () => {
     fetchCities();
   }, []);
 
+  useEffect(() => {
+    fetchSavedJobs();
+  }, [candidateId, userRole]);
+
   const handleSearch = (e) => {
     e.preventDefault();
     setSearchTerm(tempSearchTerm);
     setActiveCategory(categoryInput);
   };
 
-  // Removed client-side filtering, using backend response directly
-  const filteredJobs = jobs; 
+  const openLoginModal = () => {
+    if (typeof window === 'undefined') return false;
+    const loginEl = document.getElementById('loginModal');
+    if (loginEl && window.bootstrap?.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(loginEl).show();
+      return true;
+    }
+    return false;
+  };
 
+  const getErrorMessageFromResponse = async (res, fallback) => {
+    const raw = await res.text();
+    if (!raw || !raw.trim()) return fallback;
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed?.Messages || parsed?.messages || parsed?.message || parsed?.title || fallback;
+    } catch {
+      return raw;
+    }
+  };
 
-  // Reset pagination when filters change
+  const fetchSavedJobs = async () => {
+    if (!candidateId || userRole !== 'Candidate') {
+      setSavedJobIds(new Set());
+      return;
+    }
+
+    try {
+      const res = await authFetch(`/SavedJobs/${candidateId}`, {}, { logoutOnAuthFailure: false });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!Array.isArray(data)) return;
+      setSavedJobIds(new Set(data.map((item) => item.jobId)));
+    } catch {
+    }
+  };
+
+  const handleToggleSaveJob = async (e, jobId) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSaveError("");
+
+    const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+    if (!isAuthenticated) {
+      setTimeout(() => {
+        if (!openLoginModal()) {
+          navigate('/', { state: { openLoginModal: true }, replace: false });
+        }
+      }, 0);
+      return;
+    }
+
+    if (userRole !== 'Candidate') {
+      setSaveError('Only candidate accounts can save jobs.');
+      return;
+    }
+
+    if (!candidateId) {
+      setSaveError('Candidate id not found. Please log in again.');
+      return;
+    }
+
+    const isSaved = savedJobIds.has(jobId);
+
+    try {
+      setSavingJobId(jobId);
+      const res = await authFetch(
+        `/SavedJobs/${candidateId}/${jobId}`,
+        { method: isSaved ? 'DELETE' : 'POST' },
+        { logoutOnAuthFailure: false }
+      );
+
+      if (!res.ok) {
+        const message = await getErrorMessageFromResponse(
+          res,
+          isSaved ? 'Failed to remove saved job.' : 'Failed to save job.'
+        );
+        throw new Error(message);
+      }
+
+      setSavedJobIds((prev) => {
+        const next = new Set(prev);
+        if (isSaved) next.delete(jobId);
+        else next.add(jobId);
+        return next;
+      });
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Failed to update saved jobs.');
+    } finally {
+      setSavingJobId(null);
+    }
+  };
+
+  const filteredJobs = jobs;
+
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, activeCategory, activeCountry, activeCity, selectedJobTypes, selectedExperience, salaryRange]);
@@ -337,26 +427,13 @@ const JobGridV3 = () => {
   }, [tempCountry]);
 
   const getFilteredCities = () => {
-    // If modal is open, use tempCountry for filtering cities in the modal
-    // But this function is used for modal's city list.
-    // The main list rendering uses matchesCity which uses activeCity.
-    
-    // We need to return cities based on the context.
-    // Since this function result 'filteredCities' is ONLY used in the Modal City Dropdown (lines 564),
-    // we should use tempCountry here.
-    
     if (!tempCountry) return cities;
     return cities.filter(city => city.countryName && city.countryName.toLowerCase() === tempCountry.toLowerCase());
   };
 
   const filteredCities = getFilteredCities();
-
-  // Pagination logic
-  // Backend returns paginated data, so currentJobs is just the jobs array
   const currentJobs = filteredJobs;
   const totalPages = Math.ceil(totalJobsCount / itemsPerPage);
-  
-  // For display "Showing X to Y of Z"
   const indexOfLastJob = currentPage * itemsPerPage;
   const indexOfFirstJob = indexOfLastJob - itemsPerPage;
 
@@ -369,9 +446,6 @@ const JobGridV3 = () => {
 
   return (
     <div className="main-page-wrapper">
-      {/* =============================================
-            Inner Banner
-        ============================================== */}
       <div className="inner-banner-one position-relative">
         <div className="container-fluid" style={{ maxWidth: '1800px' }}>
           <div className="position-relative ps-xxl-5 ps-xl-4 pe-xxl-5 pe-xl-4">
@@ -414,7 +488,7 @@ const JobGridV3 = () => {
                                 setIsCategoryDropdownOpen(true);
                               }}
                               onFocus={() => setIsCategoryDropdownOpen(true)}
-                              onBlur={() => setTimeout(() => setIsCategoryDropdownOpen(false), 200)} // Delay to allow click
+                              onBlur={() => setTimeout(() => setIsCategoryDropdownOpen(false), 200)}
                             />
                             {isCategoryDropdownOpen && (
                               <ul 
@@ -456,7 +530,6 @@ const JobGridV3 = () => {
                       </div>
                     </form>
                   </div>
-                  {/* /.job-search-one */}
                 </div>
               </div>
             </div>
@@ -465,11 +538,7 @@ const JobGridV3 = () => {
         <img src="/images/shape/shape_02.svg" alt="" className="shapes shape_01" />
         <img src="/images/shape/shape_03.svg" alt="" className="shapes shape_02" />
       </div>
-      {/* /.inner-banner-one */}
 
-      {/* =============================================
-            Job Listing Three
-        ============================================== */}
       <section className="job-listing-three bg-color pt-90 lg-pt-80 pb-160 xl-pb-150 lg-pb-80">
         <div className="container-fluid" style={{ maxWidth: '1800px' }}>
           <div className="row ps-xxl-5 ps-xl-4 pe-xxl-5 pe-xl-4">
@@ -544,7 +613,11 @@ const JobGridV3 = () => {
                     </button>
                   </div>
                 </div>
-                {/* /.upper-filter */}
+                {saveError && (
+                  <div className="alert alert-danger py-2 mb-3" role="alert">
+                    {saveError}
+                  </div>
+                )}
 
                 <div className="accordion-box grid-style show">
                   <div className="row" style={{ rowGap: '28px' }}>
@@ -583,7 +656,7 @@ const JobGridV3 = () => {
                           >
                             <div className="d-flex align-items-center justify-content-between mb-2">
                               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                                <Link to={`/job-details-v1/${job.id}`} className="logo me-2">
+                                <Link to={`/jobs/${job.id}`} className="logo me-2">
                                   <img
                                     src={
                                       job.employerProfile
@@ -600,7 +673,7 @@ const JobGridV3 = () => {
                                 </Link>
                                 {job.employerName && (
                                   <Link
-                                    to={`/job-details-v1/${job.id}`}
+                                    to={`/jobs/${job.id}`}
                                     style={{
                                       marginTop: '3px',
                                       fontSize: '15px',
@@ -619,27 +692,50 @@ const JobGridV3 = () => {
                                   </Link>
                                 )}
                               </div>
-                              {job.endedAt && new Date(job.endedAt).getFullYear() > 2000 && (
-                                (() => {
-                                  const statusMap = { Active: '🟢 Active', EndingSoon: '⏳ Ending soon', LastDay: '⚠️ Last day', Expired: '❌ Expired', 1: '⏳ Ending soon', 2: '⚠️ Last day', 3: '❌ Expired', 4: '🟢 Active' };
-                                  const statusLabel = statusMap[job.deadlineStatus] ?? (typeof job.deadlineStatus === 'string' ? job.deadlineStatus : '');
-                                  const statusKey = typeof job.deadlineStatus === 'number' ? [null, 'EndingSoon', 'LastDay', 'Expired', 'Active'][job.deadlineStatus] : job.deadlineStatus;
-                                  const statusColor = statusKey === 'Expired' ? '#b91c1c' : statusKey === 'EndingSoon' || statusKey === 'LastDay' ? '#d97706' : '#047857';
-                                  return (
-                                    <div style={{ textAlign: 'right' }}>
-                                      <div style={{ fontSize: '18px', color: statusColor, fontWeight: 600, marginBottom: '2px' }}>
-                                        {statusLabel}
+                              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+                                {userRole === 'Candidate' && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => handleToggleSaveJob(e, job.id)}
+                                    className="border-0 rounded-circle d-inline-flex align-items-center justify-content-center"
+                                    title={savedJobIds.has(job.id) ? 'Remove from saved jobs' : 'Save this job'}
+                                    style={{
+                                      width: '34px',
+                                      height: '34px',
+                                      backgroundColor: savedJobIds.has(job.id) ? 'rgba(220, 38, 38, 0.12)' : 'rgba(6, 95, 70, 0.10)',
+                                      color: savedJobIds.has(job.id) ? '#dc2626' : '#065f46',
+                                    }}
+                                    disabled={savingJobId === job.id}
+                                  >
+                                    {savingJobId === job.id ? (
+                                      <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                    ) : (
+                                      <i className={`bi ${savedJobIds.has(job.id) ? 'bi-bookmark-fill' : 'bi-bookmark'}`}></i>
+                                    )}
+                                  </button>
+                                )}
+                                {job.endedAt && new Date(job.endedAt).getFullYear() > 2000 && (
+                                  (() => {
+                                    const statusMap = { Active: '🟢 Active', EndingSoon: '⏳ Ending soon', LastDay: '⚠️ Last day', Expired: '❌ Expired', 1: '⏳ Ending soon', 2: '⚠️ Last day', 3: '❌ Expired', 4: '🟢 Active' };
+                                    const statusLabel = statusMap[job.deadlineStatus] ?? (typeof job.deadlineStatus === 'string' ? job.deadlineStatus : '');
+                                    const statusKey = typeof job.deadlineStatus === 'number' ? [null, 'EndingSoon', 'LastDay', 'Expired', 'Active'][job.deadlineStatus] : job.deadlineStatus;
+                                    const statusColor = statusKey === 'Expired' ? '#b91c1c' : statusKey === 'EndingSoon' || statusKey === 'LastDay' ? '#d97706' : '#047857';
+                                    return (
+                                      <div style={{ textAlign: 'right' }}>
+                                        <div style={{ fontSize: '18px', color: statusColor, fontWeight: 600, marginBottom: '2px' }}>
+                                          {statusLabel}
+                                        </div>
+                                        <div style={{ fontSize: '12px', color: '#4b5563' }}>
+                                          Deadline:{' '}
+                                          <span style={{ color: '#047857', fontWeight: 600, fontSize: '11px' }}>
+                                            {new Date(job.endedAt).toLocaleDateString()}
+                                          </span>
+                                        </div>
                                       </div>
-                                      <div style={{ fontSize: '12px', color: '#4b5563' }}>
-                                        Deadline:{' '}
-                                        <span style={{ color: '#047857', fontWeight: 600, fontSize: '11px' }}>
-                                          {new Date(job.endedAt).toLocaleDateString()}
-                                        </span>
-                                      </div>
-                                    </div>
-                                  );
-                                })()
-                              )}
+                                    );
+                                  })()
+                                )}
+                              </div>
                             </div>
                             <div style={{ marginTop: '4px', marginBottom: '4px' }}>
                               <div style={{ marginBottom: '2px' }}>
@@ -671,7 +767,7 @@ const JobGridV3 = () => {
                             </div>
                             <div className="mb-1" style={{ marginTop: '2px' }}>
                             <Link 
-                                to={`/job-details-v1/${job.id}`} 
+                                to={`/jobs/${job.id}`} 
                                 className="title fw-500 tran3s"
                                 style={{
                                   fontSize: '25px',
@@ -814,7 +910,7 @@ const JobGridV3 = () => {
                                 </div>
                               </div>
                               <Link
-                                to={`/job-details-v1/${job.id}`}
+                                to={`/jobs/${job.id}`}
                                 className="apply-btn text-center tran3s"
                                 style={{
                                   fontSize: '13px',
@@ -843,7 +939,6 @@ const JobGridV3 = () => {
                     )}
                   </div>
                 </div>
-                {/* /.accordion-box */}
 
                 <div className="pt-30 lg-pt-20 d-sm-flex align-items-center justify-content-between">
                   <p className="m0 order-sm-last text-center text-sm-start xs-pb-20" style={{ color: '#f9fafb' }}>
@@ -904,17 +999,12 @@ const JobGridV3 = () => {
                   )}
                 </div>
               </div>
-              {/* /.job-post-item-wrapper */}
             </div>
-            {/* /.col- */}
           </div>
         </div>
       </section>
-      {/* ./job-listing-three */}
 
-      {/* =====================================================
-            Job Portal Intro
-        ===================================================== */}
+      {!authState && (
       <section className="job-portal-intro">
         <div className="container">
           <div className="wrapper bottom-border pt-65 md-pt-50 pb-65 md-pb-50">
@@ -927,15 +1017,15 @@ const JobGridV3 = () => {
               </div>
               <div className="col-lg-5">
                 <ul className="btn-group style-none d-flex flex-wrap justify-content-center justify-content-lg-end">
-                  <li className="me-2"><a href="#" className="btn-three" data-bs-toggle="modal" data-bs-target="#loginModal">Find a Job</a></li>
-                  <li className="ms-2"><a href="#" className="btn-four" data-bs-toggle="modal" data-bs-target="#loginModal">Post a job</a></li>
+                  <li className="me-2"><Link to="/jobs" className="btn-three">Find a Job</Link></li>
+                  <li className="ms-2"><Link to="/signup" className="btn-four">Post a job</Link></li>
                 </ul>
               </div>
             </div>
           </div>
         </div>
       </section>
-      {/* /.job-portal-intro */}
+      )}
 
       <div className="modal popUpModal fade" id="filterPopUp" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div className="modal-dialog modal-fullscreen modal-dialog-centered">

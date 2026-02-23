@@ -95,7 +95,6 @@ namespace JobSearch.Persistence.Implementations.Services
 
             if (cVDto.IsPrimary == true)
             {
-                // Ensure there is only one primary CV per resume.
                 foreach (var cv in sameResumeCvs.Where(c => c.Id != id && c.IsPrimary))
                 {
                     cv.IsPrimary = false;
@@ -104,7 +103,6 @@ namespace JobSearch.Persistence.Implementations.Services
             }
             else
             {
-                // Prevent a resume from having zero primary CVs.
                 if (!sameResumeCvs.Any(c => c.Id != id && c.IsPrimary))
                 {
                     throw new Exception("Primary cv must not be empty");

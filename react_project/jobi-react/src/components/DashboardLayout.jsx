@@ -1,19 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
-import { isAuthenticated, getUserRole, logout, getUsername } from '../api/authService';
+import { isAuthenticated, getUserRole, logout, getUsername, isAdminOnly, getDashboardRole } from '../api/authService';
 
 const DashboardLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [authState, setAuthState] = useState(isAuthenticated());
-  const [userRole, setUserRole] = useState(getUserRole());
+  const [userRole, setUserRole] = useState(getDashboardRole() || getUserRole());
   const [username, setUsername] = useState(getUsername());
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     const onAuthChange = () => {
       setAuthState(isAuthenticated());
-      setUserRole(getUserRole());
+      setUserRole(getDashboardRole() || getUserRole());
       setUsername(getUsername());
     };
     window.addEventListener('auth-change', onAuthChange);
@@ -22,6 +22,8 @@ const DashboardLayout = () => {
 
   useEffect(() => {
     if (!authState) {
+      navigate('/', { replace: true });
+    } else if (isAdminOnly()) {
       navigate('/', { replace: true });
     }
   }, [authState, navigate]);
@@ -43,7 +45,9 @@ const DashboardLayout = () => {
   const employerMenuItems = [
     { path: '/dashboard/profile', icon: 'bi-building', label: 'Company Profile' },
     { path: '/dashboard/submit-job', icon: 'bi-plus-circle', label: 'Post a Job' },
-    { path: '/dashboard/saved-candidates', icon: 'bi-people', label: 'Saved Candidates' },
+    { path: '/dashboard/my-jobs', icon: 'bi-briefcase', label: 'My Jobs' },
+    { path: '/dashboard/saved-candidates', icon: 'bi-people', label: 'Candidates' },
+    { path: '/dashboard/blogs', icon: 'bi-journal-text', label: 'Blogs' },
   ];
 
   const menuItems = userRole === 'Employer' ? employerMenuItems : candidateMenuItems;

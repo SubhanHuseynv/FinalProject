@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { isAuthenticated } from '../api/authService';
 
 const API_BASE = 'http://localhost:5183';
 const EMPLOYER_IMAGE_BASE = `${API_BASE}/assets/images/profile/`;
 
 const CompanyDetails = () => {
   const { id } = useParams();
+  const [authState, setAuthState] = useState(isAuthenticated());
   const [employer, setEmployer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -71,6 +73,12 @@ const CompanyDetails = () => {
     fetchEmployer();
   }, [id]);
 
+  useEffect(() => {
+    const onAuthChange = () => setAuthState(isAuthenticated());
+    window.addEventListener('auth-change', onAuthChange);
+    return () => window.removeEventListener('auth-change', onAuthChange);
+  }, []);
+
   if (loading) {
     return (
       <div className="main-page-wrapper">
@@ -95,7 +103,7 @@ const CompanyDetails = () => {
           <div className="container">
             <div className="text-center py-5">
               <p className="text-white mb-3">{error || 'Company not found'}</p>
-              <Link to="/company-v2" className="btn-ten fw-500 text-white">Back to Companies</Link>
+              <Link to="/companies" className="btn-ten fw-500 text-white">Back to Companies</Link>
             </div>
           </div>
         </div>
@@ -249,7 +257,7 @@ const CompanyDetails = () => {
             </div>
             <div className="col-lg-5">
               <div className="d-flex justify-content-lg-end">
-                <Link to={`/job-grid-v3?employerId=${id}`} className="btn-six">Explore More</Link>
+                <Link to={`/jobs?employerId=${id}`} className="btn-six">Explore More</Link>
               </div>
             </div>
           </div>
@@ -289,7 +297,7 @@ const CompanyDetails = () => {
                           </div>
                           <div className="split-box1">
                             <span className={`job-duration fw-500 ${formatJobTypeClass(jobType)}`}>{formatJobType(jobType)}</span>
-                            <Link to={`/job-details-v1/${jobId}`} className="title fw-500 tran3s">{jobName}</Link>
+                            <Link to={`/jobs/${jobId}`} className="title fw-500 tran3s">{jobName}</Link>
                           </div>
                         </div>
                       </div>
@@ -311,7 +319,7 @@ const CompanyDetails = () => {
                           {createdBy && (
                             <span style={{ fontSize: '25px', color: 'rgba(0,0,0,0.6)' }}>By: {createdBy}</span>
                           )}
-                          <Link to={`/job-details-v1/${jobId}`} className="apply-btn text-center tran3s mt-2">APPLY</Link>
+                          <Link to={`/jobs/${jobId}`} className="apply-btn text-center tran3s mt-2">APPLY</Link>
                         </div>
                       </div>
                     </div>
@@ -323,6 +331,7 @@ const CompanyDetails = () => {
         </div>
       </section>
 
+      {!authState && (
       <section className="job-portal-intro">
         <div className="container">
           <div className="wrapper bottom-border pt-65 md-pt-50 pb-65 md-pb-50">
@@ -335,7 +344,7 @@ const CompanyDetails = () => {
               </div>
               <div className="col-lg-5">
                 <ul className="btn-group style-none d-flex flex-wrap justify-content-center justify-content-lg-end">
-                  <li className="me-2"><Link to="/job-list-v1" className="btn-three">Looking for job?</Link></li>
+                  <li className="me-2"><Link to="/jobs" className="btn-three">Looking for job?</Link></li>
                   <li className="ms-2"><Link to="/signup" className="btn-four">Post a job</Link></li>
                 </ul>
               </div>
@@ -343,6 +352,7 @@ const CompanyDetails = () => {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 };

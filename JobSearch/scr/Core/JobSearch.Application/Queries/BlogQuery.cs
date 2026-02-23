@@ -13,6 +13,7 @@ namespace JobSearch.Application.Queries
         string? Keyword,
         int? CategoryId,
         ICollection<long>? TagIds,
+        long? EmployerId,
         BlogSort? Sort=BlogSort.Newest,
         int page=1,
         int take=4

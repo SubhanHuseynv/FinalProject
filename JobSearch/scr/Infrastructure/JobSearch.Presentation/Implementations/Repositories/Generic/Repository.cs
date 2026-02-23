@@ -23,8 +23,6 @@ namespace JobSearch.Persistence.Implementations.Repository
             _dbset =_context.Set<T>();
         }
 
-
-        //includes basqa neler var idi : filter, sorting ,paging
         public async Task <IReadOnlyList<T>> GetAllAsync(
             List<Expression<Func<T, bool>>>? filters=null,
             Expression<Func<T, object>>? sort = null,
@@ -53,8 +51,6 @@ namespace JobSearch.Persistence.Implementations.Repository
                 }
 
             }
-            //mes: 3 e vurduqda 3*take gedecey qalanlar gelecey ama 
-            //skip 3 yazdiqda 3 de skip edir
 
             if(page >0 && take > 0)
             {
@@ -102,7 +98,6 @@ namespace JobSearch.Persistence.Implementations.Repository
         public void Update(T entity)
         {
             _dbset.Update(entity);
-            //_context.Update(entity);
         }
         public void Delete(T entity)
         {

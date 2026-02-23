@@ -3,10 +3,30 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
 
-const Layout = ({ children, footerVariant = 'full' }) => {
+const PAGES_WITH_DYNAMIC_DATA = [
+  '/',
+  '/jobs',
+  '/jobs/categories',
+  '/blog',
+  '/companies',
+  '/candidates',
+];
+
+const Layout = ({ children, footerVariant }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const lastPathRef = useRef(location.pathname);
+
+  const getFooterVariant = () => {
+    if (footerVariant !== undefined) return footerVariant;
+    const path = location.pathname;
+    if (PAGES_WITH_DYNAMIC_DATA.includes(path)) return 'full';
+    if ((path.startsWith('/jobs/') && path !== '/jobs/categories') ||
+        (path.startsWith('/candidates/') && path !== '/candidates') ||
+        (path.startsWith('/companies/') && path !== '/companies') ||
+        (path.startsWith('/blog/') && path !== '/blog')) return 'slim';
+    return 'none';
+  };
 
   useEffect(() => {
     if (location.state?.openLoginModal && typeof window !== 'undefined' && window.bootstrap?.Modal) {
@@ -27,7 +47,7 @@ const Layout = ({ children, footerVariant = 'full' }) => {
     if (typeof window !== 'undefined' && saved) {
       const top = parseInt(saved, 10) || 0;
       window.scrollTo({ top, left: 0, behavior: 'auto' });
-    } else if (typeof window !== 'undefined' && location.pathname === '/blog-v1') {
+    } else if (typeof window !== 'undefined' && location.pathname === '/blog') {
       const prevKey = 'scroll:' + lastPathRef.current;
       const prevTop = sessionStorage.getItem(prevKey);
       if (prevTop) {
@@ -53,7 +73,7 @@ const Layout = ({ children, footerVariant = 'full' }) => {
     <div className="main-page-wrapper">
       <Header />
       {children ? children : <Outlet />}
-      <Footer variant={footerVariant} />
+      {getFooterVariant() !== 'none' && <Footer variant={getFooterVariant()} />}
       <button className="scroll-top" type="button" onClick={handleScrollTop}>
         <i className="bi bi-arrow-up-short"></i>
       </button>

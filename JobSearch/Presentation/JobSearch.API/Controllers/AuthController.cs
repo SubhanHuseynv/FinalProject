@@ -42,7 +42,7 @@ namespace JobSearch.API.Controllers
         public async Task<IActionResult> Logout(LogoutDto logout)
         {
             await _service.LogoutAsync(logout);
-            return Ok();
+            return NoContent();
         }
 
         [HttpPost("Refresh")]
@@ -69,14 +69,14 @@ namespace JobSearch.API.Controllers
         public async Task<IActionResult> ForgotPassword(ForgotPasswordDto passwordDto)
         {
             await _service.ForgotPasswordAsync(passwordDto);
-            return Ok();
+            return NoContent();
         }
 
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword(ResetPasswordDto passwordDto)
         {
             await _service.ResetPassword(passwordDto);
-            return Ok();
+            return NoContent();
         }
     }
 }

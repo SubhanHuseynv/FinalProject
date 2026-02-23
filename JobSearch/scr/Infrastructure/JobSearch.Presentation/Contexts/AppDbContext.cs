@@ -1,4 +1,4 @@
-﻿using JobSearch.Domain.Entities;
+using JobSearch.Domain.Entities;
 using A = JobSearch.Domain.Entities.BlogPage;
 using JobSearch.Domain.Entities.common;
 using JobSearch.Persistence.Contexts.Common;
@@ -55,10 +55,8 @@ namespace JobSearch.Persistence.Contexts
         public DbSet<Category> Categories { get; set; }
         public DbSet<Skill> Skills { get; set; }
         public DbSet<JobSkill> JobSkills { get; set; }
-        //Location
         public DbSet<Country> Countries { get; set; }
         public DbSet<City> Cities { get; set; }
-        //BlogPage
         public DbSet<A.Blog> Blogs { get; set; }
         public DbSet<A.Category> BlogCategories { get; set; }
         public DbSet<A.Tag> Tags { get; set; }
@@ -67,6 +65,7 @@ namespace JobSearch.Persistence.Contexts
         public DbSet<EmployerUser> EmployerUsers { get; set; }
         public DbSet<CandidateUser> CandidateUsers { get; set; }
         public DbSet<CandidateJob> CandidateJobs { get; set; }
+        public DbSet<CandidateSavedJob> CandidateSavedJobs { get; set; }
         public DbSet<EmployerCandidate> EmployerCandidates { get; set; }
 
 

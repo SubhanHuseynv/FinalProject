@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.Interfaces.Repositories;
+using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
 using JobSearch.Persistence.Contexts;
@@ -8,11 +8,8 @@ using JobSearch.Persistence.Implementations.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using System.Threading.Tasks;
 using A =  JobSearch.Persistence.Implementations.Repositories.BlogPage;
 using AA = JobSearch.Application.Interfaces.Repositories.BlogPage;
 using B = JobSearch.Persistence.Implementations.Services.BlogPage;
@@ -104,6 +101,13 @@ namespace JobSearch.Persistence
             services.AddScoped<IUserProfileService, UserProfileService>();
 
             services.AddScoped<ICandidateService, CandidateService>();
+            services.AddScoped<ICandidateJobRepository, CandidateJobRepository>();
+            services.AddScoped<IJobApplicationService, JobApplicationService>();
+            services.AddScoped<ICandidateSavedJobRepository, CandidateSavedJobRepository>();
+            services.AddScoped<ISavedJobService, SavedJobService>();
+            
+            services.AddScoped<IEmployerCandidateRepository, EmployerCandidateRepository>();
+            services.AddScoped<ISavedCandidateService, SavedCandidateService>();
 
             return services;
         }

@@ -1,4 +1,4 @@
-﻿using JobSearch.Domain.Entities.Resume;
+using JobSearch.Domain.Entities.Resume;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,13 +14,4 @@ namespace JobSearch.Application.DTOs.Education
         string? Description,
         long SchoolId,
         long ResumeId);
-    
 }
-//public string? Degree { get; set; }
-//public string Field { get; set; }
-//public DateTime StartDate { get; set; }
-//public DateTime EndDate { get; set; }
-//public string? Description { get; set; }
-////relations
-//public long SchoolId { get; set; }
-//public School School { get; set; }

@@ -22,7 +22,7 @@ namespace JobSearch.Persistence.Implementations.Services
             _mapper = mapper;
         }
 
-        public async Task<IReadOnlyList<GetCandidateItemDto>> GetAllAsync(CandidateQuery query)
+        public async Task<GetCandidatesResponseDto> GetAllAsync(CandidateQuery query)
         {
             var filters = new List<Expression<Func<CandidateUser, bool>>>();
             if(query.Keyword is not null)
@@ -52,7 +52,7 @@ namespace JobSearch.Persistence.Implementations.Services
             }
 
             Expression<Func<CandidateUser, object>> sort = c => c.CreatedAt;
-            bool isDesc = false;
+            bool isDesc = true;
             switch (query.sort)
             {
                 case CandidateSort.HighSalary:
@@ -79,7 +79,10 @@ namespace JobSearch.Persistence.Implementations.Services
                 filters:filters,
                 includes: [ nameof(CandidateUser.AppUser), "City.Country", "CandidateSkills.Skill"]
             );
-            return _mapper.Map<IReadOnlyList<GetCandidateItemDto>>(candidateUsers);
+            int totalCount = await _repository.GetCountAsync(filters);
+            return new GetCandidatesResponseDto(
+                _mapper.Map<IReadOnlyList<GetCandidateItemDto>>(candidateUsers),
+                totalCount);
         }
 
         public async Task<GetCandidateDto> GetByIdAsync(long id)

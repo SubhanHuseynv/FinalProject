@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using JobSearch.Application.DTOs.UserManager;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
@@ -7,11 +7,6 @@ using JobSearch.Persistence.Contexts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-
-
-//UserManager de esasen admin in idaresi ucun yaradiliib, ve burda cox funksianalliq yoxdur sade
-//sadece butun  userleri gore biler ve onlarin username,name ve surname, rollarin deyismek 
-//bacariqlarina malikdri.
 namespace JobSearch.Persistence.Implementations.Services
 {
     internal class UserManager : IUserManager
@@ -87,8 +82,6 @@ namespace JobSearch.Persistence.Implementations.Services
 
             var roles = await _userManager.GetRolesAsync(user);
             var dRoles = roles.Except(userDto.Roles);
-            //usermanagerde olan except methodu ile ondan ozge olanlari tapdiq 
-            //daha sonra ise onlari uygun userden remove etdik
             await _userManager.RemoveFromRolesAsync(user, dRoles);
             await _userManager.SetUserNameAsync(user, userDto.Username);
             
@@ -116,4 +109,3 @@ namespace JobSearch.Persistence.Implementations.Services
         }
     }
 }
-//bizde hemde isblock - u isdeleted kimi de ede bilerik.

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Layout from '../components/Layout';
+import { authFetch } from '../api/api';
+import { getProfileIdsFromToken, isAuthenticated } from '../api/authService';
 
 const API_BASE = 'http://localhost:5183';
 const CANDIDATE_IMAGE_BASE = `${API_BASE}/assets/images/profile/`;
@@ -12,22 +13,19 @@ const SORT_LOW_SALARY = 3;
 
 const CandidatesV1 = () => {
   const navigate = useNavigate();
+  const [authState, setAuthState] = useState(isAuthenticated());
   const [candidates, setCandidates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCandidates, setTotalCandidates] = useState(0);
   const [sort, setSort] = useState(SORT_NEWEST);
-  const itemsPerPage = 20;
-
-  // Form state (user edits, applied only on Apply Filter)
+  const itemsPerPage = 18;
   const [keyword, setKeyword] = useState('');
   const [skillIds, setSkillIds] = useState([]);
   const [cityId, setCityId] = useState('');
   const [countryId, setCountryId] = useState('');
   const [minExpectedSalary, setMinExpectedSalary] = useState(0);
   const [maxExpectedSalary, setMaxExpectedSalary] = useState(20000);
-
-  // Applied filters (sent to API - updated only on Apply Filter)
   const [appliedFilters, setAppliedFilters] = useState({
     keyword: '',
     skillIds: [],
@@ -40,13 +38,14 @@ const CandidatesV1 = () => {
   const SALARY_MIN = 0;
   const SALARY_MAX = 20000;
   const SALARY_STEP = 1000;
-
-  // Options for filter dropdowns
   const [skills, setSkills] = useState([]);
   const [skillsLoading, setSkillsLoading] = useState(true);
   const [skillsError, setSkillsError] = useState(null);
   const [cities, setCities] = useState([]);
   const [countries, setCountries] = useState([]);
+  const [savedCandidateIds, setSavedCandidateIds] = useState(new Set());
+  const [savingCandidateId, setSavingCandidateId] = useState(null);
+  const [saveError, setSaveError] = useState('');
 
   const openLoginModal = () => {
     if (typeof window === 'undefined') return false;
@@ -70,7 +69,23 @@ const CandidatesV1 = () => {
     }
   };
 
-  // Fetch skills and countries once
+  const { employerId } = getProfileIdsFromToken();
+
+  const fetchSavedCandidates = useCallback(async () => {
+    if (!employerId) return;
+
+    try {
+      const res = await authFetch(`/SavedCandidates/${employerId}`, {}, { logoutOnAuthFailure: false });
+      if (!res.ok) return;
+
+      const data = await res.json();
+      if (!Array.isArray(data)) return;
+
+      setSavedCandidateIds(new Set(data.map((item) => item.candidateId)));
+    } catch {
+    }
+  }, [employerId]);
+
   useEffect(() => {
     const fetchOptions = async () => {
       setSkillsLoading(true);
@@ -99,7 +114,6 @@ const CandidatesV1 = () => {
     fetchOptions();
   }, []);
 
-  // Fetch cities from backend (filtered by countryId)
   useEffect(() => {
     const fetchCities = async () => {
       try {
@@ -119,7 +133,7 @@ const CandidatesV1 = () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
-      params.append('page', currentPage - 1); // backend 0-based
+      params.append('page', currentPage); // backend 1-based
       params.append('take', itemsPerPage);
       params.append('sort', sort);
       if (appliedFilters.keyword?.trim()) params.append('Keyword', appliedFilters.keyword.trim());
@@ -132,7 +146,10 @@ const CandidatesV1 = () => {
       const response = await fetch(`${API_BASE}/Candidates?${params.toString()}`);
       if (response.ok) {
         const data = await response.json();
-        if (Array.isArray(data)) {
+        if (data && data.items) {
+          setCandidates(data.items);
+          setTotalCandidates(data.totalCount ?? 0);
+        } else if (Array.isArray(data)) {
           setCandidates(data);
           setTotalCandidates(data.length);
         } else {
@@ -155,6 +172,73 @@ const CandidatesV1 = () => {
   useEffect(() => {
     fetchCandidates();
   }, [fetchCandidates]);
+
+  useEffect(() => {
+    fetchSavedCandidates();
+  }, [fetchSavedCandidates]);
+
+  useEffect(() => {
+    const onAuthChange = () => setAuthState(isAuthenticated());
+    window.addEventListener('auth-change', onAuthChange);
+    return () => window.removeEventListener('auth-change', onAuthChange);
+  }, []);
+
+  const handleSaveCandidate = async (e, candidateId) => {
+    const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+    if (!isAuthenticated) {
+      handleRequireAuth(e);
+      return;
+    }
+
+    e.preventDefault();
+    setSaveError('');
+
+    if (!employerId) {
+      setSaveError('Employer id not found. Please log in again.');
+      return;
+    }
+
+    const isSaved = savedCandidateIds.has(candidateId);
+
+    try {
+      setSavingCandidateId(candidateId);
+      const res = await authFetch(
+        `/SavedCandidates/${employerId}/${candidateId}`,
+        { method: isSaved ? 'DELETE' : 'POST' },
+        { logoutOnAuthFailure: false }
+      );
+
+      if (!res.ok) {
+        const text = await res.text();
+        let parsed = null;
+        try {
+          parsed = text ? JSON.parse(text) : null;
+        } catch {
+          parsed = null;
+        }
+        throw new Error(
+          parsed?.messages ||
+          parsed?.message ||
+          (isSaved ? 'Failed to remove saved candidate.' : 'Failed to save candidate.')
+        );
+      }
+
+      setSavedCandidateIds((prev) => {
+        const next = new Set(prev);
+        if (isSaved) next.delete(candidateId);
+        else next.add(candidateId);
+        return next;
+      });
+    } catch (error) {
+      setSaveError(
+        error instanceof Error
+          ? error.message
+          : (isSaved ? 'Failed to remove saved candidate.' : 'Failed to save candidate.')
+      );
+    } finally {
+      setSavingCandidateId(null);
+    }
+  };
 
   const handleSortChange = (e) => {
     setSort(Number(e.target.value));
@@ -225,7 +309,7 @@ const CandidatesV1 = () => {
   const endIndex = Math.min(currentPage * itemsPerPage, totalCandidates);
 
   return (
-    <Layout>
+    <>
       <div className="inner-banner-one position-relative">
         <div className="container">
           <div className="position-relative">
@@ -422,6 +506,11 @@ const CandidatesV1 = () => {
                     <button className="style-changer-btn text-center rounded-circle tran3s ms-2 grid-btn" title="Active Grid"><i className="bi bi-grid"></i></button>
                   </div>
                 </div>
+                {saveError && (
+                  <div className="alert alert-danger py-2" role="alert">
+                    {saveError}
+                  </div>
+                )}
 
                 <div className="accordion-box grid-style show">
                   {loading ? (
@@ -440,10 +529,19 @@ const CandidatesV1 = () => {
                       {candidates.map((candidate) => (
                         <div key={candidate.id} className="col-xxl-4 col-sm-6 d-flex">
                           <div className="candidate-profile-card fixed-size-card text-center grid-layout mb-25" style={{ display: 'flex', flexDirection: 'column' }}>
-                            <a href="#" className="save-btn tran3s" onClick={(e) => { e.preventDefault(); handleRequireAuth(e); }} aria-label="Save candidate"><i className="bi bi-heart"></i></a>
+                            <a
+                              href="#"
+                              className={`save-btn tran3s ${savedCandidateIds.has(candidate.id) ? 'text-danger' : ''}`}
+                              onClick={(e) => handleSaveCandidate(e, candidate.id)}
+                              aria-label="Save candidate"
+                              title={savedCandidateIds.has(candidate.id) ? 'Saved' : 'Save candidate'}
+                            >
+                              <i className={`bi ${savedCandidateIds.has(candidate.id) ? 'bi-heart-fill' : 'bi-heart'}`}></i>
+                              {savingCandidateId === candidate.id && <span className="ms-1 spinner-border spinner-border-sm" role="status"></span>}
+                            </a>
                             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
                             <div className="cadidate-avatar candidate-avatar-elegant position-relative d-block m-auto flex-shrink-0">
-                              <Link to={`/candidate-profile-v1/${candidate.id}`} className="candidate-avatar-link d-inline-block">
+                              <Link to={`/candidates/${candidate.id}`} className="candidate-avatar-link d-inline-block">
                                 <img 
                                   src={getImageUrl(candidate.profile)} 
                                   alt={`${candidate.name} ${candidate.surname}`} 
@@ -453,7 +551,7 @@ const CandidatesV1 = () => {
                               </Link>
                             </div>
                             <h4 className="candidate-name mt-15 mb-0">
-                              <Link to={`/candidate-profile-v1/${candidate.id}`} className="tran3s" title={`${candidate.name || ''} ${candidate.surname || ''}`.trim()}>
+                              <Link to={`/candidates/${candidate.id}`} className="tran3s" title={`${candidate.name || ''} ${candidate.surname || ''}`.trim()}>
                                 {candidate.name} {candidate.surname}
                               </Link>
                             </h4>
@@ -487,10 +585,10 @@ const CandidatesV1 = () => {
                             <div style={{ marginTop: 'auto' }}>
                             <div className="row gx-2 pt-25 sm-pt-10">
                               <div className="col-md-6">
-                                <Link to={`/candidate-profile-v1/${candidate.id}`} className="profile-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>View Profile</Link>
+                                <Link to={`/candidates/${candidate.id}`} className="profile-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>View Profile</Link>
                               </div>
                               <div className="col-md-6">
-                                <Link to={`/candidate-profile-v1/${candidate.id}`} className="msg-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>Message</Link>
+                                <Link to={`/candidates/${candidate.id}`} className="msg-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>Message</Link>
                               </div>
                             </div>
                             </div>
@@ -554,6 +652,7 @@ const CandidatesV1 = () => {
         </div>
       </section>
 
+      {!authState && (
       <section className="job-portal-intro">
         <div className="container">
           <div className="wrapper bottom-border top-border pt-65 md-pt-50 pb-65 md-pb-50">
@@ -566,7 +665,7 @@ const CandidatesV1 = () => {
               </div>
               <div className="col-lg-5">
                 <ul className="btn-group style-none d-flex flex-wrap justify-content-center justify-content-lg-end">
-                  <li className="me-2"><Link to="/job-list-v1" className="btn-three">Looking for job?</Link></li>
+                  <li className="me-2"><Link to="/jobs" className="btn-three">Looking for job?</Link></li>
                   <li className="ms-2"><Link to="/signup" className="btn-four">Post a job</Link></li>
                 </ul>
               </div>
@@ -574,7 +673,8 @@ const CandidatesV1 = () => {
           </div>
         </div>
       </section>
-    </Layout>
+      )}
+    </>
   );
 };
 

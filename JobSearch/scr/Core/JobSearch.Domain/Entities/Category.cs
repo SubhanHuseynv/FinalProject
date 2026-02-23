@@ -1,4 +1,4 @@
-﻿using JobSearch.Domain.Entities.common;
+using JobSearch.Domain.Entities.common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +9,6 @@ namespace JobSearch.Domain.Entities
 {
     public class Category:BaseNameable
     {
-        //relations
         public ICollection<Job> Jobs {  get; set; }
         public string Image { get; set; }
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-
+import { isAuthenticated } from '../api/authService';
 
 const API_BASE = 'http://localhost:5183';
 // Backend BlogSort: 0 = Newest (yeni əvvəl), 1 = Oldest (köhnə əvvəl)
@@ -8,18 +8,15 @@ const SORT_NEWEST_FIRST = 0;
 
 const BlogV1 = () => {
   const [searchParams] = useSearchParams();
+  const [authState, setAuthState] = useState(isAuthenticated());
   const [blogs, setBlogs] = useState([]);
   const [recentBlogs, setRecentBlogs] = useState([]);
   const [categories, setCategories] = useState([]);
   const [tags, setTags] = useState([]); 
   const [loading, setLoading] = useState(true);
-  
-  // Pagination State
   const [totalBlogsCount, setTotalBlogsCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 4;
-
-  // Filter State – URL-dən categoryId oxunur
   const [selectedCategory, setSelectedCategory] = useState(() => {
     const id = searchParams.get('categoryId');
     return id ? Number(id) : null;
@@ -27,15 +24,13 @@ const BlogV1 = () => {
   const [selectedTags, setSelectedTags] = useState([]); 
   const [searchTerm, setSearchTerm] = useState("");
 
-  const [error, setError] = useState(null); 
+  const [error, setError] = useState(null);
 
-  // URL-də categoryId dəyişəndə filteri sinxronlaşdır
   useEffect(() => {
     const id = searchParams.get('categoryId');
     setSelectedCategory(id ? Number(id) : null);
   }, [searchParams]);
 
-  // En yeni 3 blog (sidebar Recent News üçün, filtersiz)
   useEffect(() => {
     const fetchRecentBlogs = async () => {
       try {
@@ -52,7 +47,6 @@ const BlogV1 = () => {
     fetchRecentBlogs();
   }, []);
 
-  // Function to fetch filters (Categories & Tags) - Runs once
   useEffect(() => {
     const fetchFilters = async () => {
         try {
@@ -62,8 +56,6 @@ const BlogV1 = () => {
             ]);
 
             if (!categoriesRes.ok) throw new Error("Failed to fetch categories");
-            // Tags might fail gracefully
-            
             const categoriesData = await categoriesRes.json();
             const tagsData = tagsRes.ok ? await tagsRes.json() : [];
 
@@ -72,13 +64,17 @@ const BlogV1 = () => {
 
         } catch (err) {
             console.error("Error fetching filters:", err);
-            // setError(err.message); // Don't block main content if filters fail
         }
     };
     fetchFilters();
   }, []);
 
-  // Function to fetch Blogs based on current state
+  useEffect(() => {
+    const onAuthChange = () => setAuthState(isAuthenticated());
+    window.addEventListener('auth-change', onAuthChange);
+    return () => window.removeEventListener('auth-change', onAuthChange);
+  }, []);
+
   const fetchBlogs = async (page, resetList = false) => {
     setLoading(true);
     try {
@@ -102,7 +98,6 @@ const BlogV1 = () => {
             setBlogs(data.items);
         } else {
             setBlogs(prev => {
-                // Avoid duplicates if any
                 const newItems = data.items.filter(item => !prev.some(p => p.id === item.id));
                 return [...prev, ...newItems];
             });
@@ -117,13 +112,9 @@ const BlogV1 = () => {
     }
   };
 
-  // 1. When Filters Change -> Reset to Page 1 and Replace List
   useEffect(() => {
-    // Debounce search term if needed, but for now simple effect
     setCurrentPage(1);
     fetchBlogs(1, true);
-    
-    // Scroll to top with delay to ensure it triggers after DOM updates
     setTimeout(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 100);
@@ -131,7 +122,6 @@ const BlogV1 = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCategory, selectedTags, searchTerm]);
 
-  // 2. When Page Changes (Load More) -> Append List
   useEffect(() => {
     if (currentPage > 1) {
         fetchBlogs(currentPage, false);
@@ -141,9 +131,6 @@ const BlogV1 = () => {
 
 
   const toggleTag = (tagId) => {
-    // If selecting a tag, we keep multi-select logic.
-    // Also clear category if user wants "only that tag" logic, or keep it mixed.
-    // Based on user intent "click ledikde yalniz o olan taglar acilsin", let's clear category.
     if (selectedCategory) setSelectedCategory(null);
 
     setSelectedTags(prev => {
@@ -161,11 +148,8 @@ const BlogV1 = () => {
 
   const handleSearchSubmit = (e) => {
       e.preventDefault();
-      // Search is already triggered by useEffect on searchTerm, 
-      // but preventing default form submission is good.
   }
 
-  // Infinite Scroll Logic
   useEffect(() => {
     let isThrottled = false;
     const handleScroll = () => {
@@ -175,11 +159,7 @@ const BlogV1 = () => {
       const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
       const clientHeight = document.documentElement.clientHeight || window.innerHeight;
 
-      // Check if near bottom
-      if (scrollTop + clientHeight >= scrollHeight - 200) { 
-        // Trigger load more ONLY if:
-        // 1. Not currently loading
-        // 2. We haven't loaded all items yet
+      if (scrollTop + clientHeight >= scrollHeight - 200) {
         if (!loading && blogs.length < totalBlogsCount) {
              console.log("Loading more...");
              isThrottled = true;
@@ -190,8 +170,7 @@ const BlogV1 = () => {
     };
 
     window.addEventListener('scroll', handleScroll);
-    
-    // Restore scroll position logic if needed (simplified here)
+
     if (typeof window !== 'undefined') {
         const saved = sessionStorage.getItem('blogV1ScrollTop');
         if (saved) {
@@ -265,12 +244,11 @@ const BlogV1 = () => {
             <div className="col-xxl-11 m-auto">
               <div className="row">
                 <div className="col-lg-8">
-                  {/* Blog List */}
                   {blogs.length > 0 ? (
                     blogs.map((blog) => (
                       <article className="blog-meta-two mb-75 lg-mb-40" key={blog.id}>
                         <figure className="post-img m0 rounded-3 overflow-hidden" style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}>
-                          <Link to={`/blog-details/${blog.id}`} className="w-100 d-block">
+                          <Link to={`/blog/${blog.id}`} className="w-100 d-block">
                             <img 
                               src={blog.image ? `http://localhost:5183/assets/images/blog/${blog.image}` : "/images/blog/blog_img_11.jpg"} 
                               alt={blog.name || 'Blog'} 
@@ -279,7 +257,7 @@ const BlogV1 = () => {
                               onError={(e) => { e.target.src = "/images/blog/blog_img_11.jpg"; }} 
                             />
                           </Link>
-                          <Link to={`/blog-details/${blog.id}`} className="tags color-two fw-500" style={{ fontSize: '14px' }}>
+                          <Link to={`/blog/${blog.id}`} className="tags color-two fw-500" style={{ fontSize: '14px' }}>
                              {blog.getCategory ? blog.getCategory.name : 'General'}
                           </Link>
                         </figure>
@@ -287,8 +265,8 @@ const BlogV1 = () => {
                           <div className="date" style={{ fontSize: '14px', color: '#6b7280' }}>
                             <span className="fw-500 text-dark" style={{ fontSize: '18px' }}>Featured -</span> <span style={{ fontSize: '21px' }}>{new Date(blog.createdAt).toDateString()}</span>
                           </div>
-                          <Link to={`/blog-details/${blog.id}`}><h4 className="tran3s blog-title" style={{ fontSize: '1.35rem', fontWeight: 600, color: '#111827' }}>{blog.name}</h4></Link>
-                          <Link to={`/blog-details/${blog.id}`} className="continue-btn tran3s d-flex align-items-center" style={{ fontSize: '15px', color: '#059669' }}>
+                          <Link to={`/blog/${blog.id}`}><h4 className="tran3s blog-title" style={{ fontSize: '1.35rem', fontWeight: 600, color: '#111827' }}>{blog.name}</h4></Link>
+                          <Link to={`/blog/${blog.id}`} className="continue-btn tran3s d-flex align-items-center" style={{ fontSize: '15px', color: '#059669' }}>
                             <span className="fw-500 me-2">Continue Reading</span>
                             <i className="bi bi-arrow-right"></i>
                           </Link>
@@ -334,14 +312,13 @@ const BlogV1 = () => {
                       <button style={{ color: '#059669' }}><i className="bi bi-search"></i></button>
                     </form>
 
-                    {/* Categories – API-dan name və blogCount */}
                     <div className="category-list mb-60 lg-mb-40">
                       <h3 className="sidebar-title mb-2" style={{ fontSize: '1.1rem', fontWeight: 600, color: '#0f766e' }}>Category</h3>
                       <div className="mb-3" style={{ width: '100%', borderBottom: '2px solid rgba(16, 185, 129, 0.3)', height: 0 }} aria-hidden="true" />
                       <ul className="style-none ps-0 mb-0">
                         <li>
                           <Link
-                            to="/blog-v1"
+                            to="/blog"
                             className={!selectedCategory && selectedTags.length === 0 ? "active-category" : ""}
                             style={{ color: !selectedCategory && selectedTags.length === 0 ? '#059669' : '#374151', fontWeight: !selectedCategory && selectedTags.length === 0 ? 600 : 'normal' }}
                             onClick={() => setSelectedTags([])}
@@ -352,7 +329,7 @@ const BlogV1 = () => {
                         {categories.map((category) => (
                           <li key={category.id}>
                             <Link
-                              to={`/blog-v1?categoryId=${category.id}`}
+                              to={`/blog?categoryId=${category.id}`}
                               className={selectedCategory === category.id ? "active-category" : ""}
                               style={{ fontWeight: selectedCategory === category.id ? 600 : 'normal', color: selectedCategory === category.id ? '#059669' : '#374151' }}
                               onClick={() => setSelectedTags([])}
@@ -363,8 +340,7 @@ const BlogV1 = () => {
                         ))}
                       </ul>
                     </div>
-                    
-                    {/* Recent News – ən yeni 3 blog */}
+
                     <div className="sidebar-recent-news mb-60 lg-mb-40">
                       <h4 className="sidebar-title" style={{ fontSize: '1.1rem', fontWeight: 600, color: '#0f766e' }}>Recent News</h4>
                       {recentBlogs.length > 0 ? recentBlogs.map((blog) => (
@@ -378,7 +354,7 @@ const BlogV1 = () => {
                             />
                           </div>
                           <div className="post ps-4">
-                            <h4 className="mb-5" style={{ fontSize: '1rem' }}><Link to={`/blog-details/${blog.id}`} className="title tran3s" style={{ color: '#111827' }}>{blog.name}</Link></h4>
+                            <h4 className="mb-5" style={{ fontSize: '1rem' }}><Link to={`/blog/${blog.id}`} className="title tran3s" style={{ color: '#111827' }}>{blog.name}</Link></h4>
                             <div className="date" style={{ fontSize: '13px', color: '#6b7280' }}>{new Date(blog.createdAt).toDateString()}</div>
                           </div>
                         </div>
@@ -422,6 +398,7 @@ const BlogV1 = () => {
         </div>
       </section>
 
+      {!authState && (
       <section className="job-portal-intro">
         <div className="container">
           <div className="wrapper bottom-border top-border pt-65 md-pt-50 pb-65 md-pb-50">
@@ -434,14 +411,15 @@ const BlogV1 = () => {
               </div>
               <div className="col-lg-5">
                 <ul className="btn-group style-none d-flex flex-wrap justify-content-center justify-content-lg-end">
-                  <li className="me-2"><Link to="/job-grid-v3" className="btn-three">Looking for job?</Link></li>
-                  <li className="ms-2"><a href="#" className="btn-four" data-bs-toggle="modal" data-bs-target="#loginModal">Upload Cv</a></li>
+                  <li className="me-2"><Link to="/jobs" className="btn-three">Looking for job?</Link></li>
+                  <li className="ms-2"><Link to="/signup" className="btn-four">Post a job</Link></li>
                 </ul>
               </div>
             </div>
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 };

@@ -9,6 +9,7 @@ namespace JobSearch.API.Controllers
 {
     [Route("[controller]/profile")]
     [ApiController]
+    [Authorize(Roles = "Employer")]
     public class EmployerController : ControllerBase
     {
         private readonly IEmployerProfileService _service;

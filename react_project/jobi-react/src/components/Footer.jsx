@@ -5,21 +5,7 @@ const Footer = ({ variant = 'full' }) => {
   const bottomFooterContent = (
     <div className="container-fluid footer-bottom-inner" style={{ maxWidth: '1800px' }}>
       <div className="row align-items-center ps-xxl-5 ps-xl-4 pe-xxl-5 pe-xl-4">
-        <div className="col-lg-4 order-lg-3 mb-15 mb-lg-0">
-          <ul className="style-none d-flex order-lg-last justify-content-center justify-content-lg-end social-icon">
-            <li><a href="#" aria-label="WhatsApp"><i className="bi bi-whatsapp"></i></a></li>
-            <li><a href="#" aria-label="LinkedIn"><i className="bi bi-linkedin"></i></a></li>
-            <li><a href="#" aria-label="Twitter"><i className="bi bi-twitter-x"></i></a></li>
-            <li><a href="#" aria-label="Instagram"><i className="bi bi-instagram"></i></a></li>
-          </ul>
-        </div>
-        <div className="col-lg-4 order-lg-1 mb-15 mb-lg-0">
-          <ul className="d-flex style-none bottom-nav justify-content-center justify-content-lg-start flex-wrap">
-            <li><Link to="/contact">Privacy & Terms</Link></li>
-            <li><Link to="/contact">Contact Us</Link></li>
-          </ul>
-        </div>
-        <div className="col-lg-4 order-lg-2">
+        <div className="col-12">
           <p className="text-center mb-0">© {new Date().getFullYear()} Jobi. All rights reserved.</p>
         </div>
       </div>
@@ -30,6 +16,31 @@ const Footer = ({ variant = 'full' }) => {
     return <div className="bottom-footer">{bottomFooterContent}</div>;
   }
 
+  if (variant === 'slim') {
+    return (
+      <footer className="footer-one footer-slim" style={{ padding: '40px 0 24px', background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)' }}>
+        <div className="container" style={{ maxWidth: '600px' }}>
+          <div className="text-center mb-4">
+            <h6 className="mb-2" style={{ fontSize: '15px', fontWeight: 600, color: '#334155' }}>Newsletter</h6>
+            <p className="mb-3" style={{ fontSize: '14px', color: '#64748b' }}>Get job alerts and updates.</p>
+            <form className="footer-newsletter-form d-flex gap-2 justify-content-center flex-wrap" onSubmit={(e) => e.preventDefault()} style={{ maxWidth: '400px', margin: '0 auto' }}>
+              <input type="email" placeholder="Enter your email" required style={{ flex: '1', minWidth: '200px', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0' }} />
+              <button type="submit" style={{ padding: '10px 20px', borderRadius: '8px', background: '#059669', color: '#fff', border: 'none', fontWeight: 500 }}>Subscribe</button>
+            </form>
+          </div>
+          <div className="footer-divider" style={{ margin: '24px 0', borderTop: '1px solid #e2e8f0' }}></div>
+          <div className="text-center" style={{ fontSize: '13px', color: '#64748b' }}>
+            © {new Date().getFullYear()} Jobi. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
+  if (variant === 'none') {
+    return null;
+  }
+
   return (
     <footer className="footer-one footer-elegant">
       <div className="container-fluid" style={{ maxWidth: '1800px' }}>
@@ -37,39 +48,23 @@ const Footer = ({ variant = 'full' }) => {
           <div className="row g-4">
             <div className="col-lg-2 col-md-3 footer-intro mb-20 mb-md-0">
               <div className="logo mb-20">
-                <Link to="/job-grid-v3" className="d-inline-block">
+                <Link to="/jobs" className="d-inline-block">
                   <img src="/images/logo/logo_03.png" alt="Jobi" className="footer-logo-img" />
                 </Link>
               </div>
               <p className="footer-tagline mb-0">Find your dream job or top talent.</p>
               <img src="/images/shape/shape_28.svg" alt="" className="lazy-img mt-60 sm-mt-30 sm-mb-20 d-none d-md-block footer-shape" />
             </div>
-            <div className="col-lg-2 col-md-3 col-sm-4 mb-20 mb-md-0">
-              <h5 className="footer-title">Services</h5>
+            <div className="col-lg-3 col-md-4 mb-20 mb-md-0">
+              <h5 className="footer-title">Explore</h5>
               <ul className="footer-nav-link style-none">
-                <li><Link to="/job-grid-v3">Browse Jobs</Link></li>
-                <li><Link to="/company-v2">Companies</Link></li>
-                <li><Link to="/candidates-v1">Candidates</Link></li>
+                <li><Link to="/jobs">Jobs</Link></li>
+                <li><Link to="/companies">Companies</Link></li>
+                <li><Link to="/candidates">Candidates</Link></li>
+                <li><Link to="/blog">Blog</Link></li>
               </ul>
             </div>
-            <div className="col-lg-2 col-md-3 col-sm-4 mb-20 mb-md-0">
-              <h5 className="footer-title">Company</h5>
-              <ul className="footer-nav-link style-none">
-                <li><Link to="/about-us">About us</Link></li>
-                <li><Link to="/blog-v1">Blog</Link></li>
-                <li><Link to="/faq">FAQ</Link></li>
-                <li><Link to="/contact">Contact</Link></li>
-              </ul>
-            </div>
-            <div className="col-lg-2 col-md-3 col-sm-4 mb-20 mb-md-0">
-              <h5 className="footer-title">Support</h5>
-              <ul className="footer-nav-link style-none">
-                <li><Link to="/contact">Terms of use</Link></li>
-                <li><Link to="/contact">Privacy</Link></li>
-                <li><Link to="/contact">Cookie policy</Link></li>
-              </ul>
-            </div>
-            <div className="col-lg-4 mb-20 mb-md-0 footer-newsletter">
+            <div className="col-lg-5 col-md-6 mb-20 mb-md-0 footer-newsletter">
               <h5 className="footer-title">Newsletter</h5>
               <p className="footer-newsletter-desc mb-3">Get job alerts and updates.</p>
               <form className="footer-newsletter-form" onSubmit={(e) => e.preventDefault()}>

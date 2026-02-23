@@ -331,6 +331,11 @@
         "IsRequired": false
       },
       {
+        "Name": "EmployerId",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
         "Name": "Sort",
         "Type": "System.String",
         "IsRequired": false
@@ -451,6 +456,11 @@
       {
         "Name": "Additional",
         "Type": "System.Collections.Generic.List\u00601[[Microsoft.AspNetCore.Http.IFormFile, Microsoft.AspNetCore.Http.Features, Version=8.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "RemoveImageNames",
+        "Type": "System.Collections.Generic.ICollection\u00601[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
         "IsRequired": false
       },
       {
@@ -1378,6 +1388,95 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "JobSearch.API.Controllers.JobApplicationsController",
+    "Method": "Post",
+    "RelativePath": "JobApplications/{candidateId}/{jobId}",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "candidateId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      },
+      {
+        "Name": "jobId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.JobApplicationsController",
+    "Method": "Delete",
+    "RelativePath": "JobApplications/{candidateId}/{jobId}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "candidateId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      },
+      {
+        "Name": "jobId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.JobApplicationsController",
+    "Method": "GetAllByEmployer",
+    "RelativePath": "JobApplications/employer/{employerId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "employerId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      },
+      {
+        "Name": "jobId",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.JobApplicationsController",
+    "Method": "DeleteByEmployer",
+    "RelativePath": "JobApplications/employer/{employerId}/{candidateId}/{jobId}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "employerId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      },
+      {
+        "Name": "candidateId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      },
+      {
+        "Name": "jobId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "JobSearch.API.Controllers.JobsController",
     "Method": "Get",
     "RelativePath": "Jobs",
@@ -1549,6 +1648,122 @@
       {
         "Name": "resumeDto",
         "Type": "JobSearch.Application.DTOs.Resume.PutResumeDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.SavedCandidatesController",
+    "Method": "GetAll",
+    "RelativePath": "SavedCandidates/{employerId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "employerId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.SavedCandidatesController",
+    "Method": "Post",
+    "RelativePath": "SavedCandidates/{employerId}/{candidateId}",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "employerId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      },
+      {
+        "Name": "candidateId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.SavedCandidatesController",
+    "Method": "Delete",
+    "RelativePath": "SavedCandidates/{employerId}/{candidateId}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "employerId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      },
+      {
+        "Name": "candidateId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.SavedJobsController",
+    "Method": "GetAll",
+    "RelativePath": "SavedJobs/{candidateId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "candidateId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.SavedJobsController",
+    "Method": "Post",
+    "RelativePath": "SavedJobs/{candidateId}/{jobId}",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "candidateId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      },
+      {
+        "Name": "jobId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.SavedJobsController",
+    "Method": "Delete",
+    "RelativePath": "SavedJobs/{candidateId}/{jobId}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "candidateId",
+        "Type": "System.Int64",
+        "IsRequired": true
+      },
+      {
+        "Name": "jobId",
+        "Type": "System.Int64",
         "IsRequired": true
       }
     ],
@@ -1728,6 +1943,22 @@
       {
         "Name": "id",
         "Type": "System.Int64",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "JobSearch.API.Controllers.UserController",
+    "Method": "Delete",
+    "RelativePath": "User",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "profileDto",
+        "Type": "JobSearch.Application.DTOs.UserProfile.DeleteUserProfileDto",
         "IsRequired": true
       }
     ],

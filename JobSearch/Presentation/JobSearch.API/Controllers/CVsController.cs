@@ -1,6 +1,7 @@
-﻿using JobSearch.Application.DTOs.CV;
+using JobSearch.Application.DTOs.CV;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Application.Queries;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,6 +9,7 @@ namespace JobSearch.API.Controllers
 {
     [Route("[controller]")]
     [ApiController]
+    [Authorize(Roles = "Candidate")]
     public class CVsController : ControllerBase
     {
         private readonly ICVService _service;

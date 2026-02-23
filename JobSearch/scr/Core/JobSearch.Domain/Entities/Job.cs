@@ -1,4 +1,4 @@
-﻿using JobSearch.Domain.Entities.common;
+using JobSearch.Domain.Entities.common;
 using JobSearch.Domain.Enums;
 using System;
 using System.Collections.Generic;
@@ -23,7 +23,6 @@ namespace JobSearch.Domain.Entities
         public List<string> RequiredSkills { get; set; }
         public List<string> Benefits { get; set; }
 
-
         //relations
         public long CategoryId { get; set; }
         public Category Category { get; set; }
@@ -34,6 +33,7 @@ namespace JobSearch.Domain.Entities
         
 
         public ICollection<CandidateJob> CandidateJob { get; set; }
+        public ICollection<CandidateSavedJob> CandidateSavedJobs { get; set; }
 
     }
 }

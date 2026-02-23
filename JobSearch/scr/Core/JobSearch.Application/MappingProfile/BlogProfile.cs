@@ -27,8 +27,13 @@ namespace JobSearch.Application.MappingProfile
 
 
             CreateMap<Blog, GetBlogDto>()
+                .ForCtorParam(nameof(GetBlogDto.MainImage), opt => opt.MapFrom(b => b.BlogImages
+                .Where(bi => bi.IsPrimary)
+                .Select(bi => bi.ImageName)
+                .FirstOrDefault()))
                 .ForCtorParam(nameof(GetBlogDto.Images), opt => opt.MapFrom(b => b.BlogImages
-                .Select(bi=>bi.ImageName)))
+                .Where(bi => !bi.IsPrimary)
+                .Select(bi => bi.ImageName)))
                 .ForCtorParam(nameof(GetBlogDto.GetTags), opt => opt.MapFrom(b => b.BlogTags
                 .Select(bt => bt.Tag)))
                 .ForCtorParam(nameof(GetBlogDto.CreatedBy),opt=>opt.MapFrom(b=>b.EmployerUser.AppUser.Name))
@@ -39,10 +44,6 @@ namespace JobSearch.Application.MappingProfile
                 .Select(ti => new BlogTag { TagId = ti })))
                 .ForMember(nameof(Blog.EmployerUserId),opt=>opt.MapFrom(b=>b.EmployerUserId))
                 .ForMember(nameof(Blog.BlogImages), opt => opt.Ignore());
-
-            //Burda includes lere fikir ver bezen onlar duplicate error cixmasi na sebeb ola bilerler.
-
-
         }
     }
 }

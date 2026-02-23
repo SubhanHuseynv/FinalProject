@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,6 +16,4 @@ namespace JobSearch.Application.DTOs.UserManager
          string Username,
          bool IsBlocked
     );
-    
-    //burda usermanager de istifade etdiyimiz ucun iqueruable de record olmadigi ucun gereklidir
 }

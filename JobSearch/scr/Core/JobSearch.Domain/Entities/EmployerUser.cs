@@ -1,4 +1,4 @@
-﻿using JobSearch.Domain.Entities;
+using JobSearch.Domain.Entities;
 using JobSearch.Domain.Entities.BlogPage;
 using JobSearch.Domain.Entities.common;
 using System;

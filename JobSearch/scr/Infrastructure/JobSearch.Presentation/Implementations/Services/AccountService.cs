@@ -20,8 +20,6 @@ using Microsoft.Extensions.Configuration;
 using System.Security.Claims;
 using System.Text;
 
-
-//Burada ise yalniz login ve register emeliyyatlari icra olunur
 namespace JobSearch.Persistence.Implementations.Services
 {
     internal class AccountService : IAccountService
@@ -38,8 +36,9 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly IHttpContextAccessor _httpContext;
         private readonly IConfiguration _configuration;
         
-        private const int AccessTokenMinutes = 15;
-        private const int RefreshTokenDays = 14;
+        private const int AccessTokenMinutes = 60;
+        private const int RefreshTokenDays = 7;
+
 
         public AccountService(
             UserManager<AppUser> userManager,
@@ -310,7 +309,10 @@ namespace JobSearch.Persistence.Implementations.Services
 
         public async Task<TokenResponsesDto> LoginByRefresh(string refresh)
         {
-            AppUser user = await _userManager.Users.FirstOrDefaultAsync(u => u.RefreshToken == refresh);
+            AppUser? user = await _userManager.Users
+                .Include(u => u.Candidate)
+                .Include(u => u.Employer)
+                .FirstOrDefaultAsync(u => u.RefreshToken == refresh);
             if (user is null)
                 throw new UnauthorizedAccessException("Invalid refresh token. Please log in again.");
 

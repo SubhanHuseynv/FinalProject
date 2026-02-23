@@ -1,4 +1,4 @@
-﻿using JobSearch.Domain.Entities;
+using JobSearch.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;

@@ -99,6 +99,12 @@ export function getUsername() {
   return typeof window !== 'undefined' ? localStorage.getItem(USERNAME_KEY) : null;
 }
 
+export function setUsername(username) {
+  if (typeof window === 'undefined') return;
+  if (username != null) localStorage.setItem(USERNAME_KEY, username);
+  window.dispatchEvent(new CustomEvent('auth-change'));
+}
+
 export function getUserRole() {
   const token = getToken();
   if (!token) return null;
@@ -116,6 +122,45 @@ export function getUserRole() {
   return role || null;
 }
 
+export function isUserAdmin() {
+  const token = getToken();
+  if (!token) return false;
+  const payload = parseJwt(token);
+  if (!payload) return false;
+  const role = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role']
+    || payload['role']
+    || payload['roles'];
+  const roles = Array.isArray(role) ? role : (role ? [role] : []);
+  return roles.includes('Admin');
+}
+
+export function isAdminOnly() {
+  const token = getToken();
+  if (!token) return false;
+  const payload = parseJwt(token);
+  if (!payload) return false;
+  const role = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role']
+    || payload['role']
+    || payload['roles'];
+  const roles = Array.isArray(role) ? role : (role ? [role] : []);
+  return roles.includes('Admin') && !roles.includes('Candidate') && !roles.includes('Employer');
+}
+
+/** Dashboard üçün əsas rol: Employer və ya Candidate üstünlük verir (Admin+Candidate/Employer üçün) */
+export function getDashboardRole() {
+  const token = getToken();
+  if (!token) return null;
+  const payload = parseJwt(token);
+  if (!payload) return null;
+  const role = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role']
+    || payload['role']
+    || payload['roles'];
+  const roles = Array.isArray(role) ? role : (role ? [role] : []);
+  if (roles.includes('Employer')) return 'Employer';
+  if (roles.includes('Candidate')) return 'Candidate';
+  return null;
+}
+
 function getClaimValue(payload, keys) {
   if (!payload || typeof payload !== 'object') return null;
 
@@ -125,7 +170,6 @@ function getClaimValue(payload, keys) {
     }
   }
 
-  // Fallback to case-insensitive lookup for custom claims.
   const entries = Object.entries(payload);
   for (const [claimKey, claimValue] of entries) {
     if (keys.some((k) => k.toLowerCase() === String(claimKey).toLowerCase())) {
@@ -139,6 +183,19 @@ function getClaimValue(payload, keys) {
 function toPositiveNumber(value) {
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+export function getUserId() {
+  const token = getToken();
+  if (!token) return null;
+  const payload = parseJwt(token);
+  if (!payload) return null;
+  const id = getClaimValue(payload, [
+    'sub',
+    'nameid',
+    'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier',
+  ]);
+  return typeof id === 'string' && id.length > 0 ? id : null;
 }
 
 export function getProfileIdsFromToken() {
@@ -167,7 +224,6 @@ export async function logout() {
         body: JSON.stringify({ refreshToken: refresh }),
       });
     } catch {
-      // Ignore logout API errors
     }
   }
   clearAuth();

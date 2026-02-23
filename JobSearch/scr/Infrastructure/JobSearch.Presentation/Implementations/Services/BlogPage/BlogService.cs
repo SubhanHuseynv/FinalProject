@@ -59,9 +59,13 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
                     b.BlogTags.Any(bt => query.TagIds.Contains(bt.TagId))
                 );
             }
+            if (query.EmployerId is not null)
+            {
+                filters.Add(b => b.EmployerUserId == query.EmployerId);
+            }
 
             Expression<Func<Blog, object>> sort = b => b.CreatedAt;
-            bool isDesc = false;
+            bool isDesc = true;
             switch (query.Sort)
             {
                 case BlogSort.Newest:
@@ -241,17 +245,19 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
                 await _repository.SaveChangesAsync();
             }
 
-            if (blogDto.Additional is not null)
+            if (blogDto.RemoveImageNames is not null && blogDto.RemoveImageNames.Count > 0)
             {
-                ICollection<BlogImage> bImages = blog.BlogImages.Where(bi => bi.IsPrimary == false).ToList();
-                if (bImages is not null)
+                var toRemove = blog.BlogImages.Where(bi => !bi.IsPrimary && blogDto.RemoveImageNames.Contains(bi.ImageName)).ToList();
+                foreach (var bImage in toRemove)
                 {
-                    foreach (BlogImage bImage in bImages)
-                    {
-                        bImage.ImageName.DeleteFile(_webHost.WebRootPath, "assets", "images", "blog");
-                        blog.BlogImages.Remove(bImage);
-                    }
+                    bImage.ImageName.DeleteFile(_webHost.WebRootPath, "assets", "images", "blog");
+                    blog.BlogImages.Remove(bImage);
                 }
+                await _repository.SaveChangesAsync();
+            }
+
+            if (blogDto.Additional is not null && blogDto.Additional.Count > 0)
+            {
                 foreach (var addImage in blogDto.Additional)
                 {
                     blog.BlogImages.Add(
@@ -262,10 +268,8 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
                         }
                     );
                 }
+                await _repository.SaveChangesAsync();
             }
-            /*Burda sehven update olaraq istifade etdiyim blog u qaytarmisam lakin onun yerine map olunmus olmalidir
-             * birde bizde DeleteFile() methodu await olmamalidir cunki db yada await methodu yoxdur.
-            */
             _repository.Update(_mapper.Map(blogDto, blog));
             await _repository.SaveChangesAsync();
         }
@@ -278,11 +282,9 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             foreach (BlogImage bImage in blog.BlogImages)
             {
                 bImage.ImageName.DeleteFile(_webHost.WebRootPath, "assets", "images", "blog");
-                //burdada bizim bimage ni silmeye ehtiyac deyil cunki db onu ozu ayarlayir beleki one to many dir rlts
             }
             _repository.Delete(blog);
             await _repository.SaveChangesAsync();
         }
-        //Bezen object referance erroruda verirki buda include olunmayanda bas verir
     }
 }

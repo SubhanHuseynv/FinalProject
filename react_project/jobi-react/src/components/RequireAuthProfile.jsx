@@ -1,10 +1,6 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-/**
- * Wrapper that requires login to view child (e.g. candidate or company profile).
- * If not authenticated, redirects to redirectPath and opens login modal.
- */
 const RequireAuthProfile = ({ children, redirectPath }) => {
   const navigate = useNavigate();
   const isAuthenticated = typeof window !== 'undefined' && localStorage.getItem('isAuthenticated') === 'true';

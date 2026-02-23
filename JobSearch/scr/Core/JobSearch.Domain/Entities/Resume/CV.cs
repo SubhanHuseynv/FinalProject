@@ -1,4 +1,4 @@
-﻿using JobSearch.Domain.Entities.common;
+using JobSearch.Domain.Entities.common;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -18,12 +18,12 @@ namespace JobSearch.Domain.Entities
         public int? Age { get; set; }
         public Gender? Gender { get; set; }
 
-        //relations
-
         public MyResume Resume { get; set; }
         public ICollection<EmployerCandidate> EmployerCandidate { get; set; }
 
         public ICollection<CandidateJob> CandidateJob { get; set; }
+        public ICollection<CandidateSavedJob> CandidateSavedJobs { get; set; }
+
 
         public AppUser AppUser { get; set; }
         public string AppUserId { get; set; }

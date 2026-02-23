@@ -17,8 +17,6 @@ namespace JobSearch.API.Controllers
         {
             _service = service;
         }
-        //[Authorize(Roles ="Employer,Admin")]
-        //[Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery]BlogQuery query)
         {
@@ -29,18 +27,21 @@ namespace JobSearch.API.Controllers
         {
             return Ok(await (_service.GetByIdAsync(id)));
         }
+        [Authorize(Roles = "Employer,Admin")]
         [HttpPost]
         public async Task<IActionResult> Post([FromForm]PostBlogDto blogDto)
         {
             await _service.CreateAsync(blogDto);
             return Created();
         }
+        [Authorize(Roles = "Employer,Admin")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(long id,[FromForm]PutBlogDto blogDto)
         {
             await _service.UpdateAsync(id,blogDto);
             return NoContent();
         }
+        [Authorize(Roles = "Employer,Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(long id)
         {

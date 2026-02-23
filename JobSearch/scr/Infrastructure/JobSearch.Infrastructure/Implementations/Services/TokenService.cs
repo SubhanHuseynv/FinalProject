@@ -67,7 +67,7 @@ namespace JobSearch.Infrastructure.Implementations.Services
 
             return new TokenResponsesDto(
                 new JwtSecurityTokenHandler().WriteToken(securityToken), user.UserName,
-                securityToken.ValidTo, CreateRefreshToken(), DateTime.UtcNow.AddDays(refreshTokenDays));
+                securityToken.ValidTo, CreateRefreshToken(), securityToken.ValidTo.AddDays(refreshTokenDays));
         }
 
         public string CreateRefreshToken()

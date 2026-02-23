@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { isAuthenticated } from '../api/authService';
 
 const API_BASE = 'http://localhost:5183';
 const PROFILE_BASE = `${API_BASE}/assets/images/profile/`;
@@ -7,6 +8,7 @@ const CV_BASE = `${API_BASE}/assets/cvs/`;
 
 const CandidateProfileV1 = () => {
   const { id } = useParams();
+  const [authState, setAuthState] = useState(isAuthenticated());
   const [candidate, setCandidate] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -40,6 +42,12 @@ const CandidateProfileV1 = () => {
   useEffect(() => {
     if (typeof window !== 'undefined') window.scrollTo(0, 0);
   }, [id]);
+
+  useEffect(() => {
+    const onAuthChange = () => setAuthState(isAuthenticated());
+    window.addEventListener('auth-change', onAuthChange);
+    return () => window.removeEventListener('auth-change', onAuthChange);
+  }, []);
 
   useEffect(() => {
     const fetchCandidate = async () => {
@@ -94,7 +102,7 @@ const CandidateProfileV1 = () => {
           <div className="container">
             <div className="text-center py-5">
               <p className="text-white mb-3">{error || 'Candidate not found'}</p>
-              <Link to="/candidates-v1" className="btn-ten fw-500 text-white">Back to Candidates</Link>
+              <Link to="/candidates" className="btn-ten fw-500 text-white">Back to Candidates</Link>
             </div>
           </div>
         </div>
@@ -135,9 +143,9 @@ const CandidateProfileV1 = () => {
                 </div>
                 <p className="text-lg text-white mt-15">{headline}</p>
                 <ul className="style-none d-flex justify-content-center page-pagination mt-15">
-                  <li><Link to="/job-grid-v3">Jobs</Link></li>
+                  <li><Link to="/jobs">Jobs</Link></li>
                   <li><i className="bi bi-chevron-right"></i></li>
-                  <li><Link to="/candidates-v1">Candidates</Link></li>
+                  <li><Link to="/candidates">Candidates</Link></li>
                   <li><i className="bi bi-chevron-right"></i></li>
                   <li>{name}</li>
                 </ul>
@@ -337,6 +345,7 @@ const CandidateProfileV1 = () => {
         </div>
       </section>
 
+      {!authState && (
       <section className="job-portal-intro">
         <div className="container">
           <div className="wrapper bottom-border top-border pt-65 md-pt-50 pb-65 md-pb-50">
@@ -349,7 +358,7 @@ const CandidateProfileV1 = () => {
               </div>
               <div className="col-lg-5">
                 <ul className="btn-group style-none d-flex flex-wrap justify-content-center justify-content-lg-end">
-                  <li className="me-2"><Link to="/job-grid-v3" className="btn-three">Looking for job?</Link></li>
+                  <li className="me-2"><Link to="/jobs" className="btn-three">Looking for job?</Link></li>
                   <li className="ms-2"><Link to="/signup" className="btn-four">Post a job</Link></li>
                 </ul>
               </div>
@@ -357,6 +366,7 @@ const CandidateProfileV1 = () => {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 };

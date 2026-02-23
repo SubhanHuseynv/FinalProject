@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { login, registerCandidate, registerEmployer, isAuthenticated, logout, getUsername, getUserRole } from '../api/authService';
+import { login, registerCandidate, registerEmployer, isAuthenticated, logout, getUsername, getUserRole, getUserId, setUsername, clearAuth, isAdminOnly, getDashboardRole } from '../api/authService';
+import { updateUserProfile, deleteUser } from '../api/api';
 import { API_BASE } from '../api/config';
 
 const BASE_URL = API_BASE;
 
-// Smart mapping for icons, colors and groups based on keywords - GREEN THEME
 const getCategoryStyle = (name) => {
   const lowerName = name.toLowerCase();
   
@@ -28,7 +28,6 @@ const getCategoryStyle = (name) => {
     return { icon: 'bi-headset', color: '#66CDAA', bg: 'rgba(102, 205, 170, 0.1)' };
   }
   
-  // Default
   return { icon: 'bi-briefcase', color: '#556B2F', bg: 'rgba(85, 107, 47, 0.1)' };
 };
 
@@ -49,6 +48,21 @@ const Header = () => {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegCandidatePassword, setShowRegCandidatePassword] = useState(false);
   const [showRegEmployerPassword, setShowRegEmployerPassword] = useState(false);
+  const [changeUsernameForm, setChangeUsernameForm] = useState({ currentUsername: '', password: '', newUsername: '' });
+  const [changeUsernameError, setChangeUsernameError] = useState('');
+  const [changeUsernameSuccess, setChangeUsernameSuccess] = useState('');
+  const [changeUsernameLoading, setChangeUsernameLoading] = useState(false);
+  const [showChangeUsernamePassword, setShowChangeUsernamePassword] = useState(false);
+  const [changePasswordForm, setChangePasswordForm] = useState({ username: '', password: '', newPassword: '' });
+  const [changePasswordError, setChangePasswordError] = useState('');
+  const [changePasswordSuccess, setChangePasswordSuccess] = useState('');
+  const [changePasswordLoading, setChangePasswordLoading] = useState(false);
+  const [showChangePasswordPassword, setShowChangePasswordPassword] = useState(false);
+  const [showChangePasswordNewPassword, setShowChangePasswordNewPassword] = useState(false);
+  const [deleteAccountForm, setDeleteAccountForm] = useState({ username: '', password: '' });
+  const [deleteAccountError, setDeleteAccountError] = useState('');
+  const [deleteAccountLoading, setDeleteAccountLoading] = useState(false);
+  const [showDeleteAccountPassword, setShowDeleteAccountPassword] = useState(false);
 
   useEffect(() => {
     const onAuthChange = () => {
@@ -168,7 +182,6 @@ const Header = () => {
         const response = await fetch(`${BASE_URL}/Categories?page=1&take=6`);
         if (response.ok) {
           const data = await response.json();
-          // Map styles to categories
           const styledCategories = data.map(cat => ({
             ...cat,
             style: getCategoryStyle(cat.name)
@@ -213,38 +226,174 @@ const Header = () => {
       }
     }
   };
+  const openChangeUsernameModal = (e) => {
+    e?.preventDefault?.();
+    setChangeUsernameForm({ currentUsername: getUsername() || '', password: '', newUsername: '' });
+    setChangeUsernameError('');
+    if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
+      const el = document.getElementById('changeUsernameModal');
+      if (el) {
+        window.bootstrap.Modal.getOrCreateInstance(el).show();
+      }
+    }
+  };
+  const handleChangeUsername = async (e) => {
+    e.preventDefault();
+    setChangeUsernameError('');
+    const { currentUsername, password, newUsername } = changeUsernameForm;
+    if (currentUsername?.trim() !== getUsername()) {
+      setChangeUsernameError('Current username does not match your account.');
+      return;
+    }
+    const userId = getUserId();
+    if (!userId) {
+      setChangeUsernameError('Session expired. Please log in again.');
+      return;
+    }
+    setChangeUsernameLoading(true);
+    try {
+      await updateUserProfile(userId, { username: newUsername.trim(), oldPassword: password });
+      setUsername(newUsername.trim());
+      document.getElementById('changeUsernameModal') && window.bootstrap?.Modal.getOrCreateInstance(document.getElementById('changeUsernameModal')).hide();
+      setChangeUsernameForm({ currentUsername: '', password: '', newUsername: '' });
+      setChangeUsernameSuccess('Username updated successfully.');
+      setTimeout(() => setChangeUsernameSuccess(''), 3000);
+    } catch (err) {
+      setChangeUsernameError(err.message || 'Failed to update username');
+    } finally {
+      setChangeUsernameLoading(false);
+    }
+  };
+  const openChangePasswordModal = (e) => {
+    e?.preventDefault?.();
+    setChangePasswordForm({ username: getUsername() || '', password: '', newPassword: '' });
+    setChangePasswordError('');
+    if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
+      const el = document.getElementById('changePasswordModal');
+      if (el) {
+        window.bootstrap.Modal.getOrCreateInstance(el).show();
+      }
+    }
+  };
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setChangePasswordError('');
+    const { username, password, newPassword } = changePasswordForm;
+    if (username?.trim() !== getUsername()) {
+      setChangePasswordError('Username does not match your account.');
+      return;
+    }
+    const userId = getUserId();
+    if (!userId) {
+      setChangePasswordError('Session expired. Please log in again.');
+      return;
+    }
+    setChangePasswordLoading(true);
+    try {
+      await updateUserProfile(userId, { password: newPassword.trim(), oldPassword: password });
+      document.getElementById('changePasswordModal') && window.bootstrap?.Modal.getOrCreateInstance(document.getElementById('changePasswordModal')).hide();
+      setChangePasswordForm({ username: '', password: '', newPassword: '' });
+      setChangePasswordSuccess('Password updated successfully.');
+      setTimeout(() => setChangePasswordSuccess(''), 3000);
+    } catch (err) {
+      setChangePasswordError(err.message || 'Failed to update password');
+    } finally {
+      setChangePasswordLoading(false);
+    }
+  };
+  const openDeleteAccountModal = (e) => {
+    e?.preventDefault?.();
+    setDeleteAccountForm({ username: getUsername() || '', password: '' });
+    setDeleteAccountError('');
+    if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
+      const el = document.getElementById('deleteAccountModal');
+      if (el) {
+        window.bootstrap.Modal.getOrCreateInstance(el).show();
+      }
+    }
+  };
+  const handleDeleteAccount = async (e) => {
+    e.preventDefault();
+    setDeleteAccountError('');
+    const { username, password } = deleteAccountForm;
+    if (!username?.trim() || !password) {
+      setDeleteAccountError('Username and password are required.');
+      return;
+    }
+    setDeleteAccountLoading(true);
+    try {
+      await deleteUser({ usernameOrEmail: username.trim(), password });
+      document.getElementById('deleteAccountModal') && window.bootstrap?.Modal.getOrCreateInstance(document.getElementById('deleteAccountModal')).hide();
+      clearAuth();
+      window.location.href = '/';
+    } catch (err) {
+      setDeleteAccountError(err.message || 'Failed to delete account');
+    } finally {
+      setDeleteAccountLoading(false);
+    }
+  };
   const preserveBlogScroll = () => {
     if (typeof window !== 'undefined') {
       const y = String(window.scrollY || 0);
-      sessionStorage.setItem('scroll:/blog-v1', y);
+      sessionStorage.setItem('scroll:/blog', y);
       sessionStorage.setItem('blogV1ScrollTop', y);
     }
   };
+
+  const dashboardRole = getDashboardRole() || userRole;
+  const isEmployer = authState && dashboardRole === 'Employer';
+  const isCandidate = authState && dashboardRole === 'Candidate';
   return (
     <>
+      {(changeUsernameSuccess || changePasswordSuccess) && (
+        <div className="alert alert-success alert-dismissible fade show m-0 rounded-0 border-0" role="alert" style={{ borderRadius: 0 }}>
+          {changeUsernameSuccess || changePasswordSuccess}
+          <button type="button" className="btn-close" onClick={() => { setChangeUsernameSuccess(''); setChangePasswordSuccess(''); }} aria-label="Close"></button>
+        </div>
+      )}
       <header className="theme-main-menu menu-overlay menu-style-one sticky-menu">
         <div className="inner-content position-relative">
           <div className="top-header">
             <div className="d-flex align-items-center">
               <div className="logo order-lg-0">
-                <Link to="/job-grid-v3" className="d-flex align-items-center">
+                <Link to="/jobs" className="d-flex align-items-center">
                   <img src="/images/logo/logo_01.png" alt="" />
                 </Link>
               </div>
-              {/* logo */}
               <div className="right-widget ms-auto order-lg-3">
                 <ul className="d-flex align-items-center style-none">
-                  <li className="d-none d-md-block">
-                    <a href="#" className="job-post-btn tran3s" onClick={openLoginModal}>Post Job</a>
-                  </li>
-                  <li>
-                    <a href="#" className="login-btn-one" data-bs-toggle="modal" data-bs-target="#loginModal">Login</a>
-                  </li>
-                  <li className="d-none d-md-block ms-4">
-                    <a href="#" className="btn-one" onClick={openLoginModal}>Hire Top Talents</a>
-                  </li>
+                  {!authState ? (
+                    <>
+                      <li className="d-none d-md-block">
+                        <a href="#" className="job-post-btn tran3s" onClick={openLoginModal}>Post Job</a>
+                      </li>
+                      <li>
+                        <a href="#" className="login-btn-one" data-bs-toggle="modal" data-bs-target="#loginModal">Login</a>
+                      </li>
+                      <li className="d-none d-md-block ms-4">
+                        <a href="#" className="btn-one" onClick={openLoginModal}>Hire Top Talents</a>
+                      </li>
+                    </>
+                  ) : isEmployer ? (
+                    <>
+                      <li className="d-none d-md-block">
+                        <Link to="/dashboard/submit-job" className="job-post-btn tran3s">Post Job</Link>
+                      </li>
+                      <li className="d-none d-md-block ms-4">
+                        <Link to="/candidates" className="btn-one">Hire Top Talents</Link>
+                      </li>
+                    </>
+                  ) : isAdminOnly() ? (
+                    <li className="d-none d-md-block">
+                      <Link to="/admin" className="btn-one">Admin Panel</Link>
+                    </li>
+                  ) : (
+                    <li className="d-none d-md-block">
+                      <Link to="/jobs" className="job-post-btn tran3s">Find a Job</Link>
+                    </li>
+                  )}
                 </ul>
-              </div> {/* /.right-widget */}
+              </div>
               <nav className="navbar navbar-expand-lg p0 ms-lg-5 ms-3 order-lg-2">
                 <button className="navbar-toggler d-block d-lg-none" type="button" data-bs-toggle="collapse"
                   data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
@@ -255,7 +404,7 @@ const Header = () => {
                   <ul className="navbar-nav align-items-lg-center">
                     <li className="d-block d-lg-none">
                       <div className="logo">
-                        <Link to="/job-grid-v3" className="d-block">
+                        <Link to="/jobs" className="d-block">
                           <img src="/images/logo/logo_01.png" alt="" width="100" />
                         </Link>
                       </div>
@@ -268,7 +417,7 @@ const Header = () => {
                         <li className="row gx-0">
                           <div className="col-lg-6">
                             {categories.slice(0, 3).map((cat) => (
-                               <Link to={`/job-grid-v3?categoryId=${cat.id}`} className="item d-flex align-items-center" key={cat.id}>
+                               <Link to={`/jobs?categoryId=${cat.id}`} className="item d-flex align-items-center" key={cat.id}>
                                  <div className="icon category-icon-circle d-flex align-items-center justify-content-center rounded-circle tran3s" style={{backgroundColor: cat.style.bg}}>
                                     {cat.image ? (
                                       <img 
@@ -299,7 +448,7 @@ const Header = () => {
                           </div>
                           <div className="col-lg-6">
                             {categories.slice(3, 6).map((cat) => (
-                               <Link to={`/job-grid-v3?categoryId=${cat.id}`} className="item d-flex align-items-center" key={cat.id}>
+                               <Link to={`/jobs?categoryId=${cat.id}`} className="item d-flex align-items-center" key={cat.id}>
                                  <div className="icon category-icon-circle d-flex align-items-center justify-content-center rounded-circle tran3s" style={{backgroundColor: cat.style.bg}}>
                                     {cat.image ? (
                                       <img 
@@ -330,14 +479,14 @@ const Header = () => {
                           </div>
                         </li>
                         <li>
-                          <Link to="/job-categories" className="explore-all-btn d-flex align-items-center justify-content-between tran3s">
+                          <Link to="/jobs/categories" className="explore-all-btn d-flex align-items-center justify-content-between tran3s">
                             <span className="fw-500">Explore all fields</span>
                             <span className="icon"><i className="bi bi-chevron-right"></i></span>
                           </Link>
                         </li>
                       </ul>
                     </li>
-                    {authState && (
+                    {authState && !isAdminOnly() && (
                       <li className="nav-item dropdown dashboard-menu">
                         <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                           data-bs-auto-close="outside" aria-expanded="false">Profile
@@ -349,44 +498,81 @@ const Header = () => {
                       </li>
                     )}
                     <li className="nav-item">
-                      <Link className="nav-link" to="/job-grid-v3" role="button" onClick={preserveBlogScroll}>Job</Link>
+                      <Link className="nav-link" to="/jobs" role="button" onClick={preserveBlogScroll}>Job</Link>
                     </li>
                     <li className="nav-item dropdown">
                       <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Explore
                       </a>
                       <ul className="dropdown-menu">
                         <li><span className="dropdown-header text-uppercase fw-bold text-secondary" style={{fontSize: '12px', letterSpacing: '1px'}}>Jobs</span></li>
-                        <li><Link to="/job-grid-v3" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Jobs</Link></li>
-                        <li><Link to="/job-categories" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Job Categories</Link></li>
+                        <li><Link to="/jobs" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Jobs</Link></li>
+                        <li><Link to="/jobs/categories" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Job Categories</Link></li>
                         <li><div className="dropdown-divider"></div></li>
                         <li><span className="dropdown-header text-uppercase fw-bold text-secondary" style={{fontSize: '12px', letterSpacing: '1px'}}>Companies</span></li>
-                        <li><Link to="/company-v2" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Companies</Link></li>
+                        <li><Link to="/companies" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Companies</Link></li>
                         {userRole !== 'Candidate' && (
                           <>
                             <li><div className="dropdown-divider"></div></li>
                             <li><span className="dropdown-header text-uppercase fw-bold text-secondary" style={{fontSize: '12px', letterSpacing: '1px'}}>Candidates</span></li>
-                            <li><Link to="/candidates-v1" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Candidates</Link></li>
+                            <li><Link to="/candidates" className="dropdown-item fw-500" style={{fontSize: '16px'}}>Browse Candidates</Link></li>
                           </>
                         )}
                       </ul>
                     </li>
                     <li className="nav-item">
-                      <Link className="nav-link" to="/blog-v1" role="button">Blog</Link>
+                      <Link className="nav-link" to="/blog" role="button">Blog</Link>
                     </li>
-                    <li className="nav-item">
-                      <Link className="nav-link" to="/contact" role="button">Contact</Link>
-                    </li>
-                    <li className="d-md-none"><a href="#" className="job-post-btn tran3s" onClick={openLoginModal}>Post Job</a></li>
-                    <li className="d-md-none"><a href="#" className="btn-one w-100" onClick={openLoginModal}>Hire Top Talents</a></li>
+                    {authState && (
+                      <li className="nav-item dropdown">
+                        <a className="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                          data-bs-auto-close="outside" aria-expanded="false">
+                          <i className="bi bi-gear me-1"></i> Settings
+                        </a>
+                        <ul className="dropdown-menu">
+                          {isAdminOnly() && (
+                            <>
+                              <li><Link to="/admin" className="dropdown-item"><i className="bi bi-speedometer2 me-2"></i>Admin Panel</Link></li>
+                              <li><hr className="dropdown-divider" /></li>
+                            </>
+                          )}
+                          <li><a href="#" className="dropdown-item" onClick={openChangeUsernameModal}><i className="bi bi-person-badge me-2"></i>Change Username</a></li>
+                          <li><a href="#" className="dropdown-item" onClick={openChangePasswordModal}><i className="bi bi-key me-2"></i>Change Password</a></li>
+                          <li><hr className="dropdown-divider" /></li>
+                          <li><a href="#" className="dropdown-item text-danger" onClick={openDeleteAccountModal}><i className="bi bi-trash me-2"></i>Delete Account</a></li>
+                          {isAdminOnly() && (
+                            <>
+                              <li><hr className="dropdown-divider" /></li>
+                              <li><a href="#" className="dropdown-item text-danger" onClick={handleLogout}><i className="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                            </>
+                          )}
+                        </ul>
+                      </li>
+                    )}
+                    {!authState ? (
+                      <>
+                        <li className="d-md-none"><a href="#" className="job-post-btn tran3s" onClick={openLoginModal}>Post Job</a></li>
+                        <li className="d-md-none"><a href="#" className="btn-one w-100" onClick={openLoginModal}>Hire Top Talents</a></li>
+                      </>
+                    ) : isEmployer ? (
+                      <>
+                        <li className="d-md-none"><Link to="/dashboard/submit-job" className="job-post-btn tran3s">Post Job</Link></li>
+                        <li className="d-md-none"><Link to="/candidates" className="btn-one w-100">Hire Top Talents</Link></li>
+                      </>
+                    ) : isCandidate ? (
+                      <li className="d-md-none"><Link to="/jobs" className="job-post-btn tran3s">Find a Job</Link></li>
+                    ) : isAdminOnly() ? (
+                      <li className="d-md-none"><Link to="/admin" className="btn-one w-100">Admin Panel</Link></li>
+                    ) : (
+                      <li className="d-md-none"><Link to="/jobs" className="job-post-btn tran3s">Find a Job</Link></li>
+                    )}
                   </ul>
                 </div>
               </nav>
             </div>
-          </div> {/* /.top-header */}
-        </div> {/* /.inner-content */}
+          </div>
+        </div>
       </header> 
 
-      {/* Modal */}
       <div className="modal fade" id="loginModal" tabIndex="-1" aria-hidden="true">
         <div className="modal-dialog modal-fullscreen modal-dialog-centered">
           <div className="container">
@@ -449,6 +635,213 @@ const Header = () => {
                   </div>
                 </form>
                 <p className="text-center mt-10">Don't have an account? <Link to="/signup" className="fw-500" onClick={openRegisterModal}>Sign up</Link></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="modal fade" id="changeUsernameModal" tabIndex="-1" aria-hidden="true">
+        <div className="modal-dialog modal-fullscreen modal-dialog-centered">
+          <div className="container">
+            <div className="user-data-form modal-content">
+              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              <div className="text-center">
+                <h2>Change Username</h2>
+              </div>
+              <div className="form-wrapper m-auto">
+                <form onSubmit={handleChangeUsername} className="mt-10">
+                  {changeUsernameError && <div className="alert alert-danger mb-20">{changeUsernameError}</div>}
+                  <div className="row">
+                    <div className="col-12">
+                      <div className="input-group-meta position-relative mb-25">
+                        <label>Current Username*</label>
+                        <input type="text" placeholder="Enter current username" value={changeUsernameForm.currentUsername} onChange={e => setChangeUsernameForm(p => ({ ...p, currentUsername: e.target.value }))} required />
+                      </div>
+                    </div>
+                    <div className="col-12">
+                      <div className="input-group-meta position-relative mb-25">
+                        <label>Password*</label>
+                        <input
+                          type={showChangeUsernamePassword ? "text" : "password"}
+                          placeholder="Enter password"
+                          className="pass_log_id"
+                          value={changeUsernameForm.password}
+                          onChange={e => setChangeUsernameForm(p => ({ ...p, password: e.target.value }))}
+                          required
+                        />
+                        <span className="placeholder_icon" onClick={() => setShowChangeUsernamePassword(!showChangeUsernamePassword)} style={{ cursor: 'pointer' }}>
+                          <span className="passVicon eye-slash" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            {showChangeUsernamePassword ? (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                              </svg>
+                            ) : (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                                <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                                <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+                              </svg>
+                            )}
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="col-12">
+                      <div className="input-group-meta position-relative mb-25">
+                        <label>New Username*</label>
+                        <input type="text" placeholder="Enter new username" value={changeUsernameForm.newUsername} onChange={e => setChangeUsernameForm(p => ({ ...p, newUsername: e.target.value }))} required />
+                      </div>
+                    </div>
+                    <div className="col-12">
+                      <button type="submit" className="btn-eleven fw-500 tran3s d-block mt-20" disabled={changeUsernameLoading}>{changeUsernameLoading ? 'Updating...' : 'Update'}</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="modal fade" id="changePasswordModal" tabIndex="-1" aria-hidden="true">
+        <div className="modal-dialog modal-fullscreen modal-dialog-centered">
+          <div className="container">
+            <div className="user-data-form modal-content">
+              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              <div className="text-center">
+                <h2>Change Password</h2>
+              </div>
+              <div className="form-wrapper m-auto">
+                <form onSubmit={handleChangePassword} className="mt-10">
+                  {changePasswordError && <div className="alert alert-danger mb-20">{changePasswordError}</div>}
+                  <div className="row">
+                    <div className="col-12">
+                      <div className="input-group-meta position-relative mb-25">
+                        <label>Username*</label>
+                        <input type="text" placeholder="Enter username" value={changePasswordForm.username} onChange={e => setChangePasswordForm(p => ({ ...p, username: e.target.value }))} required />
+                      </div>
+                    </div>
+                    <div className="col-12">
+                      <div className="input-group-meta position-relative mb-25">
+                        <label>Password*</label>
+                        <input
+                          type={showChangePasswordPassword ? "text" : "password"}
+                          placeholder="Enter current password"
+                          className="pass_log_id"
+                          value={changePasswordForm.password}
+                          onChange={e => setChangePasswordForm(p => ({ ...p, password: e.target.value }))}
+                          required
+                        />
+                        <span className="placeholder_icon" onClick={() => setShowChangePasswordPassword(!showChangePasswordPassword)} style={{ cursor: 'pointer' }}>
+                          <span className="passVicon eye-slash" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            {showChangePasswordPassword ? (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                              </svg>
+                            ) : (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                                <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                                <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+                              </svg>
+                            )}
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="col-12">
+                      <div className="input-group-meta position-relative mb-25">
+                        <label>New Password*</label>
+                        <input
+                          type={showChangePasswordNewPassword ? "text" : "password"}
+                          placeholder="Enter new password"
+                          className="pass_log_id"
+                          value={changePasswordForm.newPassword}
+                          onChange={e => setChangePasswordForm(p => ({ ...p, newPassword: e.target.value }))}
+                          required
+                        />
+                        <span className="placeholder_icon" onClick={() => setShowChangePasswordNewPassword(!showChangePasswordNewPassword)} style={{ cursor: 'pointer' }}>
+                          <span className="passVicon eye-slash" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            {showChangePasswordNewPassword ? (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                              </svg>
+                            ) : (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                                <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                                <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+                              </svg>
+                            )}
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="col-12">
+                      <button type="submit" className="btn-eleven fw-500 tran3s d-block mt-20" disabled={changePasswordLoading}>{changePasswordLoading ? 'Updating...' : 'Update'}</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="modal fade" id="deleteAccountModal" tabIndex="-1" aria-hidden="true">
+        <div className="modal-dialog modal-fullscreen modal-dialog-centered">
+          <div className="container">
+            <div className="user-data-form modal-content">
+              <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              <div className="text-center">
+                <h2>Delete Account</h2>
+                <p className="text-danger mt-2">This action cannot be undone. All your data will be permanently deleted.</p>
+              </div>
+              <div className="form-wrapper m-auto">
+                <form onSubmit={handleDeleteAccount} className="mt-10">
+                  {deleteAccountError && <div className="alert alert-danger mb-20">{deleteAccountError}</div>}
+                  <div className="row">
+                    <div className="col-12">
+                      <div className="input-group-meta position-relative mb-25">
+                        <label>Username or Email*</label>
+                        <input type="text" placeholder="Enter your username or email to confirm" value={deleteAccountForm.username} onChange={e => setDeleteAccountForm(p => ({ ...p, username: e.target.value }))} required />
+                      </div>
+                    </div>
+                    <div className="col-12">
+                      <div className="input-group-meta position-relative mb-25">
+                        <label>Password*</label>
+                        <input
+                          type={showDeleteAccountPassword ? "text" : "password"}
+                          placeholder="Enter your password to confirm"
+                          className="pass_log_id"
+                          value={deleteAccountForm.password}
+                          onChange={e => setDeleteAccountForm(p => ({ ...p, password: e.target.value }))}
+                          required
+                        />
+                        <span className="placeholder_icon" onClick={() => setShowDeleteAccountPassword(!showDeleteAccountPassword)} style={{ cursor: 'pointer' }}>
+                          <span className="passVicon eye-slash" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            {showDeleteAccountPassword ? (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                              </svg>
+                            ) : (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#888" viewBox="0 0 16 16" style={{ marginTop: '14px' }}>
+                                <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                                <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                                <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+                              </svg>
+                            )}
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="col-12">
+                      <button type="submit" className="btn btn-danger fw-500 tran3s d-block mt-20 w-100" disabled={deleteAccountLoading}>{deleteAccountLoading ? 'Deleting...' : 'Delete Account'}</button>
+                    </div>
+                  </div>
+                </form>
               </div>
             </div>
           </div>

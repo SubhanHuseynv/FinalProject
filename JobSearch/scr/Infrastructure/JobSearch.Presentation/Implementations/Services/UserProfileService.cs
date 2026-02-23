@@ -1,5 +1,6 @@
 using AutoMapper;
 using JobSearch.Application.DTOs.UserProfile;
+using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
 using JobSearch.Persistence.Utilities.Enums;
@@ -20,15 +21,21 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly UserManager<AppUser> _userManager;
         private readonly IMapper _mapper;
         private readonly IWebHostEnvironment _env;
+        private readonly ICandidateRepository _candidateRepository;
+        private readonly IEmployerRepository _employerRepository;
 
         public UserProfileService(
             UserManager<AppUser> userManager,
             IMapper mapper,
-            IWebHostEnvironment env)
+            IWebHostEnvironment env,
+            ICandidateRepository candidateRepository,
+            IEmployerRepository employerRepository)
         {
             _userManager = userManager;
             _mapper = mapper;
             _env = env;
+            _candidateRepository = candidateRepository;
+            _employerRepository = employerRepository;
         }
 
         public async Task<GetUserProfileDto> GetUserProfileDto(string id)
@@ -58,7 +65,13 @@ namespace JobSearch.Persistence.Implementations.Services
             if (user is null)
                 throw new Exception("User not found");
 
-           
+            if (!string.IsNullOrWhiteSpace(userDto.Username))
+            {
+                if (string.IsNullOrWhiteSpace(userDto.OldPassword))
+                    throw new Exception("Password is required to change username");
+                if (!await _userManager.CheckPasswordAsync(user, userDto.OldPassword))
+                    throw new Exception("Invalid password");
+
                 IdentityResult result = await _userManager.SetUserNameAsync(user, userDto.Username);
                 if (!result.Succeeded)
                 {
@@ -69,6 +82,7 @@ namespace JobSearch.Persistence.Implementations.Services
                     }
                     throw new Exception(sb.ToString());
                 }
+            }
 
             if (userDto.Password is not null && userDto.OldPassword is not null)
             {
@@ -94,6 +108,32 @@ namespace JobSearch.Persistence.Implementations.Services
             }
 
             await _userManager.UpdateAsync(user);
+        }
+
+        public async Task DeleteUserAsync(DeleteUserProfileDto profileDto)
+        {
+            AppUser? user = await _userManager.Users
+                .Include(u=>u.Candidate)
+                .Include(u=>u.Employer)
+                .FirstOrDefaultAsync(u=>u.UserName == profileDto.UsernameOrEmail || u.Email== profileDto.UsernameOrEmail);
+            if (user == null) throw new Exception("User not found");
+
+            if (!await _userManager.CheckPasswordAsync(user, profileDto.Password)) 
+                throw new Exception("Password is incorrect");
+
+            if(user.Employer is not null)
+            {
+                 _employerRepository.Delete(user.Employer);
+                await _employerRepository.SaveChangesAsync();
+            }
+            if(user.Candidate is not null)
+            {
+                _candidateRepository.Delete(user.Candidate);
+                await _candidateRepository.SaveChangesAsync();
+            }
+            await _userManager.DeleteAsync(user);
+
+
         }
     }
 }

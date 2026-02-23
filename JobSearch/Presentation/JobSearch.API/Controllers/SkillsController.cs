@@ -17,7 +17,6 @@ namespace JobSearch.API.Controllers
             _service = service;
         }
 
-        /// <summary>Public - filter dropdown üçün</summary>
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {

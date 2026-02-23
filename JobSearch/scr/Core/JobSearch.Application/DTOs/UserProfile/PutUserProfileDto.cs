@@ -21,11 +21,3 @@ namespace JobSearch.Application.DTOs.UserProfile
     string? OldPassword
         );
 }
-//ring? Profile { get; set; }
-//public string? Bio { get; set; }
-//public List<string>? Links { get; set; }
-//public string Name { get; set; }
-//public string? Surname { get; set; }
-//public CandidateUser? Candidate { get; set; }
-//public EmployerUser? Employer { get; set; }
-//public bool IsBlocked { get; set; } = false;

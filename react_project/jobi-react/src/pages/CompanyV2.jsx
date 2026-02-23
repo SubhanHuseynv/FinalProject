@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { isAuthenticated } from '../api/authService';
 
 const API_BASE = 'http://localhost:5183';
 const EMPLOYER_IMAGE_BASE = `${API_BASE}/assets/images/profile/`;
@@ -9,28 +10,23 @@ const SORT_NEWEST = 1;
 const SORT_JOB_COUNT = 2;
 
 const CompanyV2 = () => {
+  const [authState, setAuthState] = useState(isAuthenticated());
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCompanies, setTotalCompanies] = useState(0);
   const [sort, setSort] = useState(SORT_NEWEST);
-  const itemsPerPage = 12;
-
-  // Form state (user edits)
+  const itemsPerPage = 18;
   const [keyword, setKeyword] = useState('');
   const [cityId, setCityId] = useState(0);
   const [countryId, setCountryId] = useState(0);
   const [jobCategoryId, setJobCategoryId] = useState(0);
-
-  // Applied filters (sent to API - updated on Apply Filter)
   const [appliedFilters, setAppliedFilters] = useState({
     keyword: '',
     cityId: 0,
     countryId: 0,
     jobCategoryId: 0,
   });
-
-  // Filter options
   const [cities, setCities] = useState([]);
   const [countries, setCountries] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -71,7 +67,6 @@ const CompanyV2 = () => {
     return '—';
   };
 
-  // Fetch countries and categories once
   useEffect(() => {
     const fetchOptions = async () => {
       try {
@@ -88,7 +83,6 @@ const CompanyV2 = () => {
     fetchOptions();
   }, []);
 
-  // Fetch cities from backend (filtered by countryId)
   useEffect(() => {
     const fetchCities = async () => {
       try {
@@ -104,11 +98,17 @@ const CompanyV2 = () => {
     fetchCities();
   }, [countryId]);
 
+  useEffect(() => {
+    const onAuthChange = () => setAuthState(isAuthenticated());
+    window.addEventListener('auth-change', onAuthChange);
+    return () => window.removeEventListener('auth-change', onAuthChange);
+  }, []);
+
   const fetchCompanies = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
-      params.append('page', currentPage - 1); // backend 0-based
+      params.append('page', currentPage); // backend 1-based
       params.append('take', itemsPerPage);
       params.append('sort', sort);
       if (appliedFilters.keyword?.trim()) params.append('Keyword', appliedFilters.keyword.trim());
@@ -119,7 +119,10 @@ const CompanyV2 = () => {
       const response = await fetch(`${API_BASE}/Employers?${params.toString()}`);
       if (response.ok) {
         const data = await response.json();
-        if (Array.isArray(data)) {
+        if (data && data.items) {
+          setCompanies(data.items);
+          setTotalCompanies(data.totalCount ?? 0);
+        } else if (Array.isArray(data)) {
           setCompanies(data);
           setTotalCompanies(data.length);
         } else {
@@ -170,7 +173,7 @@ const CompanyV2 = () => {
   };
 
   const totalPages = Math.max(1, Math.ceil(totalCompanies / itemsPerPage));
-  const startIndex = (currentPage - 1) * itemsPerPage + 1;
+  const startIndex = totalCompanies === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
   const endIndex = Math.min(currentPage * itemsPerPage, totalCompanies);
 
   return (
@@ -312,10 +315,9 @@ const CompanyV2 = () => {
                         return (
                           <div key={id} className="col-xxl-4 col-sm-6 d-flex">
                             <div className="candidate-profile-card fixed-size-card text-center grid-layout mb-25" style={{ display: 'flex', flexDirection: 'column' }}>
-                              <a href="#" className="save-btn tran3s" onClick={(e) => { e.preventDefault(); handleRequireAuth(e); }} aria-label="Save company"><i className="bi bi-heart"></i></a>
                               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
                                 <div className="cadidate-avatar candidate-avatar-elegant position-relative d-block m-auto flex-shrink-0">
-                                  <Link to={`/company-details/${id}`} className="candidate-avatar-link d-inline-block">
+                                  <Link to={`/companies/${id}`} className="candidate-avatar-link d-inline-block">
                                     <img
                                       src={getImageUrl(profile)}
                                       alt={name}
@@ -325,7 +327,7 @@ const CompanyV2 = () => {
                                   </Link>
                                 </div>
                                 <h4 className="candidate-name mt-15 mb-0">
-                                  <Link to={`/company-details/${id}`} className="tran3s">{name}</Link>
+                                  <Link to={`/companies/${id}`} className="tran3s">{name}</Link>
                                 </h4>
                                 <div className="cadidate-skills-placeholder pt-15 pb-5" style={{ minHeight: '36px' }} aria-hidden="true" />
                                 <div className="row gx-1">
@@ -345,10 +347,10 @@ const CompanyV2 = () => {
                                 <div style={{ marginTop: 'auto' }}>
                                   <div className="row gx-2 pt-25 sm-pt-10">
                                     <div className="col-md-6">
-                                      <Link to={`/job-grid-v3?employerId=${id}`} className="profile-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>View Jobs</Link>
+                                      <Link to={`/jobs?employerId=${id}`} className="profile-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>View Jobs</Link>
                                     </div>
                                     <div className="col-md-6">
-                                      <Link to={`/company-details/${id}`} className="msg-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>View Profile</Link>
+                                      <Link to={`/companies/${id}`} className="msg-btn tran3s w-100 mt-5" onClick={handleRequireAuth}>View Profile</Link>
                                     </div>
                                   </div>
                                 </div>
@@ -366,28 +368,37 @@ const CompanyV2 = () => {
                     <p className="m0 order-sm-last text-center text-sm-start xs-pb-20">
                       Showing <span className="text-dark fw-500">{startIndex} to {endIndex}</span> of <span className="text-dark fw-500">{totalCompanies}</span> compan{totalCompanies === 1 ? 'y' : 'ies'}
                     </p>
-                    {totalCompanies > itemsPerPage && (
+                    {totalPages > 1 && (
                       <div className="d-flex justify-content-center">
-                      <ul className="pagination-two d-flex align-items-center style-none">
-                        {currentPage > 1 && (
-                          <li>
-                            <a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.max(1, p - 1)); }}><i className="bi bi-chevron-left"></i></a>
-                          </li>
-                        )}
-                        <li className={currentPage === 1 ? 'active' : ''}>
-                          <a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(1); }}>1</a>
-                        </li>
-                        {currentPage > 1 && (
-                          <li className="active">
-                            <a href="#" onClick={(e) => { e.preventDefault(); }}>{currentPage}</a>
-                          </li>
-                        )}
-                        {companies.length >= itemsPerPage && (
-                          <li>
-                            <a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => p + 1); }}><i className="bi bi-chevron-right"></i></a>
-                          </li>
-                        )}
-                      </ul>
+                        <ul className="pagination-two d-flex align-items-center style-none">
+                          {currentPage > 1 && (
+                            <li>
+                              <a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(currentPage - 1); }}><i className="bi bi-chevron-left"></i></a>
+                            </li>
+                          )}
+                          {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                            let pageNum;
+                            if (totalPages <= 5) {
+                              pageNum = i + 1;
+                            } else if (currentPage <= 3) {
+                              pageNum = i + 1;
+                            } else if (currentPage >= totalPages - 2) {
+                              pageNum = totalPages - 4 + i;
+                            } else {
+                              pageNum = currentPage - 2 + i;
+                            }
+                            return (
+                              <li key={pageNum} className={currentPage === pageNum ? 'active' : ''}>
+                                <a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(pageNum); }}>{pageNum}</a>
+                              </li>
+                            );
+                          })}
+                          {currentPage < totalPages && (
+                            <li>
+                              <a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(currentPage + 1); }}><i className="bi bi-chevron-right"></i></a>
+                            </li>
+                          )}
+                        </ul>
                       </div>
                     )}
                   </div>
@@ -398,6 +409,7 @@ const CompanyV2 = () => {
         </div>
       </section>
 
+      {!authState && (
       <section className="job-portal-intro">
         <div className="container">
           <div className="wrapper bottom-border top-border pt-65 md-pt-50 pb-65 md-pb-50">
@@ -410,7 +422,7 @@ const CompanyV2 = () => {
               </div>
               <div className="col-lg-5">
                 <ul className="btn-group style-none d-flex flex-wrap justify-content-center justify-content-lg-end">
-                  <li className="me-2"><Link to="/job-list-v1" className="btn-three">Looking for job?</Link></li>
+                  <li className="me-2"><Link to="/jobs" className="btn-three">Looking for job?</Link></li>
                   <li className="ms-2"><Link to="/signup" className="btn-four">Post a job</Link></li>
                 </ul>
               </div>
@@ -418,6 +430,7 @@ const CompanyV2 = () => {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 };

@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
+import { authFetch } from '../api/api';
+import { getProfileIdsFromToken, getUserRole } from '../api/authService';
+import { extractApiErrorMessage } from '../api/errorUtils';
 
 const BASE_URL = "http://localhost:5183";
 const EMPLOYER_IMAGE_BASE = `${BASE_URL}/assets/images/profile/`;
@@ -14,6 +17,10 @@ const JobDetailsV1 = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
+  const [applying, setApplying] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [applyError, setApplyError] = useState('');
+  const [applySuccess, setApplySuccess] = useState('');
 
   const handleMouseDown = (e) => {
     setIsDragging(true);
@@ -50,7 +57,6 @@ const JobDetailsV1 = () => {
   };
 
   useEffect(() => {
-    // Force scroll to top when component mounts or ID changes
     if (typeof window !== 'undefined') {
       window.scrollTo(0, 0);
     }
@@ -72,7 +78,6 @@ const JobDetailsV1 = () => {
     };
 
     if (id) {
-      // Use setTimeout to ensure scroll happens after layout updates/restoration
       setTimeout(() => {
         window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
       }, 100);
@@ -109,8 +114,11 @@ const JobDetailsV1 = () => {
     fetchRelatedJobs();
   }, [job]);
 
-  const handleApplyClick = (e) => {
+  const handleApplyClick = async (e) => {
     e.preventDefault();
+    setApplyError('');
+    setApplySuccess('');
+
     const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
 
     if (!isAuthenticated) {
@@ -128,8 +136,83 @@ const JobDetailsV1 = () => {
           navigate('/', { state: { openLoginModal: true }, replace: false });
         }
       }, 0);
-    } else {
-      alert("Application submitted! (Mock action)");
+      return;
+    }
+
+    const role = getUserRole();
+    if (role !== 'Candidate') {
+      setApplyError('Only candidate accounts can apply to jobs.');
+      return;
+    }
+
+    const { candidateId } = getProfileIdsFromToken();
+    if (!candidateId) {
+      setApplyError('Candidate id not found. Please log in again.');
+      return;
+    }
+
+    try {
+      setApplying(true);
+      const res = await authFetch(
+        `/JobApplications/${candidateId}/${job.id}`,
+        { method: 'POST' },
+        { logoutOnAuthFailure: false }
+      );
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(extractApiErrorMessage(errText, 'Failed to apply job.', res.status));
+      }
+
+      setApplySuccess('Application submitted successfully.');
+    } catch (error) {
+      setApplyError(error instanceof Error ? error.message : 'Failed to apply job.');
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  const handleWithdrawClick = async (e) => {
+    e.preventDefault();
+    setApplyError('');
+    setApplySuccess('');
+
+    const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+    if (!isAuthenticated) {
+      setApplyError('Please log in to withdraw your application.');
+      return;
+    }
+
+    const role = getUserRole();
+    if (role !== 'Candidate') {
+      setApplyError('Only candidate accounts can withdraw applications.');
+      return;
+    }
+
+    const { candidateId } = getProfileIdsFromToken();
+    if (!candidateId) {
+      setApplyError('Candidate id not found. Please log in again.');
+      return;
+    }
+
+    try {
+      setWithdrawing(true);
+      const res = await authFetch(
+        `/JobApplications/${candidateId}/${job.id}`,
+        { method: 'DELETE' },
+        { logoutOnAuthFailure: false }
+      );
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(extractApiErrorMessage(errText, 'Failed to withdraw application.', res.status));
+      }
+
+      setApplySuccess('Application withdrawn successfully.');
+    } catch (error) {
+      setApplyError(error instanceof Error ? error.message : 'Failed to withdraw application.');
+    } finally {
+      setWithdrawing(false);
     }
   };
 
@@ -152,9 +235,6 @@ const JobDetailsV1 = () => {
 
   return (
     <div className="main-page-wrapper">
-      {/* =============================================
-            Inner Banner
-        ============================================== */}
       <div className="inner-banner-one position-relative">
         <div className="container">
           <div className="position-relative">
@@ -173,11 +253,7 @@ const JobDetailsV1 = () => {
         <img src="/images/shape/shape_02.svg" alt="" className="shapes shape_01" />
         <img src="/images/shape/shape_03.svg" alt="" className="shapes shape_02" />
       </div>
-      {/* /.inner-banner-one */}
 
-      {/* =============================================
-            Job Details
-        ============================================== */}
       <section className="job-details pt-100 lg-pt-80 pb-130 lg-pb-80">
         <div className="container-fluid" style={{ maxWidth: '1800px' }}>
           <div className="row ps-xxl-5 ps-xl-4 pe-xxl-5 pe-xl-4">
@@ -259,7 +335,6 @@ const JobDetailsV1 = () => {
                   </div>
                 )}
               </div>
-              {/* /.details-post-data */}
             </div>
 
             <div className="col-xxl-3 col-xl-4">
@@ -326,31 +401,55 @@ const JobDetailsV1 = () => {
                       ))}
                     </div>
                   )}
-                  <a
-                    href="#"
-                    className="btn-one w-100 mt-25"
-                    onClick={handleApplyClick}
-                    style={{
-                      fontSize: '18px',
-                      borderRadius: '999px',
-                      backgroundColor: '#10b981',
-                      border: '1px solid #059669',
-                      boxShadow: '0 10px 24px rgba(16, 185, 129, 0.35)',
-                    }}
-                  >
-                    Apply Now
-                  </a>
+                  {applyError && (
+                    <div className="alert alert-danger mt-3 mb-0 py-2" role="alert">
+                      {applyError}
+                    </div>
+                  )}
+                  {applySuccess && (
+                    <div className="alert alert-success mt-3 mb-0 py-2" role="alert">
+                      {applySuccess}
+                    </div>
+                  )}
+                  <div className="d-flex gap-2 mt-25">
+                    <a
+                      href="#"
+                      className="btn-one w-100"
+                      onClick={handleApplyClick}
+                      aria-disabled={applying || withdrawing}
+                      style={{
+                        fontSize: '18px',
+                        borderRadius: '999px',
+                        backgroundColor: '#10b981',
+                        border: '1px solid #059669',
+                        boxShadow: '0 10px 24px rgba(16, 185, 129, 0.35)',
+                      }}
+                    >
+                      {applying ? 'Applying...' : 'Apply Now'}
+                    </a>
+                    <a
+                      href="#"
+                      className="btn-one w-100"
+                      onClick={handleWithdrawClick}
+                      aria-disabled={applying || withdrawing}
+                      style={{
+                        fontSize: '18px',
+                        borderRadius: '999px',
+                        backgroundColor: '#ef4444',
+                        border: '1px solid #dc2626',
+                        boxShadow: '0 10px 24px rgba(239, 68, 68, 0.28)',
+                      }}
+                    >
+                      {withdrawing ? 'Withdrawing...' : 'Withdraw'}
+                    </a>
+                  </div>
                 </div>
               </div>
-              {/* /.job-company-info */}
             </div>
           </div>
         </div>
       </section>
 
-      {/* =====================================================
-            Related Job Section
-        ===================================================== */}
       {relatedJobs.length > 0 && (
         <section className="job-listing-three pt-100 lg-pt-80 pb-130 lg-pb-80" style={{ backgroundColor: '#f0fdf4' }}>
           <div className="container-fluid" style={{ maxWidth: '1800px' }}>
@@ -431,7 +530,7 @@ const JobDetailsV1 = () => {
                   >
                     <div className="d-flex align-items-center justify-content-between mb-2">
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                        <Link to={`/job-details-v1/${relatedJob.id}`} className="logo me-2">
+                        <Link to={`/jobs/${relatedJob.id}`} className="logo me-2">
                           <img
                             src={relatedJob.employerProfile ? `${EMPLOYER_IMAGE_BASE}${relatedJob.employerProfile}` : '/images/logo/media_22.png'}
                             alt={relatedJob.employerName || 'Employer'}
@@ -442,7 +541,7 @@ const JobDetailsV1 = () => {
                         </Link>
                         {relatedJob.employerName && (
                           <Link
-                            to={`/job-details-v1/${relatedJob.id}`}
+                            to={`/jobs/${relatedJob.id}`}
                             style={{ marginTop: '3px', fontSize: '15px', fontWeight: 600, color: '#000000', textDecoration: 'none', maxWidth: '120px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
                             onMouseEnter={(e) => (e.currentTarget.style.color = '#15803d')}
                             onMouseLeave={(e) => (e.currentTarget.style.color = '#000000')}
@@ -478,7 +577,7 @@ const JobDetailsV1 = () => {
                     </div>
                     <div className="mb-1" style={{ marginTop: '2px' }}>
                       <Link
-                        to={`/job-details-v1/${relatedJob.id}`}
+                        to={`/jobs/${relatedJob.id}`}
                         className="title fw-500 tran3s"
                         style={{ fontSize: '25px', color: '#022c22', display: '-webkit-box', WebkitLineClamp: '2', WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis' }}
                         onMouseEnter={(e) => (e.target.style.color = '#15803d')}
@@ -497,16 +596,16 @@ const JobDetailsV1 = () => {
                         <div style={{ display: 'flex', gap: '16px', flexFlow: 'row', alignItems: 'center' }}>
                           <div>
                             <span style={{ display: 'block', fontSize: '12px', letterSpacing: '0.03em', textTransform: 'uppercase', color: 'var(--bs-dark)' }}>Country</span>
-                            <Link to={`/job-details-v1/${relatedJob.id}`} style={{ display: 'block', fontWeight: 600, color: '#047857', fontSize: '12px', textDecoration: 'none' }}>{relatedJob.country}</Link>
+                            <Link to={`/jobs/${relatedJob.id}`} style={{ display: 'block', fontWeight: 600, color: '#047857', fontSize: '12px', textDecoration: 'none' }}>{relatedJob.country}</Link>
                           </div>
                           <div>
                             <span style={{ display: 'block', fontSize: '12px', letterSpacing: '0.03em', textTransform: 'uppercase', color: 'var(--bs-dark)' }}>City</span>
-                            <Link to={`/job-details-v1/${relatedJob.id}`} style={{ display: 'block', fontWeight: 600, color: '#047857', fontSize: '12px', textDecoration: 'none' }}>{relatedJob.city}</Link>
+                            <Link to={`/jobs/${relatedJob.id}`} style={{ display: 'block', fontWeight: 600, color: '#047857', fontSize: '12px', textDecoration: 'none' }}>{relatedJob.city}</Link>
                           </div>
                         </div>
                       </div>
                       <Link
-                        to={`/job-details-v1/${relatedJob.id}`}
+                        to={`/jobs/${relatedJob.id}`}
                         className="apply-btn text-center tran3s"
                         style={{
                           fontSize: '13px', padding: '6px 14px', minWidth: '80px', height: '41px', borderRadius: '999px',

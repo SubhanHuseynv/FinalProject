@@ -1,4 +1,4 @@
-﻿using JobSearch.Application.DTOs.BlogPage.Category;
+using JobSearch.Application.DTOs.BlogPage.Category;
 using JobSearch.Application.DTOs.BlogPage.Tag;
 using JobSearch.Domain.Entities.BlogPage;
 using Microsoft.AspNetCore.Http;
@@ -20,5 +20,3 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
          long EmployerUserId
         );
 }
-//yoxlanmali olanlari ilk once name yox, photos shares in photos u yoxlana biler,
-//Biz burda hecbir username ve createdat yazmiriqki cunki onlarin birbasa data da movcuddur.

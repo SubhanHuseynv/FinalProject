@@ -29,9 +29,8 @@ namespace JobSearch.Persistence.Implementations.Services
             _mapper = mapper;
         }
 
-        public async Task<IReadOnlyList<GetEmployerItemDto>> GetAllAsync(EmployerQuery query)
+        public async Task<GetEmployersResponseDto> GetAllAsync(EmployerQuery query)
         {
-
             var filters = new List<Expression<Func<EmployerUser, bool>>>();
             if (query.Keyword is not null)
             {
@@ -54,7 +53,7 @@ namespace JobSearch.Persistence.Implementations.Services
             }
 
             Expression<Func<EmployerUser, object>> sort = c => c.CreatedAt;
-            bool isDesc = false;
+            bool isDesc = true;
 
             switch (query.sort)
             {
@@ -84,7 +83,10 @@ namespace JobSearch.Persistence.Implementations.Services
                 nameof(EmployerUser.AppUser)
                 ]
                 );
-            return _mapper.Map<IReadOnlyList<GetEmployerItemDto>>(users);
+            int totalCount = await _repository.GetCountAsync(filters);
+            return new GetEmployersResponseDto(
+                _mapper.Map<IReadOnlyList<GetEmployerItemDto>>(users),
+                totalCount);
         }
 
         public async Task<GetEmployerDto> GetByIdAsync(long id)

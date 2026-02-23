@@ -13,5 +13,6 @@ namespace JobSearch.Application.Interfaces.Services
     {
         Task<GetUserProfileDto> GetUserProfileDto(string id);
         Task PutUserAsync(string id, PutUserProfileDto userDto);
+        Task DeleteUserAsync(DeleteUserProfileDto profileDto);
     }
 }

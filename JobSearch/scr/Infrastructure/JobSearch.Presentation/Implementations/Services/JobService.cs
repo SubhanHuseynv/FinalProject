@@ -85,17 +85,17 @@ namespace JobSearch.Persistence.Implementations.Services
 
 
             Expression<Func<Job, object>>? sort = j => j.CreatedAt;
-            bool isDesc = false;
+            bool isDesc = true;
 
             switch (query.Sort)
             {
                 case JobSort.Newest:
                     sort = j => j.CreatedAt;
-                    isDesc = false;
+                    isDesc = true;
                     break;
                 case JobSort.Oldest:
                     sort = j => j.CreatedAt;
-                    isDesc = true;
+                    isDesc = false;
                     break;
                 case JobSort.MinSalary:
                     sort = j => j.MinSalary;

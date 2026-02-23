@@ -1,5 +1,6 @@
-﻿using JobSearch.Application.DTOs.Education;
+using JobSearch.Application.DTOs.Education;
 using JobSearch.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,7 @@ namespace JobSearch.API.Controllers
 {
     [Route("[controller]")]
     [ApiController]
+    [Authorize(Roles = "Candidate")]
     public class EducationController : ControllerBase
     {
         private readonly IEducationService _service;

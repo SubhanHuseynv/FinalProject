@@ -16,16 +16,13 @@ namespace JobSearch.Persistence.Implementations.Services
     internal class ResumeService : IResumeService
     {
         private readonly IResumeRepository _repository;
-        private readonly IEducationRepository _educationRepository;
         private readonly IMapper _mapper;
 
         public ResumeService(
             IResumeRepository repository,
-            IEducationRepository educationRepository,
             IMapper mapper)
         {
             _repository = repository;
-            _educationRepository = educationRepository;
             _mapper = mapper;
         }
 

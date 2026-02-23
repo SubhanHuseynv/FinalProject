@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using JobSearch.Application.DTOs.Job;
 using System;
 using System.Collections.Generic;
@@ -62,8 +62,7 @@ namespace JobSearch.Application.Validators.JobValidators
                 .Must(a=>a.Count>0);
 
             RuleFor(j => j.Experience)
-                .NotEmpty()                                                                     
-                .GreaterThan(0);
+                .GreaterThanOrEqualTo(0);
 
             RuleFor(j => j.Responsibilities)
                 .NotEmpty();

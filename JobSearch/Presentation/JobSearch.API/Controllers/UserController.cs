@@ -24,9 +24,16 @@ namespace JobSearch.API.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Put(string id,[FromForm]PutUserProfileDto profileDto)
+        public async Task<IActionResult> Put(string id, [FromForm] PutUserProfileDto profileDto)
         {
             await _service.PutUserAsync(id, profileDto);
+            return NoContent();
+        }
+
+        [HttpDelete()]
+        public async Task<IActionResult> Delete(DeleteUserProfileDto profileDto)
+        {
+            await _service.DeleteUserAsync(profileDto);
             return NoContent();
         }
     }

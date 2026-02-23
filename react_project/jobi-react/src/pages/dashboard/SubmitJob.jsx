@@ -98,7 +98,7 @@ const SubmitJob = () => {
       if (Number(formData.jobType) <= 0) throw new Error('Please select job type.');
       if (Number(formData.range) <= 0) throw new Error('Please select salary range.');
       if (Number(formData.expertise) <= 0) throw new Error('Please select expertise.');
-      if (Number(formData.experience) <= 0) throw new Error('Experience must be greater than 0.');
+      if (formData.experience === '' || formData.experience === null || Number(formData.experience) < 0) throw new Error('Experience must be 0 or greater.');
       if (Number(formData.maxSalary) < Number(formData.minSalary)) {
         throw new Error('Max salary must be greater than min salary.');
       }
@@ -253,7 +253,7 @@ const SubmitJob = () => {
               </div>
               <div className="col-md-4 mb-3">
                 <label className="form-label">Experience (years)*</label>
-                <input type="number" className="form-control" name="experience" value={formData.experience} onChange={handleChange} min={1} required />
+                <input type="number" className="form-control" name="experience" value={formData.experience} onChange={handleChange} min={0} required />
               </div>
               <div className="col-md-6 mb-0">
                 <label className="form-label">Application Deadline*</label>
