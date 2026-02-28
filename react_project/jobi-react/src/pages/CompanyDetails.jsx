@@ -122,7 +122,12 @@ const CompanyDetails = () => {
 
   const mapQuery = mapAddress || address || formatLocation(cityName, countryName) || 'World';
   const mapSrc = `https://maps.google.com/maps?width=600&height=400&hl=en&q=${encodeURIComponent(mapQuery)}&t=&z=12&ie=UTF8&iwloc=B&output=embed`;
-  const companySize = employer.companySize ?? employer.CompanySize ?? 0;
+  const companySizeRaw = employer.companySize ?? employer.CompanySize ?? 0;
+  const getCompanySizeLabel = (size) => {
+    const sizes = { 1: '1-10 employees', 2: '11-50 employees', 3: '51-200 employees', 4: '201-500 employees', 5: '500+ employees' };
+    return sizes[size] || null;
+  };
+  const companySizeLabel = getCompanySizeLabel(companySizeRaw);
   const jobs = Array.isArray(employer.jobs) ? employer.jobs : (Array.isArray(employer.Jobs) ? employer.Jobs : []);
   const jobCount = employer.jobCount ?? employer.JobCount ?? jobs.length;
   const categories = employer.categories ?? employer.Categories ?? [];
@@ -176,12 +181,10 @@ const CompanyDetails = () => {
                         <div>{formatLocation(cityName, countryName)}</div>
                       </li>
                     )}
-                    {companySize > 0 && (
-                      <li className="col-12">
-                        <span>Size:</span>
-                        <div>{companySize} employees</div>
-                      </li>
-                    )}
+                    <li className="col-12">
+                      <span>Size:</span>
+                      <div>{companySizeLabel || '—'}</div>
+                    </li>
                     <li className="col-12">
                       <span>Vacancies:</span>
                       <div>{jobCount} job{jobCount !== 1 ? 's' : ''}</div>
@@ -295,9 +298,9 @@ const CompanyDetails = () => {
                           <div className="logo">
                             <img src={getImageUrl(profile)} alt="" className="m-auto" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', borderRadius: '50%', display: 'block' }} onError={(e) => { e.target.src = '/images/logo/media_29.png'; }} />
                           </div>
-                          <div className="split-box1">
+                          <div className="split-box1" style={{ minWidth: 0, overflow: 'hidden' }}>
                             <span className={`job-duration fw-500 ${formatJobTypeClass(jobType)}`}>{formatJobType(jobType)}</span>
-                            <Link to={`/jobs/${jobId}`} className="title fw-500 tran3s">{jobName}</Link>
+                            <Link to={`/jobs/${jobId}`} className="title fw-500 tran3s text-truncate d-block" title={jobName}>{jobName}</Link>
                           </div>
                         </div>
                       </div>

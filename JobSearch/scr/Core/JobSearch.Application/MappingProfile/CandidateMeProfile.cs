@@ -24,6 +24,7 @@ namespace JobSearch.Application.MappingProfile
                 .Select(cs=>new GetSkillInCandidateProfileDto(cs.SkillId,cs.Skill.Name))));
 
             CreateMap<PutCandidateProfileDto, CandidateUser>()
+                .ForPath(c => c.AppUser.Surname, opt => opt.MapFrom(c => c.Surname))
                 .ForPath(c => c.Resume.Overview, opt => opt.MapFrom(c => c.Overview))
                 .ForMember(nameof(CandidateUser.CandidateSkills), opt => opt.MapFrom(p => p.SkillIds
                 .Select(si => new CandidateSkill { SkillId = si })));

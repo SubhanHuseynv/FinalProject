@@ -7,6 +7,7 @@ namespace JobSearch.Domain.Entities.BlogPage
     public class Blog:BaseNameable
     {
         public string MainContent { get; set; }
+        public string Link { get; set; }
         //relations
         public Category Category { get; set; }
         public long CategoryId { get; set; }

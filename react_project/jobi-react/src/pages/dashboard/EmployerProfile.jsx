@@ -4,13 +4,49 @@ import { API_BASE } from '../../api/config';
 import { authFetch } from '../../api/api';
 import { extractApiErrorMessage } from '../../api/errorUtils';
 
+const mapProfileError = (msg) => {
+  const m = (msg || '').toLowerCase();
+  if (m.includes('user not found') || m.includes('profile not found')) return 'Profile not found. Please log in again.';
+  if (m.includes('blocked')) return 'Your account has been blocked. Contact support.';
+  if (m.includes('city not found') || m.includes('cityid') || m.includes('city id')) return 'Please select a valid city.';
+  if (m.includes('about') || m.includes('minimum length')) return 'About company must be at least 3 characters.';
+  if (m.includes('company size') || m.includes('companysize')) return 'Please select company size.';
+  if (m.includes('image is required')) return 'Please select an image to upload.';
+  if (m.includes('file type') && m.includes('invalid')) return 'Invalid image file. Please use JPG, PNG or similar.';
+  if (m.includes('file size') && m.includes('invalid')) return 'Image file is too large. Maximum 3MB allowed.';
+  return msg;
+};
+
 const EmployerProfile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
   const fileInputRef = useRef(null);
+
+  const clearFieldError = (field) => {
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const scrollToError = (selector) => {
+    const scroll = () => {
+      const el = typeof selector === 'string' ? document.querySelector(selector) : selector;
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    requestAnimationFrame(() => requestAnimationFrame(scroll));
+  };
+
+  const setFieldError = (field, message) => {
+    setFieldErrors((prev) => ({ ...prev, [field]: message }));
+    setError(null);
+    setTimeout(() => scrollToError(`#field-${field}`), 50);
+  };
   
   const [countries, setCountries] = useState([]);
   const [cities, setCities] = useState([]);
@@ -95,7 +131,8 @@ const EmployerProfile = () => {
         }
       }
     } catch (err) {
-      setError(err.message);
+      const msg = err instanceof Error ? err.message : 'Failed to fetch profile.';
+      setError(mapProfileError(msg));
     }
   };
 
@@ -125,27 +162,47 @@ const EmployerProfile = () => {
 
   const handleChange = (e) => {
     const { name, value, type } = e.target;
-    
+    clearFieldError(name);
+
     if (name === 'countryId') {
+      clearFieldError('cityId');
       setSelectedCountryId(value ? parseInt(value) : null);
       setFormData(prev => ({ ...prev, cityId: 0 }));
       return;
     }
-    
+
     let processedValue = value;
     if (type === 'number' || name === 'cityId' || name === 'companySize') {
       processedValue = value ? parseInt(value) : 0;
     }
-    
+
     setFormData(prev => ({ ...prev, [name]: processedValue }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSaving(true);
     setError(null);
+    setFieldErrors({});
     setSuccess(false);
 
+    if (!selectedCountryId) {
+      setFieldError('countryId', 'Please select a country.');
+      return;
+    }
+    if (!formData.cityId || formData.cityId === 0) {
+      setFieldError('cityId', 'Please select a city.');
+      return;
+    }
+    if (!formData.companySize || formData.companySize === 0) {
+      setFieldError('companySize', 'Please select company size.');
+      return;
+    }
+    if (!formData.about || formData.about.trim().length < 3) {
+      setFieldError('about', 'About company must be at least 3 characters.');
+      return;
+    }
+
+    setSaving(true);
     try {
       const { employerId } = getProfileIdsFromToken();
       if (!employerId) {
@@ -169,7 +226,10 @@ const EmployerProfile = () => {
       await fetchProfile();
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      setError(err.message);
+      const msg = err instanceof Error ? err.message : 'Failed to update profile.';
+      setFieldErrors({});
+      setError(mapProfileError(msg));
+      setTimeout(() => scrollToError('#company-profile-error'), 50);
     } finally {
       setSaving(false);
     }
@@ -219,7 +279,9 @@ const EmployerProfile = () => {
       await fetchProfile();
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      setError(err.message);
+      const msg = err instanceof Error ? err.message : 'Failed to upload photo.';
+      setError(mapProfileError(msg));
+      setTimeout(() => scrollToError('#company-profile-error'), 50);
     } finally {
       setUploadingPhoto(false);
       if (fileInputRef.current) {
@@ -259,16 +321,18 @@ const EmployerProfile = () => {
       </div>
 
       {error && (
-        <div className="alert alert-danger alert-dismissible fade show" role="alert">
-          {error}
-          <button type="button" className="btn-close" onClick={() => setError(null)}></button>
+        <div id="company-profile-error" className="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-3" role="alert">
+          <i className="bi bi-exclamation-circle me-2"></i>
+          <span>{error}</span>
+          <button type="button" className="btn-close ms-auto" onClick={() => setError(null)} aria-label="Close"></button>
         </div>
       )}
 
       {success && (
-        <div className="alert alert-success alert-dismissible fade show" role="alert">
-          Profile updated successfully!
-          <button type="button" className="btn-close" onClick={() => setSuccess(false)}></button>
+        <div className="alert alert-success alert-dismissible fade show d-flex align-items-center mb-3" role="alert">
+          <i className="bi bi-check-circle me-2"></i>
+          <span>Profile updated successfully!</span>
+          <button type="button" className="btn-close ms-auto" onClick={() => setSuccess(false)} aria-label="Close"></button>
         </div>
       )}
 
@@ -366,7 +430,7 @@ const EmployerProfile = () => {
               <div className="card-body p-4 pt-0">
                 <div className="row">
                   <div className="col-md-8 mb-3">
-                    <label className="form-label fw-medium">Company Name</label>
+                    <label className="form-label fw-500">Company Name</label>
                     <input 
                       type="text" 
                       className="form-control bg-light" 
@@ -375,33 +439,37 @@ const EmployerProfile = () => {
                     />
                     <small className="text-muted">Contact admin to change</small>
                   </div>
-                  <div className="col-md-4 mb-3">
-                    <label className="form-label fw-medium">Company Size</label>
+                  <div id="field-companySize" className="col-md-4 mb-3">
+                    <label className="form-label fw-500">Company Size*</label>
                     <select 
-                      className="form-select"
+                      className={`form-select ${fieldErrors.companySize ? 'is-invalid' : ''}`}
                       name="companySize"
                       value={formData.companySize}
                       onChange={handleChange}
                     >
-                      <option value="0">Select</option>
+                      <option value="0" disabled>Select company size</option>
                       <option value="1">1-10 employees</option>
                       <option value="2">11-50 employees</option>
                       <option value="3">51-200 employees</option>
                       <option value="4">201-500 employees</option>
                       <option value="5">500+ employees</option>
                     </select>
+                    {fieldErrors.companySize && <div className="text-danger small mt-1">{fieldErrors.companySize}</div>}
                   </div>
-                  <div className="col-12 mb-0">
-                    <label className="form-label fw-medium">About Company</label>
+                  <div id="field-about" className="col-12 mb-0">
+                    <label className="form-label fw-500">About Company*</label>
                     <textarea 
-                      className="form-control" 
+                      className={`form-control ${fieldErrors.about ? 'is-invalid' : ''}`}
                       rows="4"
                       name="about"
                       value={formData.about}
                       onChange={handleChange}
-                      placeholder="Write about your company, culture, mission..."
+                      placeholder="Write about your company, culture, mission... (min. 3 characters)"
                       style={{resize: 'none'}}
+                      minLength={3}
                     ></textarea>
+                    {fieldErrors.about && <div className="text-danger small mt-1">{fieldErrors.about}</div>}
+                    <small className="text-muted">Minimum 3 characters required.</small>
                   </div>
                 </div>
               </div>
@@ -420,37 +488,39 @@ const EmployerProfile = () => {
               </div>
               <div className="card-body p-4 pt-0">
                 <div className="row">
-                  <div className="col-md-6 mb-3">
-                    <label className="form-label fw-medium">Country</label>
+                  <div id="field-countryId" className="col-md-6 mb-3">
+                    <label className="form-label fw-500">Country*</label>
                     <select 
-                      className="form-select"
+                      className={`form-select ${fieldErrors.countryId ? 'is-invalid' : ''}`}
                       name="countryId"
                       value={selectedCountryId || ''}
                       onChange={handleChange}
                     >
-                      <option value="">Select Country</option>
+                      <option value="" disabled>Select country</option>
                       {countries.map(country => (
                         <option key={country.id} value={country.id}>{country.name}</option>
                       ))}
                     </select>
+                    {fieldErrors.countryId && <div className="text-danger small mt-1">{fieldErrors.countryId}</div>}
                   </div>
-                  <div className="col-md-6 mb-3">
-                    <label className="form-label fw-medium">City <span className="text-danger">*</span></label>
+                  <div id="field-cityId" className="col-md-6 mb-3">
+                    <label className="form-label fw-500">City*</label>
                     <select 
-                      className="form-select"
+                      className={`form-select ${fieldErrors.cityId ? 'is-invalid' : ''}`}
                       name="cityId"
                       value={formData.cityId || ''}
                       onChange={handleChange}
                       disabled={!selectedCountryId}
                     >
-                      <option value="">Select City</option>
+                      <option value="" disabled>{selectedCountryId ? 'Select city' : 'Select country first'}</option>
                       {cities.map(city => (
                         <option key={city.id} value={city.id}>{city.name}</option>
                       ))}
                     </select>
+                    {fieldErrors.cityId && <div className="text-danger small mt-1">{fieldErrors.cityId}</div>}
                   </div>
                   <div className="col-12 mb-0">
-                    <label className="form-label fw-medium">Office Address</label>
+                    <label className="form-label fw-500">Office Address</label>
                     <input 
                       type="text" 
                       className="form-control"
@@ -475,7 +545,7 @@ const EmployerProfile = () => {
               </div>
               <div className="card-body p-4 pt-0">
                 <div className="mb-0">
-                  <label className="form-label fw-medium">Google Maps Link</label>
+                  <label className="form-label fw-500">Google Maps Link</label>
                   <input 
                     type="text" 
                     className="form-control"

@@ -2,6 +2,7 @@ using AutoMapper;
 using JobSearch.Application.DTOs.Skill;
 using JobSearch.Application.DTOs.Job;
 using JobSearch.Domain.Entities;
+using JobSearch.Domain.Enums;
 using JobSearch.Application.DTOs.BlogPage.Tag;
 
 
@@ -40,6 +41,7 @@ namespace JobSearch.Application.MappingProfile
                   .ForCtorParam(nameof(GetJobDto.City), opt => opt.MapFrom(j =>  j.Employer.City.Name ))
                   .ForCtorParam(nameof(GetJobDto.EmployerName), opt => opt.MapFrom(j => j.Employer.AppUser.Name ))
                   .ForCtorParam(nameof(GetJobDto.EmployerProfile), opt => opt.MapFrom(j =>  j.Employer.AppUser.Profile))
+                  .ForCtorParam(nameof(GetJobDto.EmployerUserId), opt => opt.MapFrom(j => j.EmployerUserId))
                   .ForCtorParam(nameof(GetJobDto.EmployerLinks), opt => opt.MapFrom(j => j.Employer.AppUser.Links.FirstOrDefault()))
                   .ForCtorParam(nameof(GetJobDto.English), opt => opt.MapFrom(j => j.English.ToString()))
                   .ForCtorParam(nameof(GetJobDto.CreatedAt), opt => opt.MapFrom(j => j.CreatedAt))
@@ -56,6 +58,7 @@ namespace JobSearch.Application.MappingProfile
 
             CreateMap<PostJobDto, Job>()
                 .ForMember(nameof(Job.Type), opt => opt.MapFrom(c => c.JobType))
+                .ForMember(nameof(Job.English), opt => opt.MapFrom(c => (EnglishFluency)c.English))
                 .ForMember(nameof(Job.CandidateJob),opt=>opt.Ignore())
                 .ForMember(nameof(Job.EndDate),opt=>opt.MapFrom(c=>c.EndedAt))
                 .ForMember(nameof(Job.CategoryId),opt=>opt.MapFrom(c=>c.CategoryId))
@@ -65,6 +68,7 @@ namespace JobSearch.Application.MappingProfile
 
             CreateMap<PutJobDto,Job>()
                 .ForMember(nameof(Job.Type), opt => opt.MapFrom(c => c.JobType))
+                .ForMember(nameof(Job.English), opt => opt.MapFrom(c => (EnglishFluency)c.English))
                  .ForMember(nameof(Job.CandidateJob), opt => opt.Ignore())
                  .ForMember(nameof(Job.EndDate), opt => opt.MapFrom(c => c.EndedAt))
                 .ForMember(nameof(Job.CategoryId), opt => opt.MapFrom(c => c.CategoryId))

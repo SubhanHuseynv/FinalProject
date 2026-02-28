@@ -595,6 +595,9 @@
                     "type": "integer",
                     "format": "int64"
                   },
+                  "Link": {
+                    "type": "string"
+                  },
                   "GetTags": {
                     "type": "array",
                     "items": {
@@ -627,6 +630,9 @@
                   "style": "form"
                 },
                 "Category": {
+                  "style": "form"
+                },
+                "Link": {
                   "style": "form"
                 },
                 "GetTags": {
@@ -705,6 +711,9 @@
                     "type": "integer",
                     "format": "int64"
                   },
+                  "Link": {
+                    "type": "string"
+                  },
                   "TagIds": {
                     "type": "array",
                     "items": {
@@ -743,6 +752,9 @@
                   "style": "form"
                 },
                 "CategoryId": {
+                  "style": "form"
+                },
+                "Link": {
                   "style": "form"
                 },
                 "TagIds": {
@@ -3568,6 +3580,10 @@
             "type": "integer",
             "format": "int32"
           },
+          "english": {
+            "type": "integer",
+            "format": "int32"
+          },
           "experience": {
             "type": "integer",
             "format": "int32"
@@ -3805,6 +3821,10 @@
             "format": "int32"
           },
           "experience": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "english": {
             "type": "integer",
             "format": "int32"
           },

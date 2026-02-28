@@ -153,6 +153,9 @@ namespace JobSearch.Persistence.Implementations.Services
             if (!Enum.IsDefined(typeof(JobType), jobDto.JobType))
                 throw new Exception("This JobType not found");
 
+            if (!Enum.IsDefined(typeof(EnglishFluency), jobDto.English))
+                throw new Exception("This English fluency not found");
+
             bool result = await _employerRepository.AnyAsync(c => c.Id == jobDto.EmployerUserId);
             if (!result)
                 throw new Exception("This employer not fuond");
@@ -182,6 +185,9 @@ namespace JobSearch.Persistence.Implementations.Services
 
             if (!Enum.IsDefined(typeof(JobType), jobDto.JobType))
                 throw new Exception("This JobType not found");
+
+            if (!Enum.IsDefined(typeof(EnglishFluency), jobDto.English))
+                throw new Exception("This English fluency not found");
 
             Job job = await _repository.GetByIdAsync(id, includes: ["JobSkill.Skill", nameof(job.Category), "Employer.City.Country"]);
             if (job == null)

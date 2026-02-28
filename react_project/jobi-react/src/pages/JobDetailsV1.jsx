@@ -224,8 +224,7 @@ const JobDetailsV1 = () => {
     return <div className="container pt-100 pb-100 text-center"><h2>Job not found</h2></div>;
   }
 
-  const employerLink = job.employerLinks && String(job.employerLinks).trim();
-  const visitWebsiteHref = employerLink ? (employerLink.startsWith('http') ? employerLink : `https://${employerLink}`) : '#';
+  const employerDetailPath = job.employerUserId ? `/companies/${job.employerUserId}` : null;
 
   const statusMap = { Active: '🟢 Active', Aktiv: '🟢 Active', EndingSoon: '⏳ Ending soon', LastDay: '⚠️ Last day', Expired: '❌ Expired', 1: '⏳ Ending soon', 2: '⚠️ Last day', 3: '❌ Expired', 4: '🟢 Active' };
   const deadlineStatus = job.deadlineStatus ?? job.DeadlineStatus;
@@ -347,15 +346,15 @@ const JobDetailsV1 = () => {
                   onError={(e) => { e.currentTarget.src = '/images/logo/media_37.png'; }}
                 />
                 <div className="text-md text-dark text-center mt-15 mb-20" style={{ fontSize: '24px' }}>{job.employerName || '—'}</div>
-                <a
-                  href={visitWebsiteHref}
-                  target={employerLink ? '_blank' : undefined}
-                  rel={employerLink ? 'noopener noreferrer' : undefined}
-                  className="website-btn tran3s"
-                  style={{ fontSize: '16px' }}
-                >
-                  Visit website
-                </a>
+                {employerDetailPath && (
+                  <Link
+                    to={employerDetailPath}
+                    className="website-btn tran3s"
+                    style={{ fontSize: '16px' }}
+                  >
+                    Visit
+                  </Link>
+                )}
 
                 <div className="border-top mt-40 pt-40">
                   <ul className="job-meta-data row style-none">

@@ -41,6 +41,8 @@ namespace JobSearch.Application.Validators.JobValidators
             RuleFor(j => j.Experience)
                     .GreaterThanOrEqualTo(0);
 
+            RuleFor(j => j.English).NotEmpty().GreaterThan(0);
+
             RuleFor(j => j.EndedAt)
                 .Must(j => j > DateTime.UtcNow)
                 .WithMessage("Ended Time must be greater then Now")

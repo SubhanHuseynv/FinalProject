@@ -46,7 +46,7 @@ const BlogDetails = () => {
         const res = await fetch(`${API_BASE}/Blogs?${params}`);
         if (res.ok) {
           const data = await res.json();
-          const items = data.items || [];
+          const items = data.items || data.Items || [];
           const currentId = String(id);
           const others = items.filter((b) => String(b.id) !== currentId).slice(0, 3);
           setRecentBlogs(others);
@@ -168,18 +168,17 @@ const BlogDetails = () => {
                       const additionalImgs = blog.images || blog.Images || [];
                       return (
                         <>
-                    <div className="img-meta mb-15 rounded-3 overflow-hidden" style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}>
-                      <img src={mainImg ? `${API_BASE}/assets/images/blog/${mainImg}` : "/images/blog/blog_img_32.jpg"} alt={blog.name || 'Blog'} className="lazy-img w-100" style={{ maxHeight: '420px', objectFit: 'cover', objectPosition: 'center' }} onError={(e) => { e.target.src = '/images/blog/blog_img_32.jpg'; }} />
+                    <div className="blog-main-image img-meta mb-15 rounded-3 overflow-hidden d-flex justify-content-center">
+                      <img src={mainImg ? `${API_BASE}/assets/images/blog/${mainImg}` : "/images/blog/blog_img_32.jpg"} alt={blog.name || 'Blog'} className="lazy-img blog-image" onError={(e) => { e.target.src = '/images/blog/blog_img_32.jpg'; }} />
                     </div>
                     {additionalImgs.length > 0 && (
                       <div className="additional-images mb-4">
                         <h4 className="mb-3" style={{ fontSize: '1.1rem', fontWeight: 600, color: '#0f766e' }}>Additional images</h4>
-                        <div className="position-relative rounded-3 overflow-hidden" style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}>
+                        <div className="blog-additional-image position-relative rounded-3 overflow-hidden d-flex justify-content-center">
                           <img
                             src={`${API_BASE}/assets/images/blog/${additionalImgs[additionalImgIndex]}`}
                             alt={`${blog.name || 'Blog'} - ${additionalImgIndex + 1}`}
-                            className="lazy-img w-100"
-                            style={{ height: '320px', objectFit: 'cover', objectPosition: 'center' }}
+                            className="lazy-img blog-image"
                             onError={(e) => { e.target.src = '/images/blog/blog_img_32.jpg'; }}
                           />
                           {additionalImgs.length > 1 && (
@@ -220,6 +219,12 @@ const BlogDetails = () => {
                       }
                       return null;
                     })()}
+
+                    {(blog.link || blog.Link) && (
+                      <p className="mt-4 mb-0" style={{ fontSize: '20px', color: '#6b7280' }}>
+                        Link: <a href={(blog.link || blog.Link).startsWith('http') ? (blog.link || blog.Link) : `/blog/${blog.link || blog.Link}`} target="_blank" rel="noopener noreferrer" style={{ color: '#059669' }}>{blog.link || blog.Link}</a>
+                      </p>
+                    )}
                     
                     <div className="bottom-widget border-bottom d-sm-flex align-items-center justify-content-between" style={{ borderColor: 'rgba(16, 185, 129, 0.15)', paddingBottom: '24px' }}>
                       <ul className="d-flex tags style-none pb-20 mb-0 flex-wrap gap-2 align-items-center" style={{ fontSize: '19px' }}>

@@ -40,6 +40,7 @@ namespace JobSearch.Application.MappingProfile
                 .ForCtorParam(nameof(GetBlogDto.GetCategory), opt => opt.MapFrom(b => b.Category));
 
             CreateMap<PutBlogDto, Blog>()
+                .ForMember(nameof(Blog.Link), opt => opt.MapFrom(b => b.Link ?? string.Empty))
                 .ForMember(nameof(Blog.BlogTags), opt => opt.MapFrom(pb => pb.TagIds
                 .Select(ti => new BlogTag { TagId = ti })))
                 .ForMember(nameof(Blog.EmployerUserId),opt=>opt.MapFrom(b=>b.EmployerUserId))

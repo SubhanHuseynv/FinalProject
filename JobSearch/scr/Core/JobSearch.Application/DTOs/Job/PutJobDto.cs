@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,6 +14,7 @@ namespace JobSearch.Application.DTOs.Job
         int Expertise,
         int JobType,
         int Experience,
+        int English,
         long CategoryId,
         long EmployerUserId,
         DateTime EndedAt,

@@ -19,8 +19,6 @@ namespace JobSearch.Application.Validators.ResumeValidators
                     .Matches("^[0-9+]+$")
                     .WithMessage("Number type is not true");
             });
-            RuleFor(r => r.Links)
-                .NotEmpty();
         }
     }
 }

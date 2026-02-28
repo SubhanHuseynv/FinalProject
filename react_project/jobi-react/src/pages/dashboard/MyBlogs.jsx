@@ -16,10 +16,12 @@ const MyBlogs = () => {
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [editError, setEditError] = useState('');
+  const [tagError, setTagError] = useState('');
   const [editSuccess, setEditSuccess] = useState('');
   const [editingBlogId, setEditingBlogId] = useState(null);
   const [blogForm, setBlogForm] = useState({
     name: '',
+    link: '',
     mainContent: '',
     categoryId: '',
     tagIds: [],
@@ -33,6 +35,16 @@ const MyBlogs = () => {
 
   const role = getDashboardRole();
   const { employerId } = getProfileIdsFromToken();
+
+  const mapBlogError = (msg) => {
+    const m = (msg || '').toLowerCase();
+    if (m.includes('tag')) return 'Please select at least one valid tag.';
+    if (m.includes('category') || m.includes('blog category')) return 'Please select a valid category.';
+    if (m.includes('file') && m.includes('invalid')) return 'Invalid image file. Please use JPG, PNG or similar.';
+    if (m.includes('bigger') || m.includes('size')) return 'Image file is too large. Maximum 3MB allowed.';
+    if (m.includes('employer')) return 'Employer not found. Please log in again.';
+    return msg;
+  };
 
   const fetchBlogs = useCallback(async () => {
     if (role !== 'Employer') {
@@ -103,6 +115,7 @@ const MyBlogs = () => {
   const resetForm = () => {
     setBlogForm({
       name: '',
+      link: '',
       mainContent: '',
       categoryId: '',
       tagIds: [],
@@ -114,6 +127,7 @@ const MyBlogs = () => {
       additionalNew: [],
     });
     setEditError('');
+    setTagError('');
     setEditSuccess('');
     setEditingBlogId(null);
   };
@@ -126,6 +140,7 @@ const MyBlogs = () => {
   const openEditModal = async (blog) => {
     setEditingBlogId(blog.id);
     setEditError('');
+    setTagError('');
     setEditSuccess('');
     setIsEditOpen(true);
     try {
@@ -136,6 +151,7 @@ const MyBlogs = () => {
         const addImgs = full.images || full.Images || [];
         setBlogForm({
           name: full.name || '',
+          link: full.link || full.Link || '',
           mainContent: full.mainContent || '',
           categoryId: full.getCategory?.id || blog.getCategory?.id || '',
           tagIds: full.getTags?.map((t) => t.id) || [],
@@ -149,6 +165,7 @@ const MyBlogs = () => {
       } else {
         setBlogForm({
           name: blog.name || '',
+          link: blog.link || blog.Link || '',
           mainContent: blog.mainContent || '',
           categoryId: blog.getCategory?.id || '',
           tagIds: [],
@@ -163,6 +180,7 @@ const MyBlogs = () => {
     } catch {
       setBlogForm({
         name: blog.name || '',
+        link: blog.link || blog.Link || '',
         mainContent: blog.mainContent || '',
         categoryId: blog.getCategory?.id || '',
         tagIds: [],
@@ -215,6 +233,7 @@ const MyBlogs = () => {
   };
 
   const toggleTag = (tagId) => {
+    setTagError('');
     setBlogForm((prev) => ({
       ...prev,
       tagIds: prev.tagIds.includes(tagId)
@@ -231,27 +250,38 @@ const MyBlogs = () => {
     }
     if (!blogForm.name?.trim()) {
       setEditError('Name is required.');
+      setTagError('');
       return;
     }
     if (!blogForm.mainContent?.trim()) {
       setEditError('Content is required.');
+      setTagError('');
       return;
     }
     if (!blogForm.categoryId || Number(blogForm.categoryId) <= 0) {
       setEditError('Please select category.');
+      setTagError('');
       return;
     }
     if (!blogForm.mainPhoto) {
       setEditError('Main photo is required.');
+      setTagError('');
+      return;
+    }
+    if (!blogForm.tagIds?.length) {
+      setTagError('Please select at least one tag.');
+      setEditError('');
       return;
     }
 
     setSaving(true);
     setEditError('');
+    setTagError('');
     try {
       const form = new FormData();
       form.append('Name', blogForm.name.trim());
       form.append('MainContent', blogForm.mainContent.trim());
+      form.append('Link', (blogForm.link || '').trim());
       form.append('Category', blogForm.categoryId);
       form.append('EmployerUserId', employerId);
       blogForm.tagIds.forEach((id) => form.append('GetTags', id));
@@ -265,14 +295,24 @@ const MyBlogs = () => {
 
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error(extractApiErrorMessage(errText, 'Failed to create blog.', res.status));
+        const msg = extractApiErrorMessage(errText, 'Failed to create blog.', res.status);
+        const friendlyMsg = mapBlogError(msg);
+        throw new Error(friendlyMsg);
       }
 
       setEditSuccess('Blog created successfully.');
       await fetchBlogs();
       setTimeout(() => closeAddModal(), 700);
     } catch (err) {
-      setEditError(err instanceof Error ? err.message : 'Failed to create blog.');
+      const msg = err instanceof Error ? err.message : 'Failed to create blog.';
+      const friendlyMsg = mapBlogError(msg);
+      if ((msg || '').toLowerCase().includes('tag') || friendlyMsg.includes('tag')) {
+        setTagError(friendlyMsg);
+        setEditError('');
+      } else {
+        setEditError(friendlyMsg);
+        setTagError('');
+      }
     } finally {
       setSaving(false);
     }
@@ -283,27 +323,38 @@ const MyBlogs = () => {
     if (!employerId || !editingBlogId) return;
     if (!blogForm.name?.trim()) {
       setEditError('Name is required.');
+      setTagError('');
       return;
     }
     if (!blogForm.mainContent?.trim()) {
       setEditError('Content is required.');
+      setTagError('');
       return;
     }
     if (!blogForm.categoryId || Number(blogForm.categoryId) <= 0) {
       setEditError('Please select category.');
+      setTagError('');
       return;
     }
     if (!blogForm.mainPhoto && !blogForm.existingMainImage) {
       setEditError('Main photo is required. Please add or keep the main image.');
+      setTagError('');
+      return;
+    }
+    if (!blogForm.tagIds?.length) {
+      setTagError('Please select at least one tag.');
+      setEditError('');
       return;
     }
 
     setSaving(true);
     setEditError('');
+    setTagError('');
     try {
       const form = new FormData();
       form.append('Name', blogForm.name.trim());
       form.append('MainContent', blogForm.mainContent.trim());
+      form.append('Link', (blogForm.link || '').trim());
       form.append('CategoryId', blogForm.categoryId);
       form.append('EmployerUserId', employerId);
       blogForm.tagIds.forEach((id) => form.append('TagIds', id));
@@ -318,14 +369,24 @@ const MyBlogs = () => {
 
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error(extractApiErrorMessage(errText, 'Failed to update blog.', res.status));
+        const msg = extractApiErrorMessage(errText, 'Failed to update blog.', res.status);
+        const friendlyMsg = mapBlogError(msg);
+        throw new Error(friendlyMsg);
       }
 
       setEditSuccess('Blog updated successfully.');
       await fetchBlogs();
       setTimeout(() => closeEditModal(), 700);
     } catch (err) {
-      setEditError(err instanceof Error ? err.message : 'Failed to update blog.');
+      const msg = err instanceof Error ? err.message : 'Failed to update blog.';
+      const friendlyMsg = mapBlogError(msg);
+      if ((msg || '').toLowerCase().includes('tag') || friendlyMsg.includes('tag')) {
+        setTagError(friendlyMsg);
+        setEditError('');
+      } else {
+        setEditError(friendlyMsg);
+        setTagError('');
+      }
     } finally {
       setSaving(false);
     }
@@ -456,7 +517,10 @@ const MyBlogs = () => {
           <div className="modal-dialog modal-lg modal-dialog-scrollable">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title">Add Blog</h5>
+                <h5 className="modal-title d-flex align-items-center gap-2">
+                  <i className="bi bi-plus-circle text-success"></i>
+                  Add Blog
+                </h5>
                 <button type="button" className="btn-close" onClick={closeAddModal}></button>
               </div>
               <form onSubmit={handleAddBlog}>
@@ -464,34 +528,47 @@ const MyBlogs = () => {
                   {editError && <div className="alert alert-danger">{editError}</div>}
                   {editSuccess && <div className="alert alert-success">{editSuccess}</div>}
                   <div className="mb-3">
-                    <label className="form-label">Name *</label>
+                    <label className="form-label fw-500">Name *</label>
                     <input
                       type="text"
                       className="form-control"
+                      placeholder="Blog title"
                       value={blogForm.name}
                       onChange={(e) => setBlogForm((p) => ({ ...p, name: e.target.value }))}
                       required
                     />
                   </div>
                   <div className="mb-3">
-                    <label className="form-label">Content *</label>
+                    <label className="form-label fw-500">Link (URL slug)</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="e.g. my-post"
+                      value={blogForm.link}
+                      onChange={(e) => setBlogForm((p) => ({ ...p, link: e.target.value }))}
+                    />
+                    <small className="text-muted">Optional. Used in URL.</small>
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label fw-500">Content *</label>
                     <textarea
                       className="form-control"
                       rows={6}
+                      placeholder="Write your blog content here..."
                       value={blogForm.mainContent}
                       onChange={(e) => setBlogForm((p) => ({ ...p, mainContent: e.target.value }))}
                       required
                     />
                   </div>
                   <div className="mb-3">
-                    <label className="form-label">Category *</label>
+                    <label className="form-label fw-500">Category *</label>
                     <select
                       className="form-select"
                       value={blogForm.categoryId}
                       onChange={(e) => setBlogForm((p) => ({ ...p, categoryId: e.target.value }))}
                       required
                     >
-                      <option value="">Select category</option>
+                      <option value="" disabled>Select category</option>
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
@@ -500,7 +577,9 @@ const MyBlogs = () => {
                     </select>
                   </div>
                   <div className="mb-3">
-                    <label className="form-label">Tags</label>
+                    <label className="form-label fw-500">Tags *</label>
+                    {tagError && <div className="text-danger small mb-2">{tagError}</div>}
+                    <p className="text-muted small mb-2">Select at least one tag.</p>
                     <div className="d-flex flex-wrap gap-2">
                       {tags.map((t) => (
                         <button
@@ -515,7 +594,7 @@ const MyBlogs = () => {
                     </div>
                   </div>
                   <div className="mb-3">
-                    <label className="form-label">Main Photo *</label>
+                    <label className="form-label fw-500">Main Photo *</label>
                     <input
                       type="file"
                       className="form-control"
@@ -525,7 +604,7 @@ const MyBlogs = () => {
                     />
                   </div>
                   <div className="mb-3">
-                    <label className="form-label">Additional Photos</label>
+                    <label className="form-label fw-500">Additional Photos</label>
                     <input
                       type="file"
                       className="form-control"
@@ -554,7 +633,10 @@ const MyBlogs = () => {
           <div className="modal-dialog modal-lg modal-dialog-scrollable">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title">Edit Blog</h5>
+                <h5 className="modal-title d-flex align-items-center gap-2">
+                  <i className="bi bi-pencil-square text-success"></i>
+                  Edit Blog
+                </h5>
                 <button type="button" className="btn-close" onClick={closeEditModal}></button>
               </div>
               <form onSubmit={handleUpdateBlog}>
@@ -562,34 +644,47 @@ const MyBlogs = () => {
                   {editError && <div className="alert alert-danger">{editError}</div>}
                   {editSuccess && <div className="alert alert-success">{editSuccess}</div>}
                   <div className="mb-3">
-                    <label className="form-label">Name *</label>
+                    <label className="form-label fw-500">Name *</label>
                     <input
                       type="text"
                       className="form-control"
+                      placeholder="Blog title"
                       value={blogForm.name}
                       onChange={(e) => setBlogForm((p) => ({ ...p, name: e.target.value }))}
                       required
                     />
                   </div>
                   <div className="mb-3">
-                    <label className="form-label">Content *</label>
+                    <label className="form-label fw-500">Link (URL slug)</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="e.g. my-post"
+                      value={blogForm.link}
+                      onChange={(e) => setBlogForm((p) => ({ ...p, link: e.target.value }))}
+                    />
+                    <small className="text-muted">Optional. Used in URL.</small>
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label fw-500">Content *</label>
                     <textarea
                       className="form-control"
                       rows={6}
+                      placeholder="Write your blog content here..."
                       value={blogForm.mainContent}
                       onChange={(e) => setBlogForm((p) => ({ ...p, mainContent: e.target.value }))}
                       required
                     />
                   </div>
                   <div className="mb-3">
-                    <label className="form-label">Category *</label>
+                    <label className="form-label fw-500">Category *</label>
                     <select
                       className="form-select"
                       value={blogForm.categoryId}
                       onChange={(e) => setBlogForm((p) => ({ ...p, categoryId: e.target.value }))}
                       required
                     >
-                      <option value="">Select category</option>
+                      <option value="" disabled>Select category</option>
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
@@ -598,7 +693,9 @@ const MyBlogs = () => {
                     </select>
                   </div>
                   <div className="mb-3">
-                    <label className="form-label">Tags</label>
+                    <label className="form-label fw-500">Tags *</label>
+                    {tagError && <div className="text-danger small mb-2">{tagError}</div>}
+                    <p className="text-muted small mb-2">Select at least one tag.</p>
                     <div className="d-flex flex-wrap gap-2">
                       {tags.map((t) => (
                         <button

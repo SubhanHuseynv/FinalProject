@@ -136,6 +136,10 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Link")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("MainContent")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

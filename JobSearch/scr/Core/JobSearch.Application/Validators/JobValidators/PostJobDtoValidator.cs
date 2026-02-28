@@ -43,6 +43,7 @@ namespace JobSearch.Application.Validators.JobValidators
             RuleFor(j => j.Expertise).NotEmpty();
             RuleFor(j => j.JobType).NotEmpty();
             RuleFor(j => j.Range).NotEmpty();
+            RuleFor(j => j.English).NotEmpty();
 
             RuleFor(j => j.EmployerUserId).NotEmpty()
                 .WithMessage("EmployerName must not be empty");

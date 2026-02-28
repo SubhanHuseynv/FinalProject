@@ -38,3 +38,28 @@ export function extractApiErrorMessage(rawText, fallbackMessage = 'Request faile
 
   return text || fallbackMessage;
 }
+
+/** Parse ValidationProblemDetails { errors: { "FieldName": ["msg"] } } into fieldErrors. Maps PascalCase to camelCase. */
+export function parseApiValidationErrors(rawText) {
+  const fieldErrors = {};
+  let globalMessage = '';
+  if (!rawText || !String(rawText).trim()) return { fieldErrors, globalMessage };
+
+  try {
+    const parsed = JSON.parse(String(rawText).trim());
+    if (parsed?.errors && typeof parsed.errors === 'object') {
+      const pascalToCamel = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+      for (const [key, messages] of Object.entries(parsed.errors)) {
+        const msg = Array.isArray(messages) ? messages[0] : messages;
+        if (msg && String(msg).trim()) {
+          const fieldKey = pascalToCamel(key);
+          fieldErrors[fieldKey] = String(msg).trim();
+        }
+      }
+      globalMessage = Object.values(fieldErrors).join(' | ');
+    }
+  } catch {
+    // ignore
+  }
+  return { fieldErrors, globalMessage };
+}

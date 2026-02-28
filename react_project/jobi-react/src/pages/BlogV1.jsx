@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { isAuthenticated } from '../api/authService';
-
-const API_BASE = 'http://localhost:5183';
+import { API_BASE } from '../api/config';
 // Backend BlogSort: 0 = Newest (yeni əvvəl), 1 = Oldest (köhnə əvvəl)
 const SORT_NEWEST_FIRST = 0;
 
@@ -38,7 +37,7 @@ const BlogV1 = () => {
         const res = await fetch(`${API_BASE}/Blogs?${params}`);
         if (res.ok) {
           const data = await res.json();
-          setRecentBlogs(data.items || []);
+          setRecentBlogs(data.items || data.Items || []);
         }
       } catch (err) {
         console.error("Error fetching recent blogs:", err);
@@ -92,17 +91,18 @@ const BlogV1 = () => {
         if (!res.ok) throw new Error(`Failed to fetch blogs: ${res.status}`);
 
         const data = await res.json();
-        // Backend now returns { items: [...], totalCount: number }
+        const items = data.items || data.Items || [];
+        const totalCount = data.totalCount ?? data.TotalCount ?? 0;
         
         if (resetList) {
-            setBlogs(data.items);
+            setBlogs(items);
         } else {
             setBlogs(prev => {
-                const newItems = data.items.filter(item => !prev.some(p => p.id === item.id));
+                const newItems = items.filter(item => !prev.some(p => p.id === item.id));
                 return [...prev, ...newItems];
             });
         }
-        setTotalBlogsCount(data.totalCount);
+        setTotalBlogsCount(totalCount);
 
     } catch (err) {
         console.error("Error fetching blogs:", err);
@@ -247,13 +247,12 @@ const BlogV1 = () => {
                   {blogs.length > 0 ? (
                     blogs.map((blog) => (
                       <article className="blog-meta-two mb-75 lg-mb-40" key={blog.id}>
-                        <figure className="post-img m0 rounded-3 overflow-hidden" style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}>
-                          <Link to={`/blog/${blog.id}`} className="w-100 d-block">
+                        <figure className="post-img blog-listing-image m0 rounded-3 overflow-hidden">
+                          <Link to={`/blog/${blog.id}`} className="w-100 d-flex justify-content-center">
                             <img 
-                              src={blog.image ? `http://localhost:5183/assets/images/blog/${blog.image}` : "/images/blog/blog_img_11.jpg"} 
+                              src={blog.image ? `${API_BASE}/assets/images/blog/${blog.image}` : "/images/blog/blog_img_11.jpg"} 
                               alt={blog.name || 'Blog'} 
-                              className="lazy-img w-100 tran4s" 
-                              style={{ height: '450px', objectFit: 'cover', objectPosition: 'center' }}
+                              className="lazy-img blog-image tran4s" 
                               onError={(e) => { e.target.src = "/images/blog/blog_img_11.jpg"; }} 
                             />
                           </Link>
@@ -345,12 +344,11 @@ const BlogV1 = () => {
                       <h4 className="sidebar-title" style={{ fontSize: '1.1rem', fontWeight: 600, color: '#0f766e' }}>Recent News</h4>
                       {recentBlogs.length > 0 ? recentBlogs.map((blog) => (
                         <div className="news-block d-flex align-items-center pt-20 pb-20 border-top" key={blog.id} style={{ borderColor: 'rgba(16, 185, 129, 0.15)' }}>
-                          <div className="rounded-3 overflow-hidden flex-shrink-0" style={{ width: '80px', height: '80px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+                          <div className="rounded-3 overflow-hidden flex-shrink-0 blog-sidebar-thumb">
                             <img 
                               src={blog.image ? `${API_BASE}/assets/images/blog/${blog.image}` : "/images/blog/blog_img_15.jpg"} 
                               alt={blog.name || 'Blog'} 
-                              className="lazy-img w-100 h-100" 
-                              style={{ objectFit: 'cover', objectPosition: 'center' }} 
+                              className="lazy-img blog-image w-100 h-100" 
                             />
                           </div>
                           <div className="post ps-4">

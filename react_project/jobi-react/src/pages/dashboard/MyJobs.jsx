@@ -26,6 +26,7 @@ const MyJobs = () => {
     maxSalary: '',
     expertise: 0,
     jobType: 0,
+    english: 0,
     experience: '',
     categoryId: 0,
     endedAt: '',
@@ -62,6 +63,13 @@ const MyJobs = () => {
     Expert: 3,
   };
 
+  const mapEnglishFluency = {
+    Basic: 1,
+    Conversational: 2,
+    Fluent: 3,
+    Native: 4,
+  };
+
   const toEnumValue = (value, mapObj) => {
     if (typeof value === 'number') return value;
     if (typeof value === 'string') {
@@ -92,7 +100,7 @@ const MyJobs = () => {
 
   const handleEditChange = (e) => {
     const { name, value } = e.target;
-    const numericFields = ['range', 'expertise', 'jobType', 'categoryId', 'minSalary', 'maxSalary', 'experience'];
+    const numericFields = ['range', 'expertise', 'jobType', 'english', 'categoryId', 'minSalary', 'maxSalary', 'experience'];
     setEditForm((prev) => ({
       ...prev,
       [name]: numericFields.includes(name) ? (value === '' ? '' : Number(value)) : value,
@@ -219,6 +227,7 @@ const MyJobs = () => {
         maxSalary: job?.maxSalary ?? '',
         expertise: toEnumValue(job?.expertise, mapExpertise),
         jobType: toEnumValue(job?.jobType, mapJobType),
+        english: toEnumValue(job?.english, mapEnglishFluency),
         experience: job?.experienceDemand ?? '',
         categoryId: resolvedCategoryId,
         endedAt: toDateTimeLocalValue(job?.endedAt),
@@ -257,9 +266,10 @@ const MyJobs = () => {
       if (Number(editForm.jobType) <= 0) throw new Error('Please select job type.');
       if (Number(editForm.range) <= 0) throw new Error('Please select salary range.');
       if (Number(editForm.expertise) <= 0) throw new Error('Please select expertise.');
+      if (Number(editForm.english) <= 0) throw new Error('Please select English fluency.');
       if (editForm.experience === '' || editForm.experience === null || Number(editForm.experience) < 0) throw new Error('Experience must be 0 or greater.');
       if (Number(editForm.maxSalary) < Number(editForm.minSalary)) {
-        throw new Error('Max salary must be greater than min salary.');
+        throw new Error('Maximum salary must be greater than minimum salary.');
       }
       if (editForm.skillIds.length === 0) throw new Error('Please select at least one skill.');
       if (!editForm.endedAt) throw new Error('Please select deadline.');
@@ -280,6 +290,7 @@ const MyJobs = () => {
         maxSalary: Number(editForm.maxSalary),
         expertise: Number(editForm.expertise),
         jobType: Number(editForm.jobType),
+        english: Number(editForm.english),
         experience: Number(editForm.experience),
         categoryId: Number(editForm.categoryId),
         employerUserId: employerId,
@@ -369,7 +380,7 @@ const MyJobs = () => {
           <div className="card-body p-4">
             <div className="row align-items-center">
               <div className="col-lg-4">
-                <h6 className="mb-1">{job.name}</h6>
+                <h6 className="mb-1 text-truncate" style={{ maxWidth: '100%' }} title={job.name}>{job.name}</h6>
                 <small className="text-muted">{job.categoryName}</small>
               </div>
 
@@ -435,7 +446,10 @@ const MyJobs = () => {
         >
           <div className="bg-white rounded shadow w-100" style={{ maxWidth: '900px', maxHeight: '90vh', overflow: 'auto' }}>
             <div className="d-flex justify-content-between align-items-center border-bottom p-3">
-              <h5 className="mb-0">Update Job</h5>
+              <h5 className="mb-0 d-flex align-items-center gap-2">
+                <i className="bi bi-pencil-square text-success"></i>
+                Update Job
+              </h5>
               <button className="btn btn-sm btn-outline-secondary" onClick={closeEditModal}>Close</button>
             </div>
 
@@ -451,28 +465,34 @@ const MyJobs = () => {
                 </div>
               ) : (
                 <form onSubmit={handleUpdateJob}>
+                  <div className="mb-4">
+                    <h6 className="mb-3 d-flex align-items-center gap-2">
+                      <i className="bi bi-briefcase-fill text-success"></i>
+                      Job Details
+                    </h6>
+                  </div>
                   <div className="row">
                     <div className="col-md-8 mb-3">
-                      <label className="form-label">Job Title*</label>
-                      <input className="form-control" name="name" value={editForm.name} onChange={handleEditChange} required />
+                      <label className="form-label fw-500">Job Title*</label>
+                      <input className="form-control" name="name" placeholder="e.g. Senior Software Engineer" value={editForm.name} onChange={handleEditChange} required />
                     </div>
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">Category*</label>
+                      <label className="form-label fw-500">Category*</label>
                       <select className="form-select" name="categoryId" value={editForm.categoryId} onChange={handleEditChange} required>
-                        <option value={0}>Select</option>
+                        <option value={0} disabled>Select category</option>
                         {categories.map((c) => (
                           <option key={c.id} value={c.id}>{c.name}</option>
                         ))}
                       </select>
                     </div>
                     <div className="col-12 mb-3">
-                      <label className="form-label">Description*</label>
-                      <textarea className="form-control" rows="4" name="description" value={editForm.description} onChange={handleEditChange} required />
+                      <label className="form-label fw-500">Description*</label>
+                      <textarea className="form-control" rows="4" name="description" placeholder="Describe the role and requirements in detail..." value={editForm.description} onChange={handleEditChange} required />
                     </div>
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">Job Type*</label>
+                      <label className="form-label fw-500">Job Type*</label>
                       <select className="form-select" name="jobType" value={editForm.jobType} onChange={handleEditChange} required>
-                        <option value={0}>Select</option>
+                        <option value={0} disabled>Select job type</option>
                         <option value={1}>Full Time</option>
                         <option value={2}>Part Time</option>
                         <option value={3}>Hourly Contract</option>
@@ -480,9 +500,9 @@ const MyJobs = () => {
                       </select>
                     </div>
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">Salary Range*</label>
+                      <label className="form-label fw-500">Salary Range*</label>
                       <select className="form-select" name="range" value={editForm.range} onChange={handleEditChange} required>
-                        <option value={0}>Select</option>
+                        <option value={0} disabled>Select salary range</option>
                         <option value={1}>Daily</option>
                         <option value={2}>Weekly</option>
                         <option value={3}>Monthly</option>
@@ -490,34 +510,49 @@ const MyJobs = () => {
                       </select>
                     </div>
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">Expertise*</label>
+                      <label className="form-label fw-500">Expertise*</label>
                       <select className="form-select" name="expertise" value={editForm.expertise} onChange={handleEditChange} required>
-                        <option value={0}>Select</option>
+                        <option value={0} disabled>Select expertise level</option>
                         <option value={1}>No Experience</option>
                         <option value={2}>Intermediate</option>
                         <option value={3}>Expert</option>
                       </select>
                     </div>
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">Min Salary*</label>
-                      <input type="number" className="form-control" name="minSalary" value={editForm.minSalary} onChange={handleEditChange} min={1} required />
+                      <label className="form-label fw-500">English Fluency*</label>
+                      <select className="form-select" name="english" value={editForm.english} onChange={handleEditChange} required>
+                        <option value={0} disabled>Select English level</option>
+                        <option value={1}>Basic</option>
+                        <option value={2}>Conversational</option>
+                        <option value={3}>Fluent</option>
+                        <option value={4}>Native</option>
+                      </select>
                     </div>
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">Max Salary*</label>
-                      <input type="number" className="form-control" name="maxSalary" value={editForm.maxSalary} onChange={handleEditChange} min={1} required />
+                      <label className="form-label fw-500">Minimum Salary*</label>
+                      <input type="number" className="form-control" name="minSalary" placeholder="500" value={editForm.minSalary} onChange={handleEditChange} min={1} required />
                     </div>
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">Experience (years)*</label>
-                      <input type="number" className="form-control" name="experience" value={editForm.experience} onChange={handleEditChange} min={0} required />
+                      <label className="form-label fw-500">Maximum Salary*</label>
+                      <input type="number" className="form-control" name="maxSalary" placeholder="2000" value={editForm.maxSalary} onChange={handleEditChange} min={1} required />
+                    </div>
+                    <div className="col-md-4 mb-3">
+                      <label className="form-label fw-500">Years of Experience*</label>
+                      <input type="number" className="form-control" name="experience" placeholder="0" value={editForm.experience} onChange={handleEditChange} min={0} required />
                     </div>
                     <div className="col-md-6 mb-3">
-                      <label className="form-label">Application Deadline*</label>
+                      <label className="form-label fw-500">Application Deadline*</label>
                       <input type="datetime-local" className="form-control" name="endedAt" value={editForm.endedAt} onChange={handleEditChange} required />
+                      <small className="text-muted">Deadline must be at least 1 day from now.</small>
                     </div>
                   </div>
 
-                  <div className="mb-3">
-                    <label className="form-label">Skills*</label>
+                  <div className="mb-4">
+                    <h6 className="mb-2 d-flex align-items-center gap-2">
+                      <i className="bi bi-tags-fill text-success"></i>
+                      Skills
+                    </h6>
+                    <p className="text-muted small mb-2">Select at least one skill.</p>
                     <div className="d-flex flex-wrap gap-2">
                       {skills.map((skill) => {
                         const selected = editForm.skillIds.includes(skill.id);
@@ -535,17 +570,27 @@ const MyJobs = () => {
                     </div>
                   </div>
 
-                  <div className="mb-3">
-                    <label className="form-label">Responsibilities* (one per line)</label>
-                    <textarea className="form-control" rows="3" name="responsibilitiesText" value={editForm.responsibilitiesText} onChange={handleEditChange} required />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label">Required Skills Text* (one per line)</label>
-                    <textarea className="form-control" rows="3" name="requiredSkillsText" value={editForm.requiredSkillsText} onChange={handleEditChange} required />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label">Benefits* (one per line)</label>
-                    <textarea className="form-control" rows="3" name="benefitsText" value={editForm.benefitsText} onChange={handleEditChange} required />
+                  <div className="mb-4">
+                    <h6 className="mb-2 d-flex align-items-center gap-2">
+                      <i className="bi bi-list-check text-success"></i>
+                      Responsibilities / Requirements / Benefits
+                    </h6>
+                    <p className="text-muted small mb-3">Each line = one list item. Enter one item per line.</p>
+                    <div className="mb-3">
+                      <label className="form-label fw-500">Responsibilities*</label>
+                      <textarea className="form-control font-monospace" rows="5" name="responsibilitiesText" placeholder={'1. Write and review code\n2. Collaborate with the team\n3. Prepare technical documentation'} value={editForm.responsibilitiesText} onChange={handleEditChange} required style={{ lineHeight: 1.6 }} />
+                      <small className="text-muted">{parseLines(editForm.responsibilitiesText).length} item{parseLines(editForm.responsibilitiesText).length !== 1 ? 's' : ''}</small>
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label fw-500">Required Skills Text*</label>
+                      <textarea className="form-control font-monospace" rows="5" name="requiredSkillsText" placeholder={'1. JavaScript / React\n2. REST API\n3. Git'} value={editForm.requiredSkillsText} onChange={handleEditChange} required style={{ lineHeight: 1.6 }} />
+                      <small className="text-muted">{parseLines(editForm.requiredSkillsText).length} item{parseLines(editForm.requiredSkillsText).length !== 1 ? 's' : ''}</small>
+                    </div>
+                    <div className="mb-0">
+                      <label className="form-label fw-500">Benefits*</label>
+                      <textarea className="form-control font-monospace" rows="5" name="benefitsText" placeholder={'1. Remote work\n2. Health insurance\n3. Training programs'} value={editForm.benefitsText} onChange={handleEditChange} required style={{ lineHeight: 1.6 }} />
+                      <small className="text-muted">{parseLines(editForm.benefitsText).length} item{parseLines(editForm.benefitsText).length !== 1 ? 's' : ''}</small>
+                    </div>
                   </div>
 
                   <div className="d-flex gap-2">

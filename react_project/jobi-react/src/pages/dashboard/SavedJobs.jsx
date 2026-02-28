@@ -145,8 +145,8 @@ const SavedJobs = () => {
                           marginRight: '12px',
                         }}
                       />
-                      <div>
-                        <h6 className="mb-1" style={{ color: '#111827' }}>{job.jobName}</h6>
+                      <div style={{ minWidth: 0, overflow: 'hidden', flex: 1 }}>
+                        <h6 className="mb-1 text-truncate" style={{ color: '#111827' }} title={job.jobName}>{job.jobName}</h6>
                         <small style={{ color: '#4b5563' }}>{job.employerName || 'Employer'}</small>
                       </div>
                     </div>

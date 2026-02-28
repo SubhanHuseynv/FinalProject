@@ -2,14 +2,51 @@ import React, { useState, useEffect } from 'react';
 import { getProfileIdsFromToken } from '../../api/authService';
 import { API_BASE } from '../../api/config';
 import { authFetch } from '../../api/api';
-import { extractApiErrorMessage } from '../../api/errorUtils';
+import { extractApiErrorMessage, parseApiValidationErrors } from '../../api/errorUtils';
+
+const mapProfileError = (msg) => {
+  const m = (msg || '').toLowerCase();
+  if (m.includes('user not found') || m.includes('profile not found')) return 'Profile not found. Please log in again.';
+  if (m.includes('blocked')) return 'Your account has been blocked. Contact support.';
+  if (m.includes('city not found') || m.includes('cityid')) return 'Please select a valid city.';
+  if (m.includes('headline') || m.includes('minimum length')) return 'Headline must be at least 3 characters.';
+  if (m.includes('age') && m.includes('greater')) return 'Age must be greater than 0.';
+  if (m.includes('gender')) return 'Please select a valid gender.';
+  if (m.includes('skill')) return 'Please select at least one skill.';
+  if (m.includes('overview') || m.includes('visible')) return 'Overview is required when profile is visible.';
+  if (m.includes('salary')) return 'Please check salary values. Max must be >= min.';
+  return msg;
+};
 
 const CandidateProfile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
+
+  const clearFieldError = (field) => {
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const scrollToError = (selector) => {
+    const scroll = () => {
+      const el = typeof selector === 'string' ? document.querySelector(selector) : selector;
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    requestAnimationFrame(() => requestAnimationFrame(scroll));
+  };
+
+  const setFieldError = (field, message) => {
+    setFieldErrors((prev) => ({ ...prev, [field]: message }));
+    setError(null);
+    setTimeout(() => scrollToError(`#field-${field}`), 50);
+  };
   
   const [countries, setCountries] = useState([]);
   const [cities, setCities] = useState([]);
@@ -104,7 +141,7 @@ const CandidateProfile = () => {
         isShown: data.isShown || false,
         minExpectedSalary: data.minExpectedSalary ?? null,
         maxExpectedSalary: data.maxExpectedSalary ?? null,
-        age: data.age ?? null,
+        age: (data.age === 0 || data.age === null || data.age === undefined) ? null : data.age,
         gender: genderValue,
         cityId: data.cityId ?? null,
         overview: data.bio || '',
@@ -169,8 +206,10 @@ const CandidateProfile = () => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    
+    clearFieldError(name);
+
     if (name === 'countryId') {
+      clearFieldError('cityId');
       setSelectedCountryId(value ? parseInt(value) : null);
       setFormData(prev => ({ ...prev, cityId: null }));
       return;
@@ -179,7 +218,10 @@ const CandidateProfile = () => {
     let processedValue = value;
     if (type === 'checkbox') {
       processedValue = checked;
-    } else if (type === 'number' || name === 'gender' || name === 'cityId') {
+    } else if (name === 'age') {
+      const num = value ? parseInt(value) : null;
+      processedValue = (num === 0 || num === null) ? null : num;
+    } else if (type === 'number' || name === 'gender' || name === 'cityId' || name === 'minExpectedSalary' || name === 'maxExpectedSalary') {
       processedValue = value ? parseInt(value) : null;
     }
     
@@ -187,6 +229,7 @@ const CandidateProfile = () => {
   };
 
   const handleSkillToggle = (skillId) => {
+    clearFieldError('skillIds');
     setFormData(prev => {
       const currentSkills = prev.skillIds || [];
       if (currentSkills.includes(skillId)) {
@@ -235,7 +278,8 @@ const CandidateProfile = () => {
 
       if (!res.ok) {
         const errText = await res.text();
-        setError(extractApiErrorMessage(errText, 'Failed to upload photo.', res.status));
+        setError(mapProfileError(extractApiErrorMessage(errText, 'Failed to upload photo.', res.status)));
+        setTimeout(() => scrollToError('#candidate-profile-error'), 50);
         return;
       }
 
@@ -258,14 +302,106 @@ const CandidateProfile = () => {
     e.preventDefault();
     setSaving(true);
     setError(null);
+    setFieldErrors({});
     setSuccess(false);
 
     try {
       const { candidateId } = getProfileIdsFromToken();
       if (!candidateId) {
         setError('Candidate profile claim not found. Please log in again.');
+        setTimeout(() => scrollToError('#candidate-profile-error'), 50);
         return;
       }
+
+      const validateInOrder = () => {
+        if (formData.isShown && (!formData.surname?.trim())) {
+          setFieldError('surname', 'Profile is visible, please fill surname.');
+          return false;
+        }
+
+        if (formData.isShown) {
+          if (!formData.headline?.trim()) {
+            setFieldError('headline', 'Profile is visible, please fill headline.');
+            return false;
+          }
+          if (formData.headline.trim().length < 3) {
+            setFieldError('headline', 'Headline must be at least 3 characters.');
+            return false;
+          }
+        } else if (formData.headline?.trim() && formData.headline.trim().length < 3) {
+          setFieldError('headline', 'Headline must be at least 3 characters.');
+          return false;
+        }
+
+        if (formData.isShown) {
+          if (formData.age === null || formData.age === '' || formData.age === 0) {
+            setFieldError('age', 'Profile is visible, please enter your age.');
+            return false;
+          }
+          if (formData.age < 16 || formData.age > 100) {
+            setFieldError('age', 'Age must be between 16 and 100.');
+            return false;
+          }
+        } else if (formData.age !== null && formData.age !== '' && formData.age !== 0 && (formData.age < 16 || formData.age > 100)) {
+          setFieldError('age', 'Age must be between 16 and 100.');
+          return false;
+        }
+
+        if (formData.isShown && (!formData.gender || formData.gender === 0)) {
+          setFieldError('gender', 'Profile is visible, please select gender.');
+          return false;
+        }
+
+        if (formData.isShown && !selectedCountryId) {
+          setFieldError('countryId', 'Profile is visible, please select a country.');
+          return false;
+        }
+
+        if (formData.isShown && (!formData.cityId || formData.cityId === 0)) {
+          setFieldError('cityId', 'Profile is visible, please select a city.');
+          return false;
+        }
+
+        if (formData.isShown) {
+          if (formData.minExpectedSalary === null || formData.minExpectedSalary === '' || formData.minExpectedSalary === undefined) {
+            setFieldError('minExpectedSalary', 'Profile is visible, please enter minimum salary.');
+            return false;
+          }
+          if (Number(formData.minExpectedSalary) < 0) {
+            setFieldError('minExpectedSalary', 'Minimum salary must be 0 or greater.');
+            return false;
+          }
+        }
+
+        if (formData.isShown) {
+          if (formData.maxExpectedSalary === null || formData.maxExpectedSalary === '' || formData.maxExpectedSalary === undefined) {
+            setFieldError('maxExpectedSalary', 'Profile is visible, please enter maximum salary.');
+            return false;
+          }
+          if (Number(formData.maxExpectedSalary) < 0) {
+            setFieldError('maxExpectedSalary', 'Maximum salary must be 0 or greater.');
+            return false;
+          }
+          if (Number(formData.maxExpectedSalary) < Number(formData.minExpectedSalary)) {
+            setFieldError('maxExpectedSalary', 'Maximum salary must be greater than or equal to minimum.');
+            return false;
+          }
+        }
+
+        if (formData.isShown && (!formData.overview?.trim())) {
+          setFieldError('overview', 'Profile is visible, please fill overview.');
+          return false;
+        }
+
+        if (formData.isShown && (!formData.skillIds?.length || formData.skillIds.length === 0)) {
+          setFieldError('skillIds', 'Profile is visible, please select at least one skill.');
+          return false;
+        }
+
+        return true;
+      };
+
+      if (!validateInOrder()) return;
 
       const updateData = {
         headline: formData.headline,
@@ -273,7 +409,7 @@ const CandidateProfile = () => {
         isShown: formData.isShown,
         minExpectedSalary: formData.minExpectedSalary,
         maxExpectedSalary: formData.maxExpectedSalary,
-        age: formData.age,
+        age: (formData.age === '' || formData.age === null || formData.age === 0) ? null : formData.age,
         gender: formData.gender,
         cityId: formData.cityId,
         overview: formData.overview,
@@ -294,8 +430,22 @@ const CandidateProfile = () => {
           setError('Session expired. Please log in again.');
         } else if (res.status === 403) {
           setError('You do not have permission for this action.');
+        } else if (res.status === 400) {
+          const { fieldErrors: apiFieldErrors, globalMessage } = parseApiValidationErrors(errText);
+          if (Object.keys(apiFieldErrors).length > 0) {
+            const fieldOrder = ['surname', 'headline', 'age', 'gender', 'countryId', 'cityId', 'minExpectedSalary', 'maxExpectedSalary', 'overview', 'skillIds'];
+            const firstField = fieldOrder.find((f) => apiFieldErrors[f]);
+            const singleError = firstField ? { [firstField]: apiFieldErrors[firstField] } : apiFieldErrors;
+            setFieldErrors(singleError);
+            setError(globalMessage || extractApiErrorMessage(errText, 'Validation failed.', res.status));
+            setTimeout(() => scrollToError(firstField ? `#field-${firstField}` : '#candidate-profile-error'), 50);
+          } else {
+            setError(mapProfileError(extractApiErrorMessage(errText, 'Update failed.', res.status)));
+            setTimeout(() => scrollToError('#candidate-profile-error'), 50);
+          }
         } else {
-          setError(extractApiErrorMessage(errText, `Update failed (Status: ${res.status})`, res.status));
+          setError(mapProfileError(extractApiErrorMessage(errText, `Update failed (Status: ${res.status})`, res.status)));
+          setTimeout(() => scrollToError('#candidate-profile-error'), 50);
         }
         return;
       }
@@ -307,6 +457,7 @@ const CandidateProfile = () => {
       setError(err?.message === 'Session expired'
         ? 'Session expired. Please log in again.'
         : `Network error: ${err.message}`);
+      setTimeout(() => scrollToError('#candidate-profile-error'), 50);
     } finally {
       setSaving(false);
     }
@@ -330,20 +481,6 @@ const CandidateProfile = () => {
           <p className="text-muted mb-0">Manage your personal information</p>
         </div>
       </div>
-
-      {error && (
-        <div className="alert alert-danger alert-dismissible fade show" role="alert">
-          {error}
-          <button type="button" className="btn-close" onClick={() => setError(null)}></button>
-        </div>
-      )}
-
-      {success && (
-        <div className="alert alert-success alert-dismissible fade show" role="alert">
-          Profile updated successfully!
-          <button type="button" className="btn-close" onClick={() => setSuccess(false)}></button>
-        </div>
-      )}
 
       <form onSubmit={handleSubmit}>
         <div className="row">
@@ -481,33 +618,47 @@ const CandidateProfile = () => {
                     />
                     <small className="text-muted">Contact admin to change</small>
                   </div>
-                  <div className="col-md-6 mb-3">
+                  <div id="field-surname" className="col-md-6 mb-3">
                     <label className="form-label fw-medium">Surname</label>
                     <input 
                       type="text" 
-                      className="form-control" 
+                      className={`form-control ${fieldErrors.surname ? 'is-invalid' : ''}`}
                       name="surname"
                       value={formData.surname}
                       onChange={handleChange}
                       placeholder="Enter your surname"
                     />
+                    {fieldErrors.surname && (
+                      <div className="field-error-inline mt-2" role="alert">
+                        <i className="bi bi-exclamation-circle me-2 flex-shrink-0"></i>
+                        <span className="flex-grow-1">{fieldErrors.surname}</span>
+                        <button type="button" className="btn-close btn-close-sm ms-2 flex-shrink-0" onClick={() => clearFieldError('surname')} aria-label="Close"></button>
+                      </div>
+                    )}
                   </div>
-                  <div className="col-md-12 mb-3">
+                  <div id="field-headline" className="col-md-12 mb-3">
                     <label className="form-label fw-medium">Headline <span className="text-danger">*</span></label>
                     <input 
                       type="text" 
-                      className="form-control" 
+                      className={`form-control ${fieldErrors.headline ? 'is-invalid' : ''}`}
                       name="headline"
                       value={formData.headline}
                       onChange={handleChange}
                       placeholder="e.g. Senior Software Developer"
                     />
+                    {fieldErrors.headline && (
+                      <div className="field-error-inline mt-2" role="alert">
+                        <i className="bi bi-exclamation-circle me-2 flex-shrink-0"></i>
+                        <span className="flex-grow-1">{fieldErrors.headline}</span>
+                        <button type="button" className="btn-close btn-close-sm ms-2 flex-shrink-0" onClick={() => clearFieldError('headline')} aria-label="Close"></button>
+                      </div>
+                    )}
                   </div>
-                  <div className="col-md-4 mb-3">
+                  <div id="field-age" className="col-md-4 mb-3">
                     <label className="form-label fw-medium">Age</label>
                     <input 
                       type="number" 
-                      className="form-control" 
+                      className={`form-control ${fieldErrors.age ? 'is-invalid' : ''}`}
                       name="age"
                       value={formData.age || ''}
                       onChange={handleChange}
@@ -515,48 +666,76 @@ const CandidateProfile = () => {
                       min="16"
                       max="100"
                     />
+                    {fieldErrors.age && (
+                      <div className="field-error-inline mt-2" role="alert">
+                        <i className="bi bi-exclamation-circle me-2 flex-shrink-0"></i>
+                        <span className="flex-grow-1">{fieldErrors.age}</span>
+                        <button type="button" className="btn-close btn-close-sm ms-2 flex-shrink-0" onClick={() => clearFieldError('age')} aria-label="Close"></button>
+                      </div>
+                    )}
                   </div>
-                  <div className="col-md-4 mb-3">
+                  <div id="field-gender" className="col-md-4 mb-3">
                     <label className="form-label fw-medium">Gender</label>
                     <select 
-                      className="form-select"
+                      className={`form-control ${fieldErrors.gender ? 'is-invalid' : ''}`}
                       name="gender"
                       value={formData.gender ?? ''}
                       onChange={handleChange}
                     >
-                      <option value="">Select</option>
+                      <option value="" disabled>Select gender</option>
                       <option value="1">Male</option>
                       <option value="2">Female</option>
                     </select>
+                    {fieldErrors.gender && (
+                      <div className="field-error-inline mt-2" role="alert">
+                        <i className="bi bi-exclamation-circle me-2 flex-shrink-0"></i>
+                        <span className="flex-grow-1">{fieldErrors.gender}</span>
+                        <button type="button" className="btn-close btn-close-sm ms-2 flex-shrink-0" onClick={() => clearFieldError('gender')} aria-label="Close"></button>
+                      </div>
+                    )}
                   </div>
-                  <div className="col-md-4 mb-3">
+                  <div id="field-countryId" className="col-md-4 mb-3">
                     <label className="form-label fw-medium">Country</label>
                     <select 
-                      className="form-select"
+                      className={`form-control ${fieldErrors.countryId ? 'is-invalid' : ''}`}
                       name="countryId"
-                      value={selectedCountryId || ''}
+                      value={selectedCountryId ?? ''}
                       onChange={handleChange}
                     >
-                      <option value="">Select Country</option>
+                      <option value="" disabled>Select country</option>
                       {countries.map(country => (
                         <option key={country.id} value={country.id}>{country.name}</option>
                       ))}
                     </select>
+                    {fieldErrors.countryId && (
+                      <div className="field-error-inline mt-2" role="alert">
+                        <i className="bi bi-exclamation-circle me-2 flex-shrink-0"></i>
+                        <span className="flex-grow-1">{fieldErrors.countryId}</span>
+                        <button type="button" className="btn-close btn-close-sm ms-2 flex-shrink-0" onClick={() => clearFieldError('countryId')} aria-label="Close"></button>
+                      </div>
+                    )}
                   </div>
-                  <div className="col-md-6 mb-3">
+                  <div id="field-cityId" className="col-md-6 mb-3">
                     <label className="form-label fw-medium">City</label>
                     <select 
-                      className="form-select"
+                      className={`form-control ${fieldErrors.cityId ? 'is-invalid' : ''}`}
                       name="cityId"
-                      value={formData.cityId || ''}
+                      value={formData.cityId ?? ''}
                       onChange={handleChange}
                       disabled={!selectedCountryId}
                     >
-                      <option value="">Select City</option>
+                      <option value="" disabled>{selectedCountryId ? 'Select city' : 'Select country first'}</option>
                       {cities.map(city => (
                         <option key={city.id} value={city.id}>{city.name}</option>
                       ))}
                     </select>
+                    {fieldErrors.cityId && (
+                      <div className="field-error-inline mt-2" role="alert">
+                        <i className="bi bi-exclamation-circle me-2 flex-shrink-0"></i>
+                        <span className="flex-grow-1">{fieldErrors.cityId}</span>
+                        <button type="button" className="btn-close btn-close-sm ms-2 flex-shrink-0" onClick={() => clearFieldError('cityId')} aria-label="Close"></button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -575,27 +754,41 @@ const CandidateProfile = () => {
               </div>
               <div className="card-body p-4 pt-0">
                 <div className="row">
-                  <div className="col-md-6 mb-3">
+                  <div id="field-minExpectedSalary" className="col-md-6 mb-3">
                     <label className="form-label fw-medium">Minimum ($/year)</label>
                     <input 
                       type="number" 
-                      className="form-control" 
+                      className={`form-control ${fieldErrors.minExpectedSalary ? 'is-invalid' : ''}`}
                       name="minExpectedSalary"
-                      value={formData.minExpectedSalary || ''}
+                      value={formData.minExpectedSalary ?? ''}
                       onChange={handleChange}
                       placeholder="Min salary"
                     />
+                    {fieldErrors.minExpectedSalary && (
+                      <div className="field-error-inline mt-2" role="alert">
+                        <i className="bi bi-exclamation-circle me-2 flex-shrink-0"></i>
+                        <span className="flex-grow-1">{fieldErrors.minExpectedSalary}</span>
+                        <button type="button" className="btn-close btn-close-sm ms-2 flex-shrink-0" onClick={() => clearFieldError('minExpectedSalary')} aria-label="Close"></button>
+                      </div>
+                    )}
                   </div>
-                  <div className="col-md-6 mb-3">
+                  <div id="field-maxExpectedSalary" className="col-md-6 mb-3">
                     <label className="form-label fw-medium">Maximum ($/year)</label>
                     <input 
                       type="number" 
-                      className="form-control" 
+                      className={`form-control ${fieldErrors.maxExpectedSalary ? 'is-invalid' : ''}`}
                       name="maxExpectedSalary"
-                      value={formData.maxExpectedSalary || ''}
+                      value={formData.maxExpectedSalary ?? ''}
                       onChange={handleChange}
                       placeholder="Max salary"
                     />
+                    {fieldErrors.maxExpectedSalary && (
+                      <div className="field-error-inline mt-2" role="alert">
+                        <i className="bi bi-exclamation-circle me-2 flex-shrink-0"></i>
+                        <span className="flex-grow-1">{fieldErrors.maxExpectedSalary}</span>
+                        <button type="button" className="btn-close btn-close-sm ms-2 flex-shrink-0" onClick={() => clearFieldError('maxExpectedSalary')} aria-label="Close"></button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -611,21 +804,30 @@ const CandidateProfile = () => {
                 </h5>
               </div>
               <div className="card-body p-4 pt-0">
-                <textarea 
-                  className="form-control" 
-                  rows="4"
-                  name="overview"
-                  value={formData.overview}
-                  onChange={handleChange}
-                  placeholder="Write about yourself, your experience and goals..."
-                  style={{resize: 'none'}}
-                ></textarea>
+                <div id="field-overview">
+                  <textarea 
+                    className={`form-control ${fieldErrors.overview ? 'is-invalid' : ''}`}
+                    rows="4"
+                    name="overview"
+                    value={formData.overview}
+                    onChange={handleChange}
+                    placeholder="Write about yourself, your experience and goals..."
+                    style={{resize: 'none'}}
+                  ></textarea>
+                  {fieldErrors.overview && (
+                    <div className="field-error-inline mt-2" role="alert">
+                      <i className="bi bi-exclamation-circle me-2 flex-shrink-0"></i>
+                      <span className="flex-grow-1">{fieldErrors.overview}</span>
+                      <button type="button" className="btn-close btn-close-sm ms-2 flex-shrink-0" onClick={() => clearFieldError('overview')} aria-label="Close"></button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="card border-0 shadow-sm mb-4">
+        <div id="field-skillIds" className="card border-0 shadow-sm mb-4">
           <div className="card-header bg-white border-0 py-3 px-4">
             <h5 className="mb-0 d-flex align-items-center">
               <i className="bi bi-tools me-2 text-success"></i>
@@ -633,6 +835,13 @@ const CandidateProfile = () => {
             </h5>
           </div>
           <div className="card-body p-4 pt-0">
+            {fieldErrors.skillIds && (
+              <div className="field-error-inline mb-3" role="alert">
+                <i className="bi bi-exclamation-circle me-2 flex-shrink-0"></i>
+                <span className="flex-grow-1">{fieldErrors.skillIds}</span>
+                <button type="button" className="btn-close btn-close-sm ms-2 flex-shrink-0" onClick={() => clearFieldError('skillIds')} aria-label="Close"></button>
+              </div>
+            )}
             <p className="text-muted mb-3">Select your skills:</p>
             <div className="d-flex flex-wrap gap-2">
               {allSkills.map((skill) => {
@@ -658,6 +867,25 @@ const CandidateProfile = () => {
           </div>
         </div>
 
+        {((error && Object.keys(fieldErrors).length === 0) || success) && (
+          <div className="mb-4">
+            {error && Object.keys(fieldErrors).length === 0 && (
+              <div id="candidate-profile-error" className="field-error-box d-flex align-items-center" role="alert">
+                <i className="bi bi-exclamation-circle me-2"></i>
+                <span>{error}</span>
+                <button type="button" className="btn-close btn-close-sm ms-auto" onClick={() => { setError(null); setFieldErrors({}); }} aria-label="Close"></button>
+              </div>
+            )}
+            {success && (
+              <div className="field-success-box d-flex align-items-center" role="alert">
+                <i className="bi bi-check-circle me-2"></i>
+                <span>Profile updated successfully!</span>
+                <button type="button" className="btn-close btn-close-sm ms-auto" onClick={() => setSuccess(false)} aria-label="Close"></button>
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="d-flex justify-content-end gap-3 pt-2">
           <button type="button" className="btn btn-light px-4" onClick={fetchProfile}>
             Cancel
@@ -678,9 +906,14 @@ const CandidateProfile = () => {
       </form>
 
       <style>{`
-        .form-control:focus, .form-select:focus {
+        .form-control:focus, .form-select:focus, select.form-control:focus {
           border-color: #00bf58;
           box-shadow: 0 0 0 0.2rem rgba(0, 191, 88, 0.15);
+        }
+        select.form-control {
+          padding: 0.375rem 0.75rem;
+          height: calc(1.5em + 0.75rem + 2px);
+          cursor: pointer;
         }
         .card {
           transition: box-shadow 0.2s ease;
@@ -691,6 +924,33 @@ const CandidateProfile = () => {
         .form-switch .form-check-input:checked {
           background-color: #00bf58;
           border-color: #00bf58;
+        }
+        .field-error-box {
+          padding: 0.75rem 1rem;
+          border-radius: 8px;
+          border-left: 4px solid #dc3545;
+          background: #fef2f2;
+          color: #b91c1c;
+          font-size: 0.9rem;
+        }
+        .field-success-box {
+          padding: 0.75rem 1rem;
+          border-radius: 8px;
+          border-left: 4px solid #16a34a;
+          background: #f0fdf4;
+          color: #15803d;
+          font-size: 0.9rem;
+        }
+        .field-error-inline {
+          padding: 0.5rem 0.75rem;
+          margin-top: 0.5rem;
+          border-radius: 6px;
+          border-left: 4px solid #dc3545;
+          background: #fef2f2;
+          color: #b91c1c;
+          font-size: 0.85rem;
+          display: flex;
+          align-items: center;
         }
       `}</style>
     </div>

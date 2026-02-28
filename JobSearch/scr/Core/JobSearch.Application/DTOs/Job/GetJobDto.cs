@@ -24,6 +24,7 @@ namespace JobSearch.Application.DTOs.Job
         string City,
         string EmployerName,
         string EmployerProfile,
+        long EmployerUserId,
         string EmployerLinks,
         string English,
         string DeadlineStatus,

@@ -636,7 +636,7 @@ const JobGridV3 = () => {
                               background: 'linear-gradient(145deg, #f9fffb 0%, #e7f5ec 50%, #dff0e6 100%)',
                               border: '1px solid rgba(16, 185, 129, 0.2)',
                               boxShadow: '0 5px 15px rgba(15, 118, 110, 0.14)',
-                              height: '365px',
+                              height: '375px',
                               display: 'flex',
                               flexDirection: 'column',
                               gap: '3px',
@@ -765,7 +765,7 @@ const JobGridV3 = () => {
                                 </div>
                               )}
                             </div>
-                            <div className="mb-1" style={{ marginTop: '2px' }}>
+                            <div className="mb-1" style={{ marginTop: '2px', minWidth: 0, overflow: 'hidden' }}>
                             <Link 
                                 to={`/jobs/${job.id}`} 
                                 className="title fw-500 tran3s"
@@ -773,7 +773,7 @@ const JobGridV3 = () => {
                                   fontSize: '25px',
                                   color: '#022c22',
                                   display: '-webkit-box',
-                                  WebkitLineClamp: '2',
+                                  WebkitLineClamp: '1',
                                   WebkitBoxOrient: 'vertical',
                                   overflow: 'hidden',
                                   textOverflow: 'ellipsis'

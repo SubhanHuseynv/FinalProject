@@ -146,6 +146,7 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             {
                 Name = blogDto.Name,
                 MainContent = blogDto.MainContent,
+                Link = blogDto.Link ?? string.Empty,
                 CategoryId = blogDto.Category,
                 EmployerUserId=blogDto.EmployerUserId,
                 BlogTags = blogDto.GetTags.Select(gt => new BlogTag

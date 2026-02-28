@@ -44,6 +44,93 @@ body {
   font-weight: 470;
 }
 
+/* Blog images – aydın, səliqəli, mərkəzləşdirilmiş, kəsilmedən tam görünsün */
+.blog-image {
+  object-fit: contain;
+  object-position: center;
+  image-rendering: -webkit-optimize-contrast;
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.blog-main-image {
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  background: #f8f9fa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.blog-main-image .blog-image {
+  max-height: 480px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 12px;
+}
+
+.blog-additional-image {
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  background: #f8f9fa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.blog-additional-image .blog-image {
+  max-height: 320px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 12px;
+}
+
+.blog-listing-image {
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  background: #f8f9fa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  overflow: hidden;
+}
+
+.blog-listing-image .blog-image {
+  max-height: 450px;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 12px;
+}
+
+.blog-sidebar-thumb {
+  width: 80px;
+  height: 80px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.blog-sidebar-thumb .blog-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* Blog content içindəki şəkillər */
+.blog-content img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 12px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+  image-rendering: -webkit-optimize-contrast;
+}
+
 /* Candidates list – eyni olcu; ad tam gosterilir, skill yoxda yer tutulmur */
 .candidate-profile-card.fixed-size-card {
   min-height: 375px;
