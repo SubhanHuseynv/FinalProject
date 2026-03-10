@@ -20,14 +20,14 @@ namespace JobSearch.Persistence.Implementations.Services
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly IMapper _mapper;
-        private readonly IFileService _fileService;
+        private readonly ICloudinaryFileService _fileService;
         private readonly ICandidateRepository _candidateRepository;
         private readonly IEmployerRepository _employerRepository;
 
         public UserProfileService(
             UserManager<AppUser> userManager,
             IMapper mapper,
-            IFileService fileService,
+            ICloudinaryFileService fileService,
             ICandidateRepository candidateRepository,
             IEmployerRepository employerRepository)
         {

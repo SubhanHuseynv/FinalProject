@@ -20,13 +20,13 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly IEmployerRepository _repository;
         private readonly IMapper _mapper;
         private readonly ICityRepository _cityRepository;
-        private readonly IFileService _fileService;
+        private readonly ICloudinaryFileService _fileService;
 
         public EmployerProfileService(
             IEmployerRepository repository,
             IMapper mapper,
             ICityRepository cityRepository,
-            IFileService fileService)
+            ICloudinaryFileService fileService)
         {
             _repository = repository;
             _mapper = mapper;
@@ -83,6 +83,22 @@ namespace JobSearch.Persistence.Implementations.Services
             await _repository.SaveChangesAsync();
         }
 
+        public async Task DeleteImageAsync(long id, string ImageName)
+        {
+            EmployerUser user = await _repository.GetByIdAsync(id, includes: [nameof(EmployerUser.AppUser)]);
+            if (user is null) throw new Exception("User not found");
+
+            if (user.AppUser.Profile != "avatar2.png" && user.AppUser.Profile == ImageName)
+            {
+                await _fileService.DeleteImageAsync(user.AppUser.PublicId);
+                user.AppUser.PublicId = "avatar2_ezokxr";
+                user.AppUser.Profile = "avatar2.png";
+                user.AppUser.SecureUrl = "https://res.cloudinary.com/dbdrhqqkr/image/upload/v1772914662/avatar2_ezokxr.png";
+
+                _repository.Update(user);
+                await _repository.SaveChangesAsync();
+            }
+        }
 
     }
 }

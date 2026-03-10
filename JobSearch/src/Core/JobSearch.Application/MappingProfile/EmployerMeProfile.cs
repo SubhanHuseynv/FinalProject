@@ -18,6 +18,8 @@ namespace JobSearch.Application.MappingProfile
                 .ForCtorParam(nameof(GetEmployerProfileDto.Bio),opt=>opt.MapFrom(e=>e.AppUser.Bio))
                 .ForCtorParam(nameof(GetEmployerProfileDto.Links),opt=>opt.MapFrom(e=>e.AppUser.Links))
                 .ForCtorParam(nameof(GetEmployerProfileDto.SecureUrl),opt=>opt.MapFrom(e=>e.AppUser.SecureUrl))
+                .ForCtorParam(nameof(GetEmployerProfileDto.PublicId),opt=>opt.MapFrom(e=>e.AppUser.PublicId))
+                .ForCtorParam(nameof(GetEmployerProfileDto.ImageName),opt=>opt.MapFrom(e=>e.AppUser.Profile))
                 .ForCtorParam(nameof(GetEmployerProfileDto.IsBlocked),opt=>opt.MapFrom(e=>e.AppUser.IsBlocked))
                 .ForCtorParam(nameof(GetEmployerProfileDto.CityId),opt=>opt.MapFrom(e=>e.CityId))
                 .ForCtorParam(nameof(GetEmployerProfileDto.CityName),opt=>opt.MapFrom(e=>e.City.Name))

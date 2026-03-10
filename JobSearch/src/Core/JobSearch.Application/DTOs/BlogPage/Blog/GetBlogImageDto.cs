@@ -4,12 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace JobSearch.Application.DTOs.Files
+namespace JobSearch.Application.DTOs.BlogPage.Blog
 {
-    public record  FileDto
-    (
+    public record GetBlogImageDto
+        (
         string PublicId,
         string SecureUrl,
-        string FileName
+        string ImageName,
+        bool IsPrimary
         );
 }

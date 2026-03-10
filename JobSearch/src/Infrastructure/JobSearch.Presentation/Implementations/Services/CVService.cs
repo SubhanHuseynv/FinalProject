@@ -4,35 +4,34 @@ using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Application.Queries;
 using JobSearch.Domain.Entities.Resume;
+using JobSearch.Infrastructure.Options;
 using JobSearch.Persistence.Utilities.Enums;
 using JobSearch.Persistence.Utilities.Extensions;
-using Microsoft.AspNetCore.Hosting;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using Microsoft.Extensions.Options;
 
 namespace JobSearch.Persistence.Implementations.Services
 {
-    internal class CVService:ICVService
+    internal class CVService : ICVService
     {
         private readonly ICVRepository _repository;
         private readonly IMapper _mapper;
-        private readonly IWebHostEnvironment _env;
+        private readonly IAzureFileService _fileService;
         private readonly IResumeRepository _resumeRepository;
+        private string _containerName;
 
         public CVService(
             ICVRepository repository,
             IMapper mapper,
-            IWebHostEnvironment env,
-            IResumeRepository resumeRepository)
+            IAzureFileService fileService,
+            IResumeRepository resumeRepository,
+            IOptions<AzureBlobContainer> options
+            )
         {
-           _repository = repository;
+            _repository = repository;
             _mapper = mapper;
-            _env = env;
+            _fileService = fileService;
             _resumeRepository = resumeRepository;
+            _containerName = options.Value.Cvs;
         }
         public async Task<IReadOnlyList<GetCVItemDto>> GetAllAsync()
         {
@@ -50,46 +49,45 @@ namespace JobSearch.Persistence.Implementations.Services
         {
             if (!cVDto.CVs.FileValidateType("pdf"))
                 throw new Exception("File type is invalid");
-            if (!cVDto.CVs.FileValidateSize(3, FileSize.MB))
+
+            if (!cVDto.CVs.FileValidateSize(10, FileSize.MB))
                 throw new Exception("File size is invalid");
 
-            if (! await _resumeRepository.AnyAsync(c => c.Id == cVDto.ResumeId))
+            if (!await _resumeRepository.AnyAsync(c => c.Id == cVDto.ResumeId))
                 throw new Exception("Resume not found");
 
 
             IReadOnlyList<CV> cvTables = await _repository.GetAllAsync(filters: [c => c.ResumeId == cVDto.ResumeId]);
 
+            var uploadCv = await _fileService.AddFileAsync(cVDto.CVs, _containerName);
             CV cv = new()
             {
-                CVs = await cVDto.CVs.CreateFileAsync(_env.WebRootPath, "assets", "cvs"),
+                BlobName = uploadCv.FileName,
+                FileName = cVDto.CVs.FileName,
+                Url = uploadCv.Url,
                 ResumeId = cVDto.ResumeId
-            }; 
+            };
 
-            if(cvTables is null || cvTables.Count == 0)
-            {
-                cv.IsPrimary = true;
-            }
-            else
-            {
-                cv.IsPrimary = false;
-            }
+            if (cvTables is null || cvTables.Count == 0) cv.IsPrimary = true;
+            else cv.IsPrimary = false;
+
             _repository.Create(cv);
             await _repository.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(long id,PutCVDto cVDto)
+        public async Task UpdateAsync(long id, PutCVDto cVDto)
         {
-            if(cVDto.CVs is not null)
+            if (cVDto.CVs is not null)
             {
                 if (!cVDto.CVs.FileValidateType("pdf"))
                     throw new Exception("File type is invalid");
+
                 if (!cVDto.CVs.FileValidateSize(3, FileSize.MB))
                     throw new Exception("File size is invalid");
             }
 
-            CV existed =await _repository.GetByIdAsync(id);
-            if (existed is null)
-                throw new Exception("Cv not found");
+            CV existed = await _repository.GetByIdAsync(id);
+            if (existed is null) throw new Exception("Cv not found");
 
             var sameResumeCvs = (await _repository.GetAllAsync(filters: [c => c.ResumeId == existed.ResumeId])).ToList();
 
@@ -109,35 +107,40 @@ namespace JobSearch.Persistence.Implementations.Services
                 }
             }
             existed.IsPrimary = cVDto.IsPrimary;
-            
-            if(cVDto.CVs is not null)
+
+            if (cVDto.CVs is not null)
             {
-                existed.CVs.DeleteFile(_env.WebRootPath, "assets", "cvs");
-              existed.CVs = await cVDto.CVs.CreateFileAsync(_env.WebRootPath, "assets", "cvs");
+                var uploadCv = await _fileService.AddFileAsync(cVDto.CVs, _containerName);
+
+                await _fileService.DeleteFileAsync(existed.FileName, _containerName);
+                existed.BlobName = uploadCv.FileName;
+                existed.FileName = cVDto.CVs.FileName;
+                existed.Url = uploadCv.Url;
             }
             _repository.Update(existed);
             await _repository.SaveChangesAsync();
         }
         public async Task DeleteAsync(long id)
         {
-            CV existed=await _repository.GetByIdAsync(id);
-            if (existed is null)
-                throw new Exception("CV not found");
+            CV existed = await _repository.GetByIdAsync(id);
+            if (existed is null) throw new Exception("CV not found");
 
             _repository.Delete(existed);
-            existed.CVs.DeleteFile(_env.WebRootPath, "assets", "cvs");
-            
+            if (existed.BlobName is not null && !string.IsNullOrEmpty(existed.BlobName))
+                await _fileService.DeleteFileAsync(existed.BlobName, _containerName);
+            else
+                await _fileService.DeleteFileAsync(existed.FileName, _containerName);
 
-            IEnumerable<CV> dbCV=await _repository.GetAllAsync(filters: [c=>c.ResumeId==existed.ResumeId,c=>c.Id !=id]);
-            if (existed.IsPrimary == true && dbCV.Count() > 0 )
+                IEnumerable<CV> dbCV = await _repository.GetAllAsync(filters: [c => c.ResumeId == existed.ResumeId, c => c.Id != id]);
+            if (existed.IsPrimary == true && dbCV.Count() > 0)
             {
                 var firstCV = dbCV.OrderByDescending(c => c.CreatedAt).FirstOrDefault();
-                    firstCV.IsPrimary = true;
+                firstCV.IsPrimary = true;
                 _repository.Update(firstCV);
             }
 
 
-            
+
             await _repository.SaveChangesAsync();
         }
 

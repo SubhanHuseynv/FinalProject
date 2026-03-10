@@ -68,7 +68,7 @@ namespace JobSearch.Persistence.Implementations.Services
                     x.JobId,
                     x.Job.Name,
                     x.Job.Employer.AppUser?.Name ?? string.Empty,
-                    x.Job.Employer.AppUser?.Profile ?? string.Empty,
+                    x.Job.Employer.AppUser?.SecureUrl ?? string.Empty,
                     x.Job.Type.ToString(),
                     x.Job.MinSalary,
                     x.Job.MaxSalary,

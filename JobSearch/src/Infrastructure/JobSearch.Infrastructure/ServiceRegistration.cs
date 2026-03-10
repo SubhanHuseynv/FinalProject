@@ -19,11 +19,12 @@ namespace JobSearch.Infrastructure
         {
 
             services.Configure<CloudinarySettings>(configuration.GetSection("CloudinarySettings"));
+            services.Configure<AzureBlobStorage>(configuration.GetSection("AzureBlobStorage"));
+
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<IEmailService, EmailService>();
-            services.AddScoped<IFileService, FileService>();
-
-            services.AddOptions<CloudinarySettings>(configuration.GetSection("CloudinarySettings").ToString());
+            services.AddScoped<IAzureFileService, AzureFileService>();
+            services.AddScoped<ICloudinaryFileService, CloudinaryFileService>();
 
             services.AddAuthentication(
                 opt =>

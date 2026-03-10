@@ -23,7 +23,7 @@ namespace JobSearch.Application.MappingProfile
                 .ForCtorParam(nameof(GetJobItemDto.JobType), opt => opt.MapFrom(c => c.Type))
                 .ForCtorParam(nameof(GetJobItemDto.EndedAt), opt => opt.MapFrom(c => c.EndDate))
                 .ForCtorParam(nameof(GetJobItemDto.EmployerName), opt => opt.MapFrom(c => c.Employer.AppUser.Name))
-                .ForCtorParam(nameof(GetJobItemDto.EmployerProfile), opt => opt.MapFrom(c => c.Employer.AppUser.Profile))
+                .ForCtorParam(nameof(GetJobItemDto.EmployerProfile), opt => opt.MapFrom(c => c.Employer.AppUser.SecureUrl))
                 .ForCtorParam(nameof(GetJobItemDto.English), opt => opt.MapFrom(c => c.English.ToString()))
                 .ForCtorParam(nameof(GetJobItemDto.DeadlineStatus), opt => opt.MapFrom(c => 
                     (c.EndDate - DateTime.UtcNow).Days < 0 ? "Expired" :
@@ -40,7 +40,7 @@ namespace JobSearch.Application.MappingProfile
                   .ForCtorParam(nameof(GetJobDto.Country), opt => opt.MapFrom(j => j.Employer.City.Country.Name))
                   .ForCtorParam(nameof(GetJobDto.City), opt => opt.MapFrom(j =>  j.Employer.City.Name ))
                   .ForCtorParam(nameof(GetJobDto.EmployerName), opt => opt.MapFrom(j => j.Employer.AppUser.Name ))
-                  .ForCtorParam(nameof(GetJobDto.EmployerProfile), opt => opt.MapFrom(j =>  j.Employer.AppUser.Profile))
+                  .ForCtorParam(nameof(GetJobDto.EmployerProfile), opt => opt.MapFrom(j =>  j.Employer.AppUser.SecureUrl))
                   .ForCtorParam(nameof(GetJobDto.EmployerUserId), opt => opt.MapFrom(j => j.EmployerUserId))
                   .ForCtorParam(nameof(GetJobDto.EmployerLinks), opt => opt.MapFrom(j => j.Employer.AppUser.Links.FirstOrDefault()))
                   .ForCtorParam(nameof(GetJobDto.English), opt => opt.MapFrom(j => j.English.ToString()))

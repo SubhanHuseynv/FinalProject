@@ -20,7 +20,7 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly ICityRepository _cityRepository;
         private readonly ISkillRepository _skillRepository;
         private readonly UserManager<AppUser> _userManager;
-        private readonly IFileService _fileService;
+        private readonly ICloudinaryFileService _fileService;
 
         public CandidateProfileService(
             ICandidateRepository repository,
@@ -28,7 +28,7 @@ namespace JobSearch.Persistence.Implementations.Services
             ICityRepository cityRepository,
             ISkillRepository skillRepository,
             UserManager<AppUser> userManager,
-            IFileService fileService)
+            ICloudinaryFileService fileService)
         {
             _repository = repository;
             _mapper = mapper;
@@ -97,7 +97,7 @@ namespace JobSearch.Persistence.Implementations.Services
                 throw new Exception("File size is invalid");
 
             if (imageDto.image is null) throw new Exception("Image is required");
-  
+
             CandidateUser candidate = await _repository.GetByIdAsync(id, includes: [nameof(CandidateUser.AppUser)]);
             if (candidate is null) throw new Exception("User not found");
 
@@ -111,6 +111,23 @@ namespace JobSearch.Persistence.Implementations.Services
 
             _repository.Update(candidate);
             await _repository.SaveChangesAsync();
+        }
+
+        public async Task DeleteImageAsync(long id, string ImageName)
+        {
+            CandidateUser user = await _repository.GetByIdAsync(id, includes: [nameof(CandidateUser.AppUser)]);
+            if (user is null) throw new Exception("User not found");
+
+            if (user.AppUser.Profile != "avatar2.png" && user.AppUser.Profile == ImageName)
+            {
+                await _fileService.DeleteImageAsync(user.AppUser.PublicId);
+                user.AppUser.PublicId = "avatar2_ezokxr";
+                user.AppUser.Profile = "avatar2.png";
+                user.AppUser.SecureUrl = "https://res.cloudinary.com/dbdrhqqkr/image/upload/v1772914662/avatar2_ezokxr.png";
+
+                _repository.Update(user);
+                await _repository.SaveChangesAsync();
+            }
         }
 
     }

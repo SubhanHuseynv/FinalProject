@@ -38,7 +38,7 @@ namespace JobSearch.Application.MappingProfile
                 .ForCtorParam(nameof(GetCandidateDto.Link),opt=>opt.MapFrom(c=>c.Resume.Links.FirstOrDefault()))
                 .ForCtorParam(nameof(GetCandidateDto.Links), opt => opt.MapFrom(c => c.Resume.Links))
                 .ForCtorParam(nameof(GetCandidateDto.Overview), opt => opt.MapFrom(c => c.Resume.Overview))
-                .ForCtorParam(nameof(GetCandidateDto.Cv), opt => opt.MapFrom(c => c.Resume.CVs.FirstOrDefault(c => c.IsPrimary == true).CVs))
+                .ForCtorParam(nameof(GetCandidateDto.Cv), opt => opt.MapFrom(c => c.Resume.CVs.FirstOrDefault(c => c.IsPrimary == true).Url))
                 .ForCtorParam(nameof(GetCandidateDto.GetExperience), opt => opt.MapFrom(c => c.Resume.Experiences))
                 .ForCtorParam(nameof(GetCandidateDto.GetEducation), opt => opt.MapFrom(c => c.Resume.Educations))
                 .ForCtorParam(nameof(GetCandidateDto.GetSkills), opt => opt.MapFrom(c => c.CandidateSkills

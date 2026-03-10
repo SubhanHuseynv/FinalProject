@@ -32,7 +32,7 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly IResumeRepository _resumeRepository;
         private readonly ITokenService _tokenService;
         private readonly IEmailService _emailService;
-        private readonly IFileService _fileService;
+        private readonly ICloudinaryFileService _fileService;
         private readonly IHttpContextAccessor _httpContext;
         private readonly IConfiguration _configuration;
         
@@ -49,7 +49,7 @@ namespace JobSearch.Persistence.Implementations.Services
             IResumeRepository resumeRepository,
             ITokenService tokenService,
             IEmailService emailService,
-            IFileService fileService,
+            ICloudinaryFileService fileService,
             IHttpContextAccessor httpContext,
             IConfiguration configuration
             )

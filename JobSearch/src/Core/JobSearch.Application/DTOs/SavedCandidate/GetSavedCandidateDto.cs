@@ -4,7 +4,7 @@ namespace JobSearch.Application.DTOs.SavedCandidate
         long CandidateId,
         string Name,
         string Surname,
-        string Profile,
+        string ProfileUrl,
         string Headline,
         int? MinExpectedSalary,
         int? MaxExpectedSalary,

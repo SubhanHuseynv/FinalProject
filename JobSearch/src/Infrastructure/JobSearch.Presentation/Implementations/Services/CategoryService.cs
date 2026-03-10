@@ -22,12 +22,12 @@ namespace JobSearch.Persistence.Implementations.Services
     {
         private readonly ICategoryRepository _repository;
         private readonly IMapper _mapper;
-        private readonly IFileService _fileService;
+        private readonly ICloudinaryFileService _fileService;
 
         public CategoryService(
             ICategoryRepository repository,
             IMapper mapper,
-            IFileService fileService) 
+            ICloudinaryFileService fileService) 
         {
             _repository = repository;
             _mapper = mapper;

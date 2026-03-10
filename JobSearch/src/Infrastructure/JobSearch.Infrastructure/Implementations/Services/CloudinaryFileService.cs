@@ -16,11 +16,11 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Infrastructure.Implementations.Services
 {
-    internal class FileService : IFileService
+    internal class CloudinaryFileService : ICloudinaryFileService
     {
         public readonly Cloudinary _cloudinary;
 
-        public FileService(IOptions<CloudinarySettings> cloudinarySettings)
+        public CloudinaryFileService(IOptions<CloudinarySettings> cloudinarySettings)
         {
             Account account = new Account(
                 cloudinarySettings.Value.Name,
@@ -29,7 +29,7 @@ namespace JobSearch.Infrastructure.Implementations.Services
                 );
             _cloudinary = new Cloudinary(account);
         }
-        public async Task<FileDto> AddImageAsync(IFormFile file)
+        public async Task<CloudinaryFileDto> AddImageAsync(IFormFile file)
         {
             string FileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
 
@@ -45,7 +45,7 @@ namespace JobSearch.Infrastructure.Implementations.Services
                 result = await _cloudinary.UploadAsync(uploadParams);
             }
 
-            return new FileDto(result.PublicId, result.SecureUrl.ToString(), FileName);
+            return new CloudinaryFileDto(result.PublicId, result.SecureUrl.ToString(), FileName);
         }
 
         public async Task DeleteImageAsync(string PublicId)

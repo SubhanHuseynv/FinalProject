@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 
 namespace JobSearch.Application.Interfaces.Services
 {
-    public interface IFileService
+    public interface ICloudinaryFileService
     {
-        Task<FileDto> AddImageAsync(IFormFile file);
+        Task<CloudinaryFileDto> AddImageAsync(IFormFile file);
         Task DeleteImageAsync(string PublicId);
     }
 }

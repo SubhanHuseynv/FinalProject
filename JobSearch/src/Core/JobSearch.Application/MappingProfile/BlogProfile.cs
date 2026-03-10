@@ -27,8 +27,7 @@ namespace JobSearch.Application.MappingProfile
 
 
             CreateMap<Blog, GetBlogDto>()
-                .ForCtorParam(nameof(GetBlogDto.ImageSecureUrls), opt => opt.MapFrom(b => b.BlogImages.OrderByDescending(bi=>bi.IsPrimary)
-                .Select(bi => bi.SecureUrl)))
+                .ForCtorParam(nameof(GetBlogDto.Images), opt => opt.MapFrom(b => b.BlogImages.OrderByDescending(bi => bi.IsPrimary)))
                 .ForCtorParam(nameof(GetBlogDto.GetTags), opt => opt.MapFrom(b => b.BlogTags
                 .Select(bt => bt.Tag)))
                 .ForCtorParam(nameof(GetBlogDto.CreatedBy),opt=>opt.MapFrom(b=>b.EmployerUser.AppUser.Name))
@@ -39,7 +38,11 @@ namespace JobSearch.Application.MappingProfile
                 .ForMember(nameof(Blog.BlogTags), opt => opt.MapFrom(pb => pb.TagIds
                 .Select(ti => new BlogTag { TagId = ti })))
                 .ForMember(nameof(Blog.EmployerUserId),opt=>opt.MapFrom(b=>b.EmployerUserId))
-                .ForMember(nameof(Blog.BlogImages), opt => opt.Ignore());
+                .ForMember(nameof(Blog.BlogImages), opt => opt.Ignore())
+                .ForMember(nameof(Blog.VideoUrl),opt => opt.Ignore())
+                .ForMember(nameof(Blog.VideoName),opt=>opt.Ignore());
+
+            CreateMap<BlogImage, GetBlogImageDto>();
         }
     }
 }

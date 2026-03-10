@@ -68,7 +68,7 @@ namespace JobSearch.Persistence.Implementations.Services
                     sc.CandidateId,
                     sc.Candidate.AppUser.Name,
                     sc.Candidate.AppUser.Surname,
-                    sc.Candidate.AppUser.Profile,
+                    sc.Candidate.AppUser.SecureUrl,
                     sc.Candidate.Headline,
                     sc.Candidate.MinExpectedSalary,
                     sc.Candidate.MaxExpectedSalary,
