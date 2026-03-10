@@ -11,7 +11,7 @@ namespace JobSearch.Application.DTOs.Candidate
         long Id,
         string Name,
         string Surname,
-        string Profile,
+        string SecureUrl,
         string Headline,
         int MinExpectedSalary,
         int MaxExpectedSalary,

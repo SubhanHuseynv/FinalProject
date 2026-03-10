@@ -7,7 +7,7 @@ namespace JobSearch.Application.DTOs.Employer
     public record GetEmployerDto
     (
         string Name,
-        string Profile,
+        string SecureUrl,
         string Email,
         DateTime CreatedAt,
         string Link,

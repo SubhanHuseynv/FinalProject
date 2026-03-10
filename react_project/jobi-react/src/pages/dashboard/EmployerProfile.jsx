@@ -3,6 +3,7 @@ import { getProfileIdsFromToken } from '../../api/authService';
 import { API_BASE } from '../../api/config';
 import { authFetch } from '../../api/api';
 import { extractApiErrorMessage } from '../../api/errorUtils';
+import { getProfileImageUrl } from '../../utils/mediaUrls';
 
 const mapProfileError = (msg) => {
   const m = (msg || '').toLowerCase();
@@ -21,6 +22,7 @@ const EmployerProfile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [deletingPhoto, setDeletingPhoto] = useState(false);
   const [error, setError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
@@ -290,6 +292,33 @@ const EmployerProfile = () => {
     }
   };
 
+  const handleDeletePhoto = async () => {
+    const imageName = profileData.imageName ?? profileData.profile;
+    if (!imageName || imageName === 'avatar2.png') return;
+    if (!window.confirm('Remove profile photo? Default avatar will be used.')) return;
+
+    setDeletingPhoto(true);
+    setError(null);
+    try {
+      const { employerId } = getProfileIdsFromToken();
+      if (!employerId) throw new Error('Employer profile claim not found.');
+
+      const res = await authFetch(`/Employer/profile/${employerId}/deleteImage?ImageName=${encodeURIComponent(imageName)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(extractApiErrorMessage(errText, 'Failed to remove photo.', res.status));
+      }
+      setSuccess(true);
+      await fetchProfile();
+      setTimeout(() => setSuccess(false), 3000);
+    } catch (err) {
+      setError(mapProfileError(err?.message || 'Failed to remove photo.'));
+      setTimeout(() => scrollToError('#company-profile-error'), 50);
+    } finally {
+      setDeletingPhoto(false);
+    }
+  };
+
   const getCompanySizeLabel = (size) => {
     const sizes = {
       1: '1-10 employees',
@@ -342,9 +371,9 @@ const EmployerProfile = () => {
             <div className="card border-0 shadow-sm h-100">
               <div className="card-body p-4 text-center">
                 <div className="position-relative d-inline-block mb-3">
-                  {profileData.profile ? (
+                  {(profileData.secureUrl ?? profileData.profile) ? (
                     <img 
-                      src={`${API_BASE}/assets/images/profile/${profileData.profile}`}
+                      src={getProfileImageUrl(profileData.secureUrl ?? profileData.profile)}
                       alt="Company Logo"
                       style={{
                         width: '120px',
@@ -364,7 +393,7 @@ const EmployerProfile = () => {
                     height: '120px',
                     borderRadius: '16px',
                     background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
-                    display: profileData.profile ? 'none' : 'flex',
+                    display: (profileData.secureUrl ?? profileData.profile) ? 'none' : 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: '#fff',
@@ -383,24 +412,43 @@ const EmployerProfile = () => {
                     {profileData.cityName}, {profileData.countryName}
                   </p>
                 )}
-                <button
-                  type="button"
-                  onClick={handlePhotoClick}
-                  disabled={uploadingPhoto}
-                  className="btn btn-outline-primary btn-sm mb-3"
-                >
-                  {uploadingPhoto ? (
-                    <>
-                      <span className="spinner-border spinner-border-sm me-1"></span>
-                      Uploading...
-                    </>
-                  ) : (
-                    <>
-                      <i className="bi bi-upload me-1"></i>
-                      Upload Photo
-                    </>
+                <div className="d-flex justify-content-center gap-2 mb-3">
+                  <button
+                    type="button"
+                    onClick={handlePhotoClick}
+                    disabled={uploadingPhoto}
+                    className="btn btn-outline-primary btn-sm"
+                  >
+                    {uploadingPhoto ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-1"></span>
+                        Uploading...
+                      </>
+                    ) : (
+                      <>
+                        <i className="bi bi-upload me-1"></i>
+                        Change Photo
+                      </>
+                    )}
+                  </button>
+                  {(profileData.secureUrl ?? profileData.profile) && (profileData.imageName ?? profileData.profile) !== 'avatar2.png' && (
+                    <button
+                      type="button"
+                      onClick={handleDeletePhoto}
+                      disabled={deletingPhoto}
+                      className="btn btn-outline-danger btn-sm"
+                    >
+                      {deletingPhoto ? (
+                        <span className="spinner-border spinner-border-sm"></span>
+                      ) : (
+                        <>
+                          <i className="bi bi-trash me-1"></i>
+                          Remove Photo
+                        </>
+                      )}
+                    </button>
                   )}
-                </button>
+                </div>
                 <input
                   type="file"
                   ref={fileInputRef}

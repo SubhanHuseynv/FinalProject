@@ -32,11 +32,17 @@ namespace JobSearch.API.Controllers
             return NoContent();
         }
 
-
         [HttpPut("{id}/uploadImage")]
         public async Task<IActionResult> PutUploadImage(long id, [FromForm] UploadImageDto imageDto)
         {
             await _service.UploadImageAsync(id, imageDto);
+            return NoContent();
+        }
+
+        [HttpDelete("{id}/deleteImage")]
+        public async Task<IActionResult> DeleteImage(long id, string ImageName)
+        {
+            await _service.DeleteImageAsync(id, ImageName);
             return NoContent();
         }
 

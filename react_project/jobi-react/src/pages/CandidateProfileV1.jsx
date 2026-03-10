@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { isAuthenticated } from '../api/authService';
 
+import { getProfileImageUrl } from '../utils/mediaUrls';
+
 const API_BASE = 'http://localhost:5183';
-const PROFILE_BASE = `${API_BASE}/assets/images/profile/`;
 const CV_BASE = `${API_BASE}/assets/cvs/`;
 
 const CandidateProfileV1 = () => {
@@ -12,12 +13,6 @@ const CandidateProfileV1 = () => {
   const [candidate, setCandidate] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  const getImageUrl = (profile) => {
-    if (profile && profile.startsWith('http')) return profile;
-    if (profile) return `${PROFILE_BASE}${profile}`;
-    return '/images/candidates/img_01.jpg';
-  };
 
   const formatLocation = (cityName, countryName) => {
     if (cityName && countryName) return `${cityName}, ${countryName}`;
@@ -112,7 +107,7 @@ const CandidateProfileV1 = () => {
 
   const name = `${candidate.name ?? candidate.Name ?? ''} ${candidate.surname ?? candidate.Surname ?? ''}`.trim() || 'Candidate';
   const headline = candidate.headline ?? candidate.Headline ?? 'Professional';
-  const profileImg = candidate.profile ?? candidate.Profile;
+  const profileImg = candidate.secureUrl ?? candidate.profile ?? candidate.Profile;
   const cityName = candidate.cityName ?? candidate.CityName;
   const countryName = candidate.countryName ?? candidate.CountryName;
   const overview = candidate.overview ?? candidate.Overview;
@@ -241,7 +236,7 @@ const CandidateProfileV1 = () => {
                 <div className="cadidate-bio bg-wrapper bg-color mb-60 md-mb-40">
                   <div className="pt-25">
                     <div className="cadidate-avatar m-auto" style={{ width: '140px', height: '140px', borderRadius: '50%', overflow: 'hidden', margin: '0 auto' }}>
-                      <img src={getImageUrl(profileImg)} alt={name} className="rounded-circle w-100 h-100" style={{ objectFit: 'cover' }} onError={(e) => { e.target.src = '/images/candidates/img_01.jpg'; }} />
+                      <img src={getProfileImageUrl(profileImg, '/images/candidates/img_01.jpg')} alt={name} className="rounded-circle w-100 h-100" style={{ objectFit: 'cover' }} onError={(e) => { e.target.src = '/images/candidates/img_01.jpg'; }} />
                     </div>
                   </div>
                   <h3 className="cadidate-name text-center">{name}</h3>

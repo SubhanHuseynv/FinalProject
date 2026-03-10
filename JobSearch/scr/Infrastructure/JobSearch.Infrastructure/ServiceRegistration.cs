@@ -1,5 +1,6 @@
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Infrastructure.Implementations.Services;
+using JobSearch.Infrastructure.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,8 +17,14 @@ namespace JobSearch.Infrastructure
     {
         public static IServiceCollection AddInfrastructureServices(this IServiceCollection services,IConfiguration configuration)
         {
+
+            services.Configure<CloudinarySettings>(configuration.GetSection("CloudinarySettings"));
+            services.Configure<AzureBlobStorage>(configuration.GetSection("AzureBlobStorage"));
+
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<IEmailService, EmailService>();
+            services.AddScoped<IAzureFileService, AzureFileService>();
+            services.AddScoped<ICloudinaryFileService, CloudinaryFileService>();
 
             services.AddAuthentication(
                 opt =>

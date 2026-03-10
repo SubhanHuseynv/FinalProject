@@ -13,16 +13,13 @@ namespace JobSearch.Persistence.Implementations.Services
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly IMapper _mapper;
-        private readonly RoleManager<IdentityRole> _roleManager;
 
         public UserManager(
             UserManager<AppUser> userManager,
-            IMapper mapper,
-            RoleManager<IdentityRole> roleManager)
+            IMapper mapper)
         {
             _userManager = userManager;
             _mapper = mapper;
-            _roleManager = roleManager;
         }
         public async Task<IReadOnlyList<GetUserItemDto>> GetAllUsersAsync(int page = 0, int take = 0)
         {
@@ -43,7 +40,7 @@ namespace JobSearch.Persistence.Implementations.Services
                 throw new Exception("This user not found");
 
             GetUserDto userDto = new(
-                Profile: user.Profile,
+                SecureUrl: user.SecureUrl,
                 Surname: user.Surname,
                 Name: user.Name,
                 Email: user.Email,

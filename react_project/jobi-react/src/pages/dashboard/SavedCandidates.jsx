@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { authFetch } from '../../api/api';
 import { getProfileIdsFromToken } from '../../api/authService';
 import { API_BASE } from '../../api/config';
+import { getProfileImageUrl } from '../../utils/mediaUrls';
 
 const SavedCandidates = () => {
   const [appliedCandidates, setAppliedCandidates] = useState([]);
@@ -25,11 +26,7 @@ const SavedCandidates = () => {
     }
   };
 
-  const getImageUrl = (profile) => {
-    if (!profile) return '/images/candidates/img_01.jpg';
-    if (profile.startsWith('http')) return profile;
-    return `${API_BASE}/assets/images/profile/${profile}`;
-  };
+  const getCandidateImageUrl = (c) => getProfileImageUrl(c?.profileUrl ?? c?.profile ?? c?.secureUrl, '/images/candidates/img_01.jpg');
 
   const formatSalary = (minExpectedSalary, maxExpectedSalary) => {
     const hasMin = minExpectedSalary != null && minExpectedSalary !== 0;
@@ -180,7 +177,7 @@ const SavedCandidates = () => {
                   <div className="d-flex align-items-center">
                     <div className="position-relative me-3">
                       <img
-                        src={getImageUrl(candidate.profile)}
+                        src={getCandidateImageUrl(candidate)}
                         alt={`${candidate.name || ''} ${candidate.surname || ''}`.trim()}
                         onError={(e) => { e.target.src = '/images/candidates/img_01.jpg'; }}
                         style={{
@@ -243,7 +240,7 @@ const SavedCandidates = () => {
                       <div className="d-flex align-items-center">
                         <div className="position-relative me-3">
                           <img
-                            src={getImageUrl(candidate.profile)}
+                            src={getCandidateImageUrl(candidate)}
                             alt={`${candidate.name || ''} ${candidate.surname || ''}`.trim()}
                             onError={(e) => { e.target.src = '/images/candidates/img_01.jpg'; }}
                             style={{

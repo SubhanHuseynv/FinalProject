@@ -20,8 +20,8 @@ namespace JobSearch.Persistence.Configurations.Resume
             builder.HasIndex(s => s.Name)
                 .IsUnique();
 
-            builder.Property(s => s.Image)
-                .IsRequired();
+            builder.Property(s => s.SecureUrl).IsRequired();
+            builder.Property(s=>s.PublicId).IsRequired();
         }
     }
 }

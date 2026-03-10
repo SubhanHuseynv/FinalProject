@@ -6,7 +6,7 @@ namespace JobSearch.Application.DTOs.SavedJob
         long JobId,
         string JobName,
         string EmployerName,
-        string EmployerProfile,
+        string EmployerProfileUrl,
         string JobType,
         int MinSalary,
         int MaxSalary,

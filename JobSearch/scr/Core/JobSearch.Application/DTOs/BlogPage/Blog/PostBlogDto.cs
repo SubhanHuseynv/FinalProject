@@ -16,6 +16,7 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
         long Category,
         string? Link,
         ICollection<long> GetTags,
+        IFormFile? Video,
         IFormFile MainPhoto,
         List<IFormFile>? Additional,
          long EmployerUserId

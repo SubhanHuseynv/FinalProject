@@ -11,7 +11,7 @@ namespace JobSearch.Application.DTOs.UserManager
           string Id,
           string Name,
          string? Surname,
-         string Profile,
+         string SecureUrl,
          string Email,
          string Username,
          bool IsBlocked

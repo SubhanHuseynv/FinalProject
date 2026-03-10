@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,7 +9,8 @@ namespace JobSearch.Application.DTOs.CV
     public record GetCvInResumeDto
     (
         long Id,
-        string Cvs,
+        string Url,
+        string FileName,
         bool IsPrimary
         );
     

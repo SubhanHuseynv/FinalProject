@@ -6,6 +6,13 @@ import { API_BASE } from '../api/config';
 
 const BASE_URL = API_BASE;
 
+const getCategoryImageUrl = (cat) => {
+  const url = cat?.secureUrl ?? cat?.SecureUrl ?? cat?.image;
+  if (!url) return null;
+  if (String(url).startsWith('http')) return url;
+  return `${BASE_URL}/assets/images/jobCategories/${url}`;
+};
+
 const getCategoryStyle = (name) => {
   const lowerName = name.toLowerCase();
   
@@ -438,9 +445,9 @@ const Header = () => {
                             {categories.slice(0, 3).map((cat) => (
                                <Link to={`/jobs?categoryId=${cat.id}`} className="item d-flex align-items-center" key={cat.id}>
                                  <div className="icon category-icon-circle d-flex align-items-center justify-content-center rounded-circle tran3s" style={{backgroundColor: cat.style.bg}}>
-                                    {cat.image ? (
+                                    {getCategoryImageUrl(cat) ? (
                                       <img 
-                                        src={`${BASE_URL}/assets/images/jobCategories/${cat.image}`} 
+                                        src={getCategoryImageUrl(cat)} 
                                         alt={cat.name} 
                                         className="lazy-img category-icon-img"
                                         onError={(e) => {
@@ -454,7 +461,7 @@ const Header = () => {
                                       style={{
                                         color: cat.style.color, 
                                         fontSize: '20px',
-                                        display: cat.image ? 'none' : 'block'
+                                        display: getCategoryImageUrl(cat) ? 'none' : 'block'
                                       }}
                                     ></i>
                                  </div>
@@ -469,9 +476,9 @@ const Header = () => {
                             {categories.slice(3, 6).map((cat) => (
                                <Link to={`/jobs?categoryId=${cat.id}`} className="item d-flex align-items-center" key={cat.id}>
                                  <div className="icon category-icon-circle d-flex align-items-center justify-content-center rounded-circle tran3s" style={{backgroundColor: cat.style.bg}}>
-                                    {cat.image ? (
+                                    {getCategoryImageUrl(cat) ? (
                                       <img 
-                                        src={`${BASE_URL}/assets/images/jobCategories/${cat.image}`} 
+                                        src={getCategoryImageUrl(cat)} 
                                         alt={cat.name} 
                                         className="lazy-img category-icon-img"
                                         onError={(e) => {
@@ -485,7 +492,7 @@ const Header = () => {
                                       style={{
                                         color: cat.style.color, 
                                         fontSize: '20px',
-                                        display: cat.image ? 'none' : 'block'
+                                        display: getCategoryImageUrl(cat) ? 'none' : 'block'
                                       }}
                                     ></i>
                                  </div>

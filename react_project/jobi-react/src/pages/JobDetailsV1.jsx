@@ -4,8 +4,9 @@ import { authFetch } from '../api/api';
 import { getProfileIdsFromToken, getUserRole } from '../api/authService';
 import { extractApiErrorMessage } from '../api/errorUtils';
 
+import { getProfileImageUrl } from '../utils/mediaUrls';
+
 const BASE_URL = "http://localhost:5183";
-const EMPLOYER_IMAGE_BASE = `${BASE_URL}/assets/images/profile/`;
 
 const JobDetailsV1 = () => {
   const { id } = useParams();
@@ -339,7 +340,7 @@ const JobDetailsV1 = () => {
             <div className="col-xxl-3 col-xl-4">
               <div className="job-company-info ms-xl-5 ms-xxl-0 lg-mt-50">
                 <img
-                  src={job.employerProfile ? `${BASE_URL}/assets/images/profile/${job.employerProfile}` : '/images/logo/media_37.png'}
+                  src={getProfileImageUrl(job.employerProfile, '/images/logo/media_37.png')}
                   alt={job.employerName || 'Employer'}
                   className="m-auto logo"
                   style={{ width: '120px', height: '120px', objectFit: 'cover', borderRadius: '50%' }}
@@ -531,7 +532,7 @@ const JobDetailsV1 = () => {
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                         <Link to={`/jobs/${relatedJob.id}`} className="logo me-2">
                           <img
-                            src={relatedJob.employerProfile ? `${EMPLOYER_IMAGE_BASE}${relatedJob.employerProfile}` : '/images/logo/media_22.png'}
+                            src={getProfileImageUrl(relatedJob.employerProfile, '/images/logo/media_22.png')}
                             alt={relatedJob.employerName || 'Employer'}
                             className="m-auto rounded-circle"
                             style={{ width: '44px', height: '44px', objectFit: 'cover', borderRadius: '50%' }}

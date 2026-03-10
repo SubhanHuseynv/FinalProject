@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { isAuthenticated } from '../api/authService';
+import { getProfileImageUrl } from '../utils/mediaUrls';
 
 const API_BASE = 'http://localhost:5183';
-const EMPLOYER_IMAGE_BASE = `${API_BASE}/assets/images/profile/`;
 
 const CompanyDetails = () => {
   const { id } = useParams();
@@ -12,11 +12,7 @@ const CompanyDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const getImageUrl = (profile) => {
-    if (profile && profile.startsWith('http')) return profile;
-    if (profile) return `${EMPLOYER_IMAGE_BASE}${profile}`;
-    return '/images/logo/media_29.png';
-  };
+  const getEmployerImageUrl = (profile) => getProfileImageUrl(profile, '/images/logo/media_29.png');
 
   const formatLocation = (cityName, countryName) => {
     if (cityName && countryName) return `${cityName}, ${countryName}`;
@@ -112,7 +108,7 @@ const CompanyDetails = () => {
   }
 
   const name = employer.name ?? employer.Name ?? 'Company';
-  const profile = employer.profile ?? employer.Profile;
+  const profile = employer.secureUrl ?? employer.profile ?? employer.Profile;
   const email = employer.email ?? employer.Email;
   const cityName = employer.cityName ?? employer.CityName;
   const countryName = employer.countryName ?? employer.CountryName;
@@ -159,7 +155,7 @@ const CompanyDetails = () => {
           <div className="row">
             <div className="col-xxl-3 col-xl-4 order-xl-last">
               <div className="job-company-info ms-xl-5 ms-xxl-0 lg-mb-50">
-                <img src={getImageUrl(profile)} alt={name} className="m-auto logo" style={{ width: '120px', height: '120px', objectFit: 'cover', borderRadius: '50%' }} onError={(e) => { e.target.src = '/images/logo/media_29.png'; }} />
+                <img src={getEmployerImageUrl(profile)} alt={name} className="m-auto logo" style={{ width: '120px', height: '120px', objectFit: 'cover', borderRadius: '50%' }} onError={(e) => { e.target.src = '/images/logo/media_29.png'; }} />
                 <div className="text-md text-dark text-center mt-15 mb-20 lg-mb-10" style={{ fontSize: '24px', fontWeight: 600 }}>{name}</div>
                 {link && (
                   <div className="text-center mt-10 mb-20 lg-mb-10">
@@ -296,7 +292,7 @@ const CompanyDetails = () => {
                       <div className="col-md-5">
                         <div className="job-title d-flex align-items-center">
                           <div className="logo">
-                            <img src={getImageUrl(profile)} alt="" className="m-auto" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', borderRadius: '50%', display: 'block' }} onError={(e) => { e.target.src = '/images/logo/media_29.png'; }} />
+                            <img src={getEmployerImageUrl(profile)} alt="" className="m-auto" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', borderRadius: '50%', display: 'block' }} onError={(e) => { e.target.src = '/images/logo/media_29.png'; }} />
                           </div>
                           <div className="split-box1" style={{ minWidth: 0, overflow: 'hidden' }}>
                             <span className={`job-duration fw-500 ${formatJobTypeClass(jobType)}`}>{formatJobType(jobType)}</span>

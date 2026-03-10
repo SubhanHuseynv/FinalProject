@@ -12,6 +12,11 @@ using Microsoft.AspNetCore.Hosting;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Net.NetworkInformation;
+using JobSearch.Application.Interfaces.Services;
+using JobSearch.Application.DTOs.Files;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using JobSearch.Infrastructure.Options;
 
 
 namespace JobSearch.Persistence.Implementations.Services.BlogPage
@@ -22,23 +27,29 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
         private readonly A.ICategoryRepository _categoryRepository;
         private readonly A.ITagRepository _tagRepository;
         private readonly IMapper _mapper;
-        private readonly IWebHostEnvironment _webHost;
         private readonly IEmployerRepository _employerRepository;
+        private readonly ICloudinaryFileService _fileService;
+        private readonly IAzureFileService _azureFileService;
+        private readonly string _containerName;
 
         public BlogService(
             A.IBlogRepository repository,
             A.ICategoryRepository categoryRepository,
             A.ITagRepository tagRepository,
             IMapper mapper,
-            IWebHostEnvironment webHost,
-            IEmployerRepository employerRepository)
+            IEmployerRepository employerRepository,
+            ICloudinaryFileService fileService,
+            IAzureFileService azureFileService,
+            IOptions<AzureBlobContainer> options)
         {
             _repository = repository;
             _categoryRepository = categoryRepository;
             _tagRepository = tagRepository;
             _mapper = mapper;
-            _webHost = webHost;
             _employerRepository = employerRepository;
+            _fileService = fileService;
+            _azureFileService = azureFileService;
+            _containerName = options.Value.Videos;
         }
         public async Task<GetBlogsResponseDto> GetAllAsync(BlogQuery query)
         {
@@ -82,8 +93,8 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             IReadOnlyList<Blog> blogs = await _repository.GetAllAsync(
                 includes: [nameof(Blog.Category), nameof(Blog.BlogImages), "EmployerUser.AppUser"],
                 filters: filters,
-                sort:sort,
-                isDesc:isDesc,
+                sort: sort,
+                isDesc: isDesc,
                 page: query.page,
                 take: query.take
                 );
@@ -99,56 +110,56 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
         {
             Blog blog = await _repository.GetByIdAsync(id, includes: [nameof(Blog.BlogImages), nameof(Blog.Category), "BlogTags.Tag", "EmployerUser.AppUser"]);
             if (blog is null)
-                throw new Exception("This entity does not exists");
+                throw new Exception("Entity not found");
 
             return _mapper.Map<GetBlogDto>(blog);
         }
         public async Task CreateAsync(PostBlogDto blogDto)
         {
             if (!blogDto.MainPhoto.FileValidateType("image/"))
-            {
-                throw new Exception("This file is invalid");
-            }
+                throw new Exception("File is invalid");
+
             if (!blogDto.MainPhoto.FileValidateSize(3, FileSize.MB))
+                throw new Exception("File size is invalid");
+
+            if (blogDto.Video is not null)
             {
-                throw new Exception("This file is more bigger");
+                if (!blogDto.Video.FileValidateType("video/"))
+                    throw new Exception("File type is invalid");
+
+                if (!blogDto.Video.FileValidateSize(100, FileSize.MB))
+                    throw new Exception("File size is invalid");
             }
+
             if (blogDto.Additional is not null)
             {
-                for (int i = 0; i > blogDto.Additional.Count; i++)
+                for (int i = 0; i < blogDto.Additional.Count; i++)
                 {
                     if (!blogDto.Additional[i].FileValidateType("image/"))
-                    {
-                        throw new Exception("This file is invalid");
-                    }
+                        throw new Exception("File is invalid");
+
                     if (!blogDto.Additional[i].FileValidateSize(3, FileSize.MB))
-                    {
-                        throw new Exception("This file is more bigger");
-                    }
+                        throw new Exception("File is invalid");
                 }
             }
 
             bool resultCategory = await _categoryRepository.AnyAsync(c => c.Id == blogDto.Category);
-            if (!resultCategory)
-                throw new Exception("This Blog Category does not exists");
-
+            if (!resultCategory) throw new Exception("This Blog Category does not exists");
 
             var tags = await _tagRepository.GetAllAsync([t => blogDto.GetTags.Contains(t.Id)]);
-            if (tags.Count != blogDto.GetTags.Count)
-            {
-                throw new Exception("Tags does not exists");
-            }
+            if (tags.Count != blogDto.GetTags.Count) throw new Exception("Tags does not exists");
 
             if (!await _employerRepository.AnyAsync(e => e.Id == blogDto.EmployerUserId))
                 throw new Exception("This employer not found");
 
+            var uploadImage = await _fileService.AddImageAsync(blogDto.MainPhoto);
             Blog blog = new()
             {
                 Name = blogDto.Name,
                 MainContent = blogDto.MainContent,
                 Link = blogDto.Link ?? string.Empty,
                 CategoryId = blogDto.Category,
-                EmployerUserId=blogDto.EmployerUserId,
+                EmployerUserId = blogDto.EmployerUserId,
                 BlogTags = blogDto.GetTags.Select(gt => new BlogTag
                 {
                     TagId = gt
@@ -157,8 +168,10 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
                 {
                     new BlogImage
                     {
-                        IsPrimary = true,
-                        ImageName=await blogDto.MainPhoto.CreateFileAsync(_webHost.WebRootPath,"assets","images","blog")
+                        SecureUrl = uploadImage.SecureUrl,
+                        ImageName=uploadImage.FileName,
+                        PublicId = uploadImage.PublicId,
+                        IsPrimary = true
                     }
                 }
 
@@ -167,12 +180,23 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             {
                 foreach (var item in blogDto.Additional)
                 {
+                    var Image = await _fileService.AddImageAsync(item);
+
                     blog.BlogImages.Add(new BlogImage
                     {
+                        SecureUrl = Image.SecureUrl,
                         IsPrimary = false,
-                        ImageName = await item.CreateFileAsync(_webHost.WebRootPath, "assets", "images", "blog"),
+                        ImageName = Image.FileName,
+                        PublicId = Image.PublicId
                     });
                 }
+            }
+            if (blogDto.Video is not null)
+            {
+                var uploadVideo = await _azureFileService.AddFileAsync(blogDto.Video, _containerName);
+
+                blog.VideoName = uploadVideo.FileName;
+                blog.VideoUrl = uploadVideo.Url;
             }
 
             _repository.Create(blog);
@@ -184,13 +208,19 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             if (blogDto.MainPhoto is not null)
             {
                 if (!blogDto.MainPhoto.FileValidateType("image"))
-                {
-                    throw new Exception("This File is invalid");
-                }
+                    throw new Exception("File type is invalid");
+
                 if (!blogDto.MainPhoto.FileValidateSize(3, FileSize.MB))
-                {
-                    throw new Exception("This File is invalid");
-                }
+                    throw new Exception("File size is invalid");
+            }
+
+            if (blogDto.Video is not null)
+            {
+                if (!blogDto.Video.FileValidateType("video/"))
+                    throw new Exception("File type is invalid");
+
+                if (!blogDto.Video.FileValidateSize(100, FileSize.MB))
+                    throw new Exception("File size is invalid");
             }
 
             if (blogDto.Additional is not null)
@@ -198,32 +228,22 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
                 for (int i = 0; i < blogDto.Additional.Count; i++)
                 {
                     if (!blogDto.Additional[i].FileValidateType("image"))
-                    {
                         throw new Exception($"File {blogDto.Additional[i]} is invalid");
-                    }
+
                     if (!blogDto.Additional[i].FileValidateSize(3, FileSize.MB))
-                    {
                         throw new Exception($"File {blogDto.Additional[i]} is invalid");
-                    }
                 }
             }
 
 
             Blog blog = await _repository.GetByIdAsync(id, includes: [nameof(Blog.BlogImages), nameof(Blog.BlogTags)]);
-            if (blog is null)
-                throw new Exception("This entity not found");
+            if (blog is null) throw new Exception("Entity not found");
 
             bool resultCategory = await _categoryRepository.AnyAsync(c => c.Id == blogDto.CategoryId);
-            if (!resultCategory)
-            {
-                throw new Exception("This Category does not exists");
-            }
+            if (!resultCategory) throw new Exception("Category not found");
 
             var tags = await _tagRepository.GetAllAsync([t => blogDto.TagIds.Contains(t.Id)]);
-            if (tags.Count != blogDto.TagIds.Count)
-            {
-                throw new Exception("This Tag does not exists");
-            }
+            if (tags.Count != blogDto.TagIds.Count) throw new Exception("This Tag does not exists");
 
             if (!await _employerRepository.AnyAsync(e => e.Id == blogDto.EmployerUserId))
                 throw new Exception("This employer not found");
@@ -231,19 +251,32 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
 
             if (blogDto.MainPhoto is not null)
             {
-
                 BlogImage? bImage = blog.BlogImages.FirstOrDefault(bi => bi.IsPrimary == true);
                 if (bImage is not null)
                 {
-                    bImage.ImageName.DeleteFile(_webHost.WebRootPath, "assets", "images", "blog");
+                    await _fileService.DeleteImageAsync(bImage.PublicId);
                     blog.BlogImages.Remove(bImage);
                 }
+
+                var uploadImage = await _fileService.AddImageAsync(blogDto.MainPhoto);
                 blog.BlogImages.Add(new BlogImage
                 {
+                    PublicId = uploadImage.PublicId,
                     IsPrimary = true,
-                    ImageName = await blogDto.MainPhoto.CreateFileAsync(_webHost.WebRootPath, "assets", "images", "blog"),
+                    ImageName = uploadImage.FileName,
+                    SecureUrl = uploadImage.SecureUrl,
                 });
-                await _repository.SaveChangesAsync();
+            }
+
+            if (blogDto.Video is not null)
+            {
+                var uploadVideo = await _azureFileService.AddFileAsync(blogDto.Video, _containerName);
+
+                if (blog.VideoName is not null && !string.IsNullOrEmpty(blog.VideoName))
+                    await _azureFileService.DeleteFileAsync(blog.VideoName, _containerName);
+
+                blog.VideoName = uploadVideo.FileName;
+                blog.VideoUrl = uploadVideo.Url;
             }
 
             if (blogDto.RemoveImageNames is not null && blogDto.RemoveImageNames.Count > 0)
@@ -251,25 +284,37 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
                 var toRemove = blog.BlogImages.Where(bi => !bi.IsPrimary && blogDto.RemoveImageNames.Contains(bi.ImageName)).ToList();
                 foreach (var bImage in toRemove)
                 {
-                    bImage.ImageName.DeleteFile(_webHost.WebRootPath, "assets", "images", "blog");
+                    await _fileService.DeleteImageAsync(bImage.PublicId);
                     blog.BlogImages.Remove(bImage);
                 }
-                await _repository.SaveChangesAsync();
+            }
+
+            if (blogDto.RemoveVideoName is not null)
+            {
+                if (blogDto.RemoveVideoName == blog.VideoName)
+                {
+                    await _azureFileService.DeleteFileAsync(blogDto.RemoveVideoName, _containerName);
+
+                    blog.VideoName = null;
+                    blog.VideoUrl = null;
+                }
             }
 
             if (blogDto.Additional is not null && blogDto.Additional.Count > 0)
             {
                 foreach (var addImage in blogDto.Additional)
                 {
+                    var uploadImage = await _fileService.AddImageAsync(addImage);
                     blog.BlogImages.Add(
                         new BlogImage
                         {
-                            IsPrimary = false,
-                            ImageName = await addImage.CreateFileAsync(_webHost.WebRootPath, "assets", "images", "blog"),
+                            SecureUrl = uploadImage.SecureUrl,
+                            PublicId = uploadImage.PublicId,
+                            ImageName = uploadImage.FileName,
+                            IsPrimary = false
                         }
                     );
                 }
-                await _repository.SaveChangesAsync();
             }
             _repository.Update(_mapper.Map(blogDto, blog));
             await _repository.SaveChangesAsync();
@@ -277,13 +322,16 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
         public async Task DeleteAsync(long id)
         {
             Blog blog = await _repository.GetByIdAsync(id, includes: nameof(Blog.BlogImages));
-            if (blog is null)
-                throw new Exception("This entity not found");
+            if (blog is null) throw new Exception("Entity not found");
 
             foreach (BlogImage bImage in blog.BlogImages)
             {
-                bImage.ImageName.DeleteFile(_webHost.WebRootPath, "assets", "images", "blog");
+                await _fileService.DeleteImageAsync(bImage.PublicId);
             }
+
+            if (blog.VideoName is not null && !string.IsNullOrEmpty(blog.VideoName))
+                await _azureFileService.DeleteFileAsync(blog.VideoName, _containerName);
+
             _repository.Delete(blog);
             await _repository.SaveChangesAsync();
         }

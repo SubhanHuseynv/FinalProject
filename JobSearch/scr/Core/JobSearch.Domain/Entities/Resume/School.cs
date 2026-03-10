@@ -9,6 +9,8 @@ namespace JobSearch.Domain.Entities.Resume
 {
     public class School:BaseNameable
     {
+        public string SecureUrl { get; set; }
+        public string PublicId {  get; set; }
         public string Image { get; set; }
         //relations
         public ICollection<Education> Educations { get; set; }

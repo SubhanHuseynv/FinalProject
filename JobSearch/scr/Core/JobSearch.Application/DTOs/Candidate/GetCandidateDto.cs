@@ -18,7 +18,7 @@ namespace JobSearch.Application.DTOs.Candidate
         string Headline,
         string CityName,
         string CountryName,
-        string Profile,
+        string SecureUrl,
         int Age,
         string Gender,
         int MinExpectedSalary,

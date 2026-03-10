@@ -9,5 +9,6 @@ namespace JobSearch.Application.Interfaces.Services
         Task<GetCandidateProfileDto> GetProfileAsync(long id);
         Task UpdateProfileAsync(long id, PutCandidateProfileDto userDto);
         Task UploadImageAsync(long id, UploadImageDto imageDto);
+        Task DeleteImageAsync(long id, string ImageName);
     }
 }

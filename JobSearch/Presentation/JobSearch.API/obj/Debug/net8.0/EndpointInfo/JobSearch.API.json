@@ -605,6 +605,10 @@
                       "format": "int64"
                     }
                   },
+                  "Video": {
+                    "type": "string",
+                    "format": "binary"
+                  },
                   "MainPhoto": {
                     "type": "string",
                     "format": "binary"
@@ -636,6 +640,9 @@
                   "style": "form"
                 },
                 "GetTags": {
+                  "style": "form"
+                },
+                "Video": {
                   "style": "form"
                 },
                 "MainPhoto": {
@@ -721,6 +728,10 @@
                       "format": "int64"
                     }
                   },
+                  "Video": {
+                    "type": "string",
+                    "format": "binary"
+                  },
                   "MainPhoto": {
                     "type": "string",
                     "format": "binary"
@@ -731,6 +742,9 @@
                       "type": "string",
                       "format": "binary"
                     }
+                  },
+                  "RemoveVideoName": {
+                    "type": "string"
                   },
                   "RemoveImageNames": {
                     "type": "array",
@@ -760,10 +774,16 @@
                 "TagIds": {
                   "style": "form"
                 },
+                "Video": {
+                  "style": "form"
+                },
                 "MainPhoto": {
                   "style": "form"
                 },
                 "Additional": {
+                  "style": "form"
+                },
+                "RemoveVideoName": {
                   "style": "form"
                 },
                 "RemoveImageNames": {
@@ -1029,6 +1049,36 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Candidate/profile/{id}/deleteImage": {
+      "delete": {
+        "tags": [
+          "Candidate"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "ImageName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -2009,6 +2059,36 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Employer/profile/{id}/deleteImage": {
+      "delete": {
+        "tags": [
+          "Employer"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "ImageName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -3154,10 +3234,6 @@
                   "Name": {
                     "type": "string"
                   },
-                  "Profile": {
-                    "type": "string",
-                    "format": "binary"
-                  },
                   "Bio": {
                     "type": "string"
                   },
@@ -3180,9 +3256,6 @@
               },
               "encoding": {
                 "Name": {
-                  "style": "form"
-                },
-                "Profile": {
                   "style": "form"
                 },
                 "Bio": {

@@ -9,7 +9,10 @@ namespace JobSearch.Domain.Entities
 {
     public class AppUser:IdentityUser
     {
-        public string? Profile { get; set; } = "avatar2.png";
+        public string PublicId { get; set; } = "avatar2_ezokxr";
+        public string Profile { get; set; } = "avatar2.png";
+        public string SecureUrl { get; set; } = "https://res.cloudinary.com/dbdrhqqkr/image/upload/v1772914662/avatar2_ezokxr.png";
+        //Bunu yoxlayarsan beleki, burada nullable oldugda ve ya olmadigda uygun deyeri gosterirmi ?
         public string? Bio { get; set; }
         public List<string>? Links { get; set; }
         public string Name { get; set; }

@@ -5,6 +5,13 @@ import { API_BASE } from '../api/config';
 // Backend BlogSort: 0 = Newest (yeni əvvəl), 1 = Oldest (köhnə əvvəl)
 const SORT_NEWEST_FIRST = 0;
 
+const getBlogImageUrl = (blog, fallback) => {
+  const url = blog?.imageSecureUrl ?? blog?.image;
+  if (!url) return fallback || '/images/blog/blog_img_11.jpg';
+  if (String(url).startsWith('http')) return url;
+  return `${API_BASE}/assets/images/blog/${url}`;
+};
+
 const BlogV1 = () => {
   const [searchParams] = useSearchParams();
   const [authState, setAuthState] = useState(isAuthenticated());
@@ -250,7 +257,7 @@ const BlogV1 = () => {
                         <figure className="post-img blog-listing-image m0 rounded-3 overflow-hidden">
                           <Link to={`/blog/${blog.id}`} className="w-100 d-flex justify-content-center">
                             <img 
-                              src={blog.image ? `${API_BASE}/assets/images/blog/${blog.image}` : "/images/blog/blog_img_11.jpg"} 
+                              src={getBlogImageUrl(blog, '/images/blog/blog_img_11.jpg')} 
                               alt={blog.name || 'Blog'} 
                               className="lazy-img blog-image tran4s" 
                               onError={(e) => { e.target.src = "/images/blog/blog_img_11.jpg"; }} 
@@ -346,7 +353,7 @@ const BlogV1 = () => {
                         <div className="news-block d-flex align-items-center pt-20 pb-20 border-top" key={blog.id} style={{ borderColor: 'rgba(16, 185, 129, 0.15)' }}>
                           <div className="rounded-3 overflow-hidden flex-shrink-0 blog-sidebar-thumb">
                             <img 
-                              src={blog.image ? `${API_BASE}/assets/images/blog/${blog.image}` : "/images/blog/blog_img_15.jpg"} 
+                              src={getBlogImageUrl(blog, '/images/blog/blog_img_15.jpg')} 
                               alt={blog.name || 'Blog'} 
                               className="lazy-img blog-image w-100 h-100" 
                             />

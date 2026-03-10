@@ -13,9 +13,10 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
         string Name,
         string CreatedBy,
         DateTime CreatedAt,
-        string? MainImage,
         string? Link,
-        ICollection<string> Images,
+        string VideoUrl,
+        string VideoName,
+        ICollection<GetBlogImageDto> Images,
         string MainContent,
         ICollection<GetTagInBlog> GetTags,
         GetCategoryInBlogDto? GetCategory

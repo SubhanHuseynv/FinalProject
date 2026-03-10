@@ -6,8 +6,10 @@ using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
 using JobSearch.Persistence.Contexts;
+using JobSearch.Persistence.Utilities.Enums;
 using JobSearch.Persistence.Utilities.Extensions;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,16 +22,16 @@ namespace JobSearch.Persistence.Implementations.Services
     {
         private readonly ICategoryRepository _repository;
         private readonly IMapper _mapper;
-        private readonly IWebHostEnvironment _env;
+        private readonly ICloudinaryFileService _fileService;
 
         public CategoryService(
             ICategoryRepository repository,
             IMapper mapper,
-            IWebHostEnvironment env)
+            ICloudinaryFileService fileService) 
         {
             _repository = repository;
             _mapper = mapper;
-           _env = env;
+            _fileService = fileService;
         }
 
         public async Task<IReadOnlyList<GetCategoryItemDto>> GetAllAsync(int page, int take)
@@ -68,17 +70,17 @@ namespace JobSearch.Persistence.Implementations.Services
 
 
             bool resultName=await _repository.AnyAsync(c=>c.Name==categoryDto.Name);
-            if (resultName)
-            {
-                throw new Exception("This entity name already exists");
-            }
+            if (resultName) throw new Exception("This entity name already exists");
 
+            var uploadImage = await _fileService.AddImageAsync(categoryDto.Image);
             Category category = new Category()
             {
-                Name = categoryDto.Name,
-                Image =await categoryDto.Image.CreateFileAsync(_env.WebRootPath,"assets","images","jobCategories")
+                PublicId = uploadImage.PublicId,
+                SecureUrl  = uploadImage.SecureUrl,
+                Image = uploadImage.FileName
             };
 
+            category = _mapper.Map(categoryDto, category);
             _repository.Create(category);
             await _repository.SaveChangesAsync();
         }
@@ -89,27 +91,28 @@ namespace JobSearch.Persistence.Implementations.Services
             if (categoryDto.Image is not null)
             {
                 if (!categoryDto.Image.FileValidateType("image/"))
-                    throw new Exception("This file type is not true");
+                    throw new Exception("File type is not true");
 
-                if (!categoryDto.Image.FileValidateSize(3, Utilities.Enums.FileSize.MB))
-                    throw new Exception("This file size is not true");
+                if (!categoryDto.Image.FileValidateSize(3,FileSize.MB))
+                    throw new Exception("File size is not true");
             }
 
             Category existed=await _repository.GetByIdAsync(id, nameof(Category.Jobs));
-            if (existed == null)
-            {
-                throw new Exception("This entity does not exists");
-            }
+            if (existed == null) throw new Exception("This entity does not exists");
 
             bool resultName = await _repository.AnyAsync(c => c.Name == categoryDto.Name && c.Id != id);
-            if (resultName)
-            {
-                throw new Exception("This entity already exists");
-            }
+            if (resultName) throw new Exception("This entity already exists");
+
             if(categoryDto.Image is not null)
             {
-                existed.Image.DeleteFile(_env.WebRootPath, "assets", "images", "jobCategories");
-                existed.Image =await categoryDto.Image.CreateFileAsync(_env.WebRootPath, "assets", "images", "jobCategories");
+                var uploadImage = await _fileService.AddImageAsync(categoryDto.Image);
+
+                if(existed.PublicId is not null && !string.IsNullOrEmpty(existed.PublicId))
+                    await _fileService.DeleteImageAsync(existed.PublicId);
+
+                existed.Image = uploadImage.FileName;
+                existed.SecureUrl = uploadImage.SecureUrl;
+                existed.PublicId = uploadImage.PublicId;
             }
 
           _repository.Update(_mapper.Map(categoryDto, existed));
@@ -119,11 +122,10 @@ namespace JobSearch.Persistence.Implementations.Services
         public async Task DeleteAsync(long id)
         {
             Category existed= await _repository.GetByIdAsync(id);
-            if(existed is null)
-            {
-                throw new Exception("Entity does not found");
-            }
-            existed.Image.DeleteFile(_env.WebRootPath, "assets", "images", "jobCategories");
+            if(existed is null) throw new Exception("Entity does not found");
+
+            if (existed.PublicId is not null && !string.IsNullOrEmpty(existed.PublicId))
+                await _fileService.DeleteImageAsync(existed.PublicId);
 
             _repository.Delete(existed);
            await _repository.SaveChangesAsync();

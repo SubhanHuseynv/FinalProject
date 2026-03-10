@@ -4,8 +4,9 @@ import { authFetch } from '../api/api';
 import { getProfileIdsFromToken, getUserRole, isAuthenticated } from '../api/authService';
 
 
+import { getProfileImageUrl } from '../utils/mediaUrls';
+
 const BASE_URL = "http://localhost:5183";
-const EMPLOYER_IMAGE_BASE = `${BASE_URL}/assets/images/profile/`;
 
 const JobGridV3 = () => {
 
@@ -658,11 +659,7 @@ const JobGridV3 = () => {
                               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                                 <Link to={`/jobs/${job.id}`} className="logo me-2">
                                   <img
-                                    src={
-                                      job.employerProfile
-                                        ? `${EMPLOYER_IMAGE_BASE}${job.employerProfile}`
-                                        : 'images/logo/media_22.png'
-                                    }
+                                    src={getProfileImageUrl(job.employerProfile, '/images/logo/media_22.png')}
                                     alt={job.employerName || 'Employer'}
                                     className="m-auto rounded-circle"
                                     style={{ width: '44px', height: '44px', objectFit: 'cover', borderRadius: '50%' }}

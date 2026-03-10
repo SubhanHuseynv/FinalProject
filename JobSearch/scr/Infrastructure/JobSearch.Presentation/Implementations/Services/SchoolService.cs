@@ -6,11 +6,6 @@ using JobSearch.Domain.Entities.Resume;
 using JobSearch.Persistence.Utilities.Enums;
 using JobSearch.Persistence.Utilities.Extensions;
 using Microsoft.AspNetCore.Hosting;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JobSearch.Persistence.Implementations.Services
 {
@@ -18,15 +13,15 @@ namespace JobSearch.Persistence.Implementations.Services
     {
         private readonly ISchoolRepository _repository;
         private readonly IMapper _mapper;
-        private readonly IWebHostEnvironment _env;
+        private readonly ICloudinaryFileService _fileService;
 
         public SchoolService(ISchoolRepository repository,
             IMapper mapper,
-            IWebHostEnvironment env)
+            ICloudinaryFileService fileService)
         {
             _repository = repository;
             _mapper = mapper;
-            _env = env;
+            _fileService = fileService;
         }
         public async Task<IReadOnlyList<GetSchoolItemDto>> GetAllAsync(int page,int take)
         {
@@ -52,11 +47,14 @@ namespace JobSearch.Persistence.Implementations.Services
             }
 
             bool result = await _repository.AnyAsync(s=>s.Name==schoolDto.Name);
-            if (result)
-                throw new Exception("This name already exists");
+            if (result) throw new Exception("This name already exists");
+
+            var uploadImage = await _fileService.AddImageAsync(schoolDto.ImageFile);
             School school = new()
             {
-                Image =await schoolDto.ImageFile.CreateFileAsync(_env.WebRootPath, "assets", "images", "school")
+                Image = uploadImage.FileName,
+                SecureUrl = uploadImage.SecureUrl,
+                PublicId = uploadImage.PublicId
             };
             _mapper.Map(schoolDto, school);
             _repository.Create(school);
@@ -76,19 +74,19 @@ namespace JobSearch.Persistence.Implementations.Services
                 }
             }
             bool result =await _repository.AnyAsync(s=>s.Name== schoolDto.Name && s.Id != id);
-            if (result)
-            {
-                throw new Exception("This name already exists");
-            }
+            if (result) throw new Exception("This name already exists");
 
             School school=await _repository.GetByIdAsync(id);
-            if (school is null)
-                throw new Exception("This entity not found");
+            if (school is null) throw new Exception("This entity not found");
 
             if(schoolDto.ImageFile is not null)
             {
-                school.Image.DeleteFile(_env.WebRootPath, "assets", "images", "school");
-                school.Image = await schoolDto.ImageFile.CreateFileAsync(_env.WebRootPath, "assets", "images", "school");
+                var uploadImage = await _fileService.AddImageAsync(schoolDto.ImageFile);
+
+                await _fileService.DeleteImageAsync(school.PublicId);
+                school.Image = uploadImage.FileName;
+                school.SecureUrl = uploadImage.SecureUrl;
+                school.PublicId = uploadImage.PublicId;
             }
 
             _mapper.Map(schoolDto, school);
@@ -101,7 +99,7 @@ namespace JobSearch.Persistence.Implementations.Services
             School school= await _repository.GetByIdAsync(id);
             if (school is null) throw new Exception("This entity not found");
 
-            school.Image.DeleteFile(_env.WebRootPath, "assets", "images", "school");
+            await _fileService.DeleteImageAsync(school.PublicId);
             _repository.Delete(school);
             await _repository.SaveChangesAsync();
         }

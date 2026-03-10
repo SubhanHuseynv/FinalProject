@@ -12,7 +12,6 @@ namespace JobSearch.Application.DTOs.UserProfile
     public record PutUserProfileDto
    (
     string? Name,
-    IFormFile? Profile,
     string? Bio,
     IEnumerable<string>? Links,
 

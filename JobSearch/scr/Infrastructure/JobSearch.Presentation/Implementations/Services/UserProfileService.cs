@@ -20,20 +20,20 @@ namespace JobSearch.Persistence.Implementations.Services
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly IMapper _mapper;
-        private readonly IWebHostEnvironment _env;
+        private readonly ICloudinaryFileService _fileService;
         private readonly ICandidateRepository _candidateRepository;
         private readonly IEmployerRepository _employerRepository;
 
         public UserProfileService(
             UserManager<AppUser> userManager,
             IMapper mapper,
-            IWebHostEnvironment env,
+            ICloudinaryFileService fileService,
             ICandidateRepository candidateRepository,
             IEmployerRepository employerRepository)
         {
             _userManager = userManager;
             _mapper = mapper;
-            _env = env;
+            _fileService = fileService;
             _candidateRepository = candidateRepository;
             _employerRepository = employerRepository;
         }
@@ -49,26 +49,14 @@ namespace JobSearch.Persistence.Implementations.Services
 
         public async Task PutUserAsync(string id,PutUserProfileDto userDto)
         {
-            if (userDto.Profile is not null)
-            {
-                if (!userDto.Profile.FileValidateType("image/"))
-                {
-                    throw new Exception("File type is invalid");
-                }
-                if (!userDto.Profile.FileValidateSize(3, FileSize.MB))
-                {
-                    throw new Exception("File size is invalid");
-                }
-            }
-
             AppUser user = await _userManager.Users.FirstOrDefaultAsync(u => u.Id == id);
-            if (user is null)
-                throw new Exception("User not found");
+            if (user is null) throw new Exception("User not found");
 
             if (!string.IsNullOrWhiteSpace(userDto.Username))
             {
                 if (string.IsNullOrWhiteSpace(userDto.OldPassword))
                     throw new Exception("Password is required to change username");
+
                 if (!await _userManager.CheckPasswordAsync(user, userDto.OldPassword))
                     throw new Exception("Invalid password");
 
@@ -98,15 +86,6 @@ namespace JobSearch.Persistence.Implementations.Services
                 }
             }
 
-            if (userDto.Profile is not null)
-            {
-                if (user.Profile != "avatar2.png" && !string.IsNullOrEmpty(user.Profile))
-                {
-                    user.Profile.DeleteFile(_env.WebRootPath, "assets", "images", "profile");
-                }
-                user.Profile = await userDto.Profile.CreateFileAsync(_env.WebRootPath, "assets", "images", "profile");
-            }
-
             await _userManager.UpdateAsync(user);
         }
 
@@ -131,9 +110,10 @@ namespace JobSearch.Persistence.Implementations.Services
                 _candidateRepository.Delete(user.Candidate);
                 await _candidateRepository.SaveChangesAsync();
             }
+            if (user.Profile != "avatar2.png")
+                await _fileService.DeleteImageAsync(user.PublicId);
+
             await _userManager.DeleteAsync(user);
-
-
         }
     }
 }

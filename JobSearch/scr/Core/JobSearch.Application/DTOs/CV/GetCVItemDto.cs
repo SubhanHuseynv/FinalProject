@@ -8,7 +8,8 @@ namespace JobSearch.Application.DTOs.CV
 {
     public record GetCVItemDto
     (
-        string CVs,
+        string Url,
+        string FileName,
         bool IsPrimary
         );
 }

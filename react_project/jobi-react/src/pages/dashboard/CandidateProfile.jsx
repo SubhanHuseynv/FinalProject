@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getProfileIdsFromToken } from '../../api/authService';
 import { API_BASE } from '../../api/config';
 import { authFetch } from '../../api/api';
+import { getProfileImageUrl } from '../../utils/mediaUrls';
 import { extractApiErrorMessage, parseApiValidationErrors } from '../../api/errorUtils';
 
 const mapProfileError = (msg) => {
@@ -22,6 +23,7 @@ const CandidateProfile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [deletingPhoto, setDeletingPhoto] = useState(false);
   const [error, setError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
@@ -298,6 +300,38 @@ const CandidateProfile = () => {
     }
   };
 
+  const handleDeletePhoto = async () => {
+    const imageName = profileData.imageName ?? profileData.profile;
+    if (!imageName || imageName === 'avatar2.png') return;
+    if (!window.confirm('Remove profile photo? Default avatar will be used.')) return;
+
+    setDeletingPhoto(true);
+    setError(null);
+    try {
+      const { candidateId } = getProfileIdsFromToken();
+      if (!candidateId) {
+        setError('Candidate profile claim not found.');
+        return;
+      }
+
+      const res = await authFetch(`/Candidate/profile/${candidateId}/deleteImage?ImageName=${encodeURIComponent(imageName)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const errText = await res.text();
+        setError(mapProfileError(extractApiErrorMessage(errText, 'Failed to remove photo.', res.status)));
+        setTimeout(() => scrollToError('#candidate-profile-error'), 50);
+        return;
+      }
+      setSuccess(true);
+      await fetchProfile();
+      setTimeout(() => setSuccess(false), 3000);
+    } catch (err) {
+      setError(err?.message === 'Session expired' ? 'Session expired. Please log in again.' : `Network error: ${err.message}`);
+      setTimeout(() => scrollToError('#candidate-profile-error'), 50);
+    } finally {
+      setDeletingPhoto(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -488,9 +522,9 @@ const CandidateProfile = () => {
             <div className="card border-0 shadow-sm h-100">
               <div className="card-body p-4 text-center">
                 <div className="position-relative d-inline-block mb-3">
-                  {profileData.profile ? (
+                  {(profileData.secureUrl ?? profileData.profile) ? (
                     <img 
-                      src={`${API_BASE}/assets/images/profile/${profileData.profile}`}
+                      src={getProfileImageUrl(profileData.secureUrl ?? profileData.profile)}
                       alt="Profile"
                       style={{
                         width: '120px',
@@ -510,7 +544,7 @@ const CandidateProfile = () => {
                     height: '120px',
                     borderRadius: '50%',
                     background: 'linear-gradient(135deg, #00bf58 0%, #00a34d 100%)',
-                    display: profileData.profile ? 'none' : 'flex',
+                    display: (profileData.secureUrl ?? profileData.profile) ? 'none' : 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: '#fff',
@@ -563,24 +597,43 @@ const CandidateProfile = () => {
                     {profileData.cityName}, {profileData.countryName}
                   </p>
                 )}
-                <button
-                  type="button"
-                  onClick={handlePhotoClick}
-                  disabled={uploadingPhoto}
-                  className="btn btn-outline-success btn-sm mb-3"
-                >
-                  {uploadingPhoto ? (
-                    <>
-                      <span className="spinner-border spinner-border-sm me-1"></span>
-                      Uploading...
-                    </>
-                  ) : (
-                    <>
-                      <i className="bi bi-upload me-1"></i>
-                      Change Photo
-                    </>
+                <div className="d-flex justify-content-center gap-2 mb-3">
+                  <button
+                    type="button"
+                    onClick={handlePhotoClick}
+                    disabled={uploadingPhoto}
+                    className="btn btn-outline-success btn-sm"
+                  >
+                    {uploadingPhoto ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-1"></span>
+                        Uploading...
+                      </>
+                    ) : (
+                      <>
+                        <i className="bi bi-upload me-1"></i>
+                        Change Photo
+                      </>
+                    )}
+                  </button>
+                  {(profileData.secureUrl ?? profileData.profile) && (profileData.imageName ?? profileData.profile) !== 'avatar2.png' && (
+                    <button
+                      type="button"
+                      onClick={handleDeletePhoto}
+                      disabled={deletingPhoto}
+                      className="btn btn-outline-danger btn-sm"
+                    >
+                      {deletingPhoto ? (
+                        <span className="spinner-border spinner-border-sm"></span>
+                      ) : (
+                        <>
+                          <i className="bi bi-trash me-1"></i>
+                          Remove Photo
+                        </>
+                      )}
+                    </button>
                   )}
-                </button>
+                </div>
                 <div className="form-check form-switch d-flex justify-content-center align-items-center gap-2">
                   <input 
                     className="form-check-input" 

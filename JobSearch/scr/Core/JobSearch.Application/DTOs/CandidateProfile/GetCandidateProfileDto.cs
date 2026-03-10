@@ -4,7 +4,9 @@ namespace JobSearch.Application.DTOs.CandidateProfile
     (
         string Name,
         string Surname,
-        string Profile,
+        string PublicId,
+        string SecureUrl,
+        string ImageName,
         string Bio,
         IEnumerable<string> Links,
         bool IsBlocked,

@@ -17,13 +17,16 @@ namespace JobSearch.Persistence.Configurations
                 .Property(c => c.Name)
                 .IsRequired()
                 .HasColumnType("varchar(100)");
-
             builder
                 .HasIndex(c => c.Name)
                 .IsUnique();
-
             builder.Property(c => c.Image)
                 .HasColumnType("nvarchar(200)");
+            builder.Property(c => c.SecureUrl)
+                .IsRequired();
+            builder.Property(c => c.PublicId)
+                .IsRequired();
+
         }
     }
 }

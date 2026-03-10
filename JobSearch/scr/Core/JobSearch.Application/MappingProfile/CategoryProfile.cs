@@ -16,12 +16,13 @@ namespace JobSearch.Application.MappingProfile
         {
             CreateMap<Category, GetCategoryItemDto>()
                 .ForCtorParam(nameof(GetCategoryItemDto.JobCount), opt => opt.MapFrom(c => c.Jobs.Count));
-
             CreateMap<Category, GetCategoryDto>()
                 .ForCtorParam(nameof(GetCategoryDto.GetJobs), opt => opt.MapFrom(c => c.Jobs));
-
+            CreateMap<PostCategoryDto, Category>();
             CreateMap<PutCategoryDto, Category>()
-                .ForMember(nameof(Category.Image),opt=>opt.Ignore());
+                .ForMember(nameof(Category.Image),opt=>opt.Ignore())
+                .ForMember(nameof(Category.SecureUrl), opt => opt.Ignore())
+                .ForMember(nameof(Category.PublicId), opt => opt.Ignore());
         }
     }
 }

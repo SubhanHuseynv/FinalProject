@@ -11,7 +11,7 @@ namespace JobSearch.Application.DTOs.Employer
     public record GetEmployerItemDto
     (
        long id,
-        string Profile,
+        string SecureUrl,
         string Name,
         string CityName,
         string CountryName,

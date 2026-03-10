@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { authFetch } from '../../api/api';
 import { getProfileIdsFromToken } from '../../api/authService';
 import { API_BASE } from '../../api/config';
+import { getProfileImageUrl } from '../../utils/mediaUrls';
 
 const SavedJobs = () => {
   const [savedJobs, setSavedJobs] = useState([]);
@@ -40,11 +41,7 @@ const SavedJobs = () => {
     return city || country || 'Not specified';
   };
 
-  const getEmployerImageUrl = (profile) => {
-    if (!profile) return '/images/logo/media_22.png';
-    if (profile.startsWith('http')) return profile;
-    return `${API_BASE}/assets/images/profile/${profile}`;
-  };
+  const getEmployerImageUrl = (profile) => getProfileImageUrl(profile, '/images/logo/media_22.png');
 
   const fetchSavedJobs = useCallback(async () => {
     if (!candidateId) {
@@ -134,7 +131,7 @@ const SavedJobs = () => {
                   <div className="col-lg-4">
                     <div className="d-flex align-items-center">
                       <img
-                        src={getEmployerImageUrl(job.employerProfile)}
+                        src={getEmployerImageUrl(job.employerProfileUrl ?? job.employerProfile)}
                         alt={job.employerName || 'Employer'}
                         onError={(e) => { e.currentTarget.src = '/images/logo/media_22.png'; }}
                         style={{

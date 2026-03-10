@@ -27,8 +27,12 @@ const MyBlogs = () => {
     tagIds: [],
     mainPhoto: null,
     additional: [],
+    video: null,
     existingMainImage: null,
     existingAdditional: [],
+    existingVideoUrl: null,
+    existingVideoName: null,
+    removeVideo: false,
     additionalToRemove: [],
     additionalNew: [],
   });
@@ -40,7 +44,7 @@ const MyBlogs = () => {
     const m = (msg || '').toLowerCase();
     if (m.includes('tag')) return 'Please select at least one valid tag.';
     if (m.includes('category') || m.includes('blog category')) return 'Please select a valid category.';
-    if (m.includes('file') && m.includes('invalid')) return 'Invalid image file. Please use JPG, PNG or similar.';
+    if (m.includes('file') && m.includes('invalid')) return 'Invalid image or video file.';
     if (m.includes('bigger') || m.includes('size')) return 'Image file is too large. Maximum 3MB allowed.';
     if (m.includes('employer')) return 'Employer not found. Please log in again.';
     return msg;
@@ -121,8 +125,12 @@ const MyBlogs = () => {
       tagIds: [],
       mainPhoto: null,
       additional: [],
+      video: null,
       existingMainImage: null,
       existingAdditional: [],
+      existingVideoUrl: null,
+      existingVideoName: null,
+      removeVideo: false,
       additionalToRemove: [],
       additionalNew: [],
     });
@@ -147,8 +155,12 @@ const MyBlogs = () => {
       const res = await authFetch(`/Blogs/${blog.id}`, {}, { logoutOnAuthFailure: false });
       if (res.ok) {
         const full = await res.json();
-        const mainImg = full.mainImage || full.MainImage;
         const addImgs = full.images || full.Images || [];
+        const primaryImg = Array.isArray(addImgs) ? addImgs.find((i) => i?.isPrimary ?? i?.IsPrimary) : null;
+        const mainImgDisplay = primaryImg ? (primaryImg.secureUrl ?? primaryImg.SecureUrl ?? primaryImg.imageName ?? primaryImg.ImageName) : (full.mainImage ?? full.MainImage ?? null);
+        const addImgsData = Array.isArray(addImgs)
+          ? addImgs.filter((i) => !(i?.isPrimary ?? i?.IsPrimary)).map((i) => (typeof i === 'object' ? { imageName: i.imageName ?? i.ImageName, secureUrl: i.secureUrl ?? i.SecureUrl } : { imageName: i, secureUrl: null }))
+          : [];
         setBlogForm({
           name: full.name || '',
           link: full.link || full.Link || '',
@@ -157,8 +169,12 @@ const MyBlogs = () => {
           tagIds: full.getTags?.map((t) => t.id) || [],
           mainPhoto: null,
           additional: [],
-          existingMainImage: mainImg || null,
-          existingAdditional: Array.isArray(addImgs) ? addImgs : [],
+          video: null,
+          existingMainImage: mainImgDisplay || null,
+          existingAdditional: addImgsData,
+          existingVideoUrl: full.videoUrl ?? full.VideoUrl ?? null,
+          existingVideoName: full.videoName ?? full.VideoName ?? null,
+          removeVideo: false,
           additionalToRemove: [],
           additionalNew: [],
         });
@@ -171,8 +187,12 @@ const MyBlogs = () => {
           tagIds: [],
           mainPhoto: null,
           additional: [],
+          video: null,
           existingMainImage: null,
           existingAdditional: [],
+          existingVideoUrl: null,
+          existingVideoName: null,
+          removeVideo: false,
           additionalToRemove: [],
           additionalNew: [],
         });
@@ -186,8 +206,12 @@ const MyBlogs = () => {
         tagIds: [],
         mainPhoto: null,
         additional: [],
+        video: null,
         existingMainImage: null,
         existingAdditional: [],
+        existingVideoUrl: null,
+        existingVideoName: null,
+        removeVideo: false,
         additionalToRemove: [],
         additionalNew: [],
       });
@@ -286,6 +310,7 @@ const MyBlogs = () => {
       form.append('EmployerUserId', employerId);
       blogForm.tagIds.forEach((id) => form.append('GetTags', id));
       form.append('MainPhoto', blogForm.mainPhoto);
+      if (blogForm.video) form.append('Video', blogForm.video);
       (blogForm.additional || []).forEach((f) => form.append('Additional', f));
 
       const res = await authFetch('/Blogs', {
@@ -359,6 +384,8 @@ const MyBlogs = () => {
       form.append('EmployerUserId', employerId);
       blogForm.tagIds.forEach((id) => form.append('TagIds', id));
       if (blogForm.mainPhoto) form.append('MainPhoto', blogForm.mainPhoto);
+      if (blogForm.video) form.append('Video', blogForm.video);
+      if (blogForm.removeVideo && blogForm.existingVideoName) form.append('RemoveVideoName', blogForm.existingVideoName);
       (blogForm.additionalToRemove || []).forEach((name) => form.append('RemoveImageNames', name));
       (blogForm.additionalNew || []).forEach((f) => form.append('Additional', f));
 
@@ -465,7 +492,7 @@ const MyBlogs = () => {
             <div key={blog.id} className="col-md-6 col-lg-4">
               <div className="card border-0 shadow-sm h-100">
                 <img
-                  src={imageUrl(blog.image)}
+                  src={imageUrl(blog.imageSecureUrl ?? blog.image)}
                   className="card-img-top"
                   alt={blog.name}
                   style={{ height: '180px', objectFit: 'cover' }}
@@ -613,6 +640,16 @@ const MyBlogs = () => {
                       onChange={(e) => setBlogForm((p) => ({ ...p, additional: Array.from(e.target.files || []) }))}
                     />
                   </div>
+                  <div className="mb-3">
+                    <label className="form-label fw-500">Video (optional)</label>
+                    <input
+                      type="file"
+                      className="form-control"
+                      accept="video/*"
+                      onChange={(e) => setBlogForm((p) => ({ ...p, video: e.target.files?.[0] || null }))}
+                    />
+                    <small className="text-muted">MP4, WebM, etc. Max 100MB.</small>
+                  </div>
                 </div>
                 <div className="modal-footer">
                   <button type="button" className="btn btn-secondary" onClick={closeAddModal}>
@@ -735,12 +772,55 @@ const MyBlogs = () => {
                       <small className="text-muted">Click Change to replace the main photo.</small>
                     </div>
                   </div>
+                  <div className="mb-4">
+                    <label className="form-label fw-600">Video</label>
+                    <div className="d-flex flex-wrap align-items-start gap-3">
+                      {blogForm.removeVideo ? (
+                        <div className="d-flex align-items-center gap-2 p-3 border rounded-2 bg-light">
+                          <span className="text-muted">Video will be removed.</span>
+                          <button type="button" className="btn btn-sm btn-outline-success" onClick={() => setBlogForm((p) => ({ ...p, removeVideo: false }))}>
+                            Undo
+                          </button>
+                        </div>
+                      ) : (blogForm.existingVideoUrl || blogForm.video) ? (
+                        <div className="d-flex flex-column gap-2">
+                          <div className="rounded-2 overflow-hidden border" style={{ maxWidth: '280px' }}>
+                            <video controls style={{ width: '100%', maxHeight: '160px' }} src={blogForm.video ? URL.createObjectURL(blogForm.video) : (blogForm.existingVideoUrl || '')}>
+                              Your browser does not support the video tag.
+                            </video>
+                          </div>
+                          <div className="d-flex gap-2">
+                            <label className="btn btn-sm btn-outline-success mb-0">
+                              <i className="bi bi-arrow-repeat me-1"></i> Replace
+                              <input type="file" accept="video/*" className="d-none" onChange={(e) => setBlogForm((p) => ({ ...p, video: e.target.files?.[0] || null }))} />
+                            </label>
+                            {blogForm.existingVideoUrl && !blogForm.video && (
+                              <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setBlogForm((p) => ({ ...p, removeVideo: true }))}>
+                                Remove video
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="d-flex flex-column gap-2">
+                          <label className="d-flex align-items-center justify-content-center rounded-2 border-2 p-3" style={{ width: '200px', cursor: 'pointer', border: '2px dashed #0d6efd', color: '#0d6efd' }}>
+                            <input type="file" accept="video/*" className="d-none" onChange={(e) => setBlogForm((p) => ({ ...p, video: e.target.files?.[0] || null }))} />
+                            <i className="bi bi-camera-video me-2"></i> Add video
+                          </label>
+                          <small className="text-muted">MP4, WebM. Max 100MB.</small>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                   <div className="mb-3">
                     <label className="form-label fw-600">Additional Photos</label>
                     <div className="d-flex flex-wrap gap-2 mb-2">
-                      {(blogForm.existingAdditional || []).filter((n) => !(blogForm.additionalToRemove || []).includes(n)).map((imgName) => (
+                      {(blogForm.existingAdditional || []).filter((item) => !(blogForm.additionalToRemove || []).includes(typeof item === 'object' ? item?.imageName : item)).map((item) => {
+                        const imgName = typeof item === 'object' ? (item?.imageName ?? item?.secureUrl) : item;
+                        const src = typeof item === 'object' ? (item?.secureUrl ?? item?.imageName) : item;
+                        return (
                         <div key={imgName} className="position-relative rounded-2 overflow-hidden border" style={{ width: '80px', height: '80px' }}>
-                          <img src={imageUrl(imgName)} alt="" className="w-100 h-100" style={{ objectFit: 'cover' }} />
+                          <img src={imageUrl(src)} alt="" className="w-100 h-100" style={{ objectFit: 'cover' }} />
                           <button
                             type="button"
                             className="position-absolute top-0 end-0 btn btn-sm btn-danger rounded-0"
@@ -751,10 +831,13 @@ const MyBlogs = () => {
                             <i className="bi bi-x-lg"></i>
                           </button>
                         </div>
-                      ))}
-                      {(blogForm.additionalToRemove || []).map((imgName) => (
+                      );})}
+                      {(blogForm.additionalToRemove || []).map((imgName) => {
+                        const item = (blogForm.existingAdditional || []).find((i) => (typeof i === 'object' ? i?.imageName : i) === imgName);
+                        const src = typeof item === 'object' ? (item?.secureUrl ?? item?.imageName) : imgName;
+                        return (
                         <div key={`rem-${imgName}`} className="position-relative rounded-2 overflow-hidden border border-danger opacity-50" style={{ width: '80px', height: '80px' }}>
-                          <img src={imageUrl(imgName)} alt="" className="w-100 h-100" style={{ objectFit: 'cover', filter: 'grayscale(1)' }} />
+                          <img src={imageUrl(src)} alt="" className="w-100 h-100" style={{ objectFit: 'cover', filter: 'grayscale(1)' }} />
                           <button
                             type="button"
                             className="position-absolute top-0 end-0 btn btn-sm btn-outline-success rounded-0"
@@ -766,7 +849,7 @@ const MyBlogs = () => {
                           </button>
                           <div className="position-absolute bottom-0 start-0 end-0 bg-danger text-white text-center small py-1">Removing</div>
                         </div>
-                      ))}
+                      );})}
                       {(blogForm.additionalNew || []).map((file, idx) => (
                         <div key={`new-${idx}`} className="position-relative rounded-2 overflow-hidden border border-success" style={{ width: '80px', height: '80px' }}>
                           <img src={URL.createObjectURL(file)} alt="" className="w-100 h-100" style={{ objectFit: 'cover' }} />

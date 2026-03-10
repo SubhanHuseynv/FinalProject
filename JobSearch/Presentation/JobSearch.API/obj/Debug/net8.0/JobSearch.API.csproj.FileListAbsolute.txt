@@ -168,3 +168,8 @@ C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\obj\Debug
 C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\obj\Debug\net8.0\JobSearch.API.pdb
 C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\obj\Debug\net8.0\JobSearch.API.genruntimeconfig.cache
 C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\obj\Debug\net8.0\ref\JobSearch.API.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\Azure.Storage.Blobs.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\Azure.Storage.Common.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\CloudinaryDotNet.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\Newtonsoft.Json.dll
+C:\Users\TTS\Desktop\FinalProject\JobSearch\Presentation\JobSearch.API\bin\Debug\net8.0\System.IO.Hashing.dll

@@ -669,11 +669,11 @@ const CandidateResume = () => {
 
             <div className="border rounded p-3 mb-3 d-flex justify-content-between align-items-center">
               <span className="text-truncate me-3">
-                {primaryCv?.cvs || 'No CV uploaded yet'}
+                {primaryCv?.fileName ?? primaryCv?.cvs ?? 'No CV uploaded yet'}
               </span>
-              {primaryCv?.cvs && (
+              {(primaryCv?.url ?? primaryCv?.cvs) && (
                 <a
-                  href={`${API_BASE}/assets/cvs/${primaryCv.cvs}`}
+                  href={String(primaryCv.url ?? '').startsWith('http') ? primaryCv.url : `${API_BASE}/assets/cvs/${primaryCv.cvs}`}
                   target="_blank"
                   rel="noreferrer"
                   className="btn btn-sm btn-outline-success"
@@ -700,18 +700,21 @@ const CandidateResume = () => {
               <p className="text-muted mb-0">No CV uploaded yet.</p>
             ) : (
               <div className="d-flex flex-column gap-2">
-                {resume.getCV.map((cv) => (
+                {resume.getCV.map((cv) => {
+                  const cvHref = String(cv.url ?? '').startsWith('http') ? cv.url : `${API_BASE}/assets/cvs/${cv.cvs}`;
+                  const cvLabel = cv.fileName ?? cv.cvs ?? 'CV';
+                  return (
                   <div
                     key={cv.id}
                     className="border rounded p-2 d-flex align-items-center justify-content-between gap-2"
                   >
                     <div className="d-flex align-items-center gap-2 text-break">
-                      <span>{cv.cvs}</span>
+                      <span>{cvLabel}</span>
                       {cv.isPrimary && <span className="badge bg-success">Primary</span>}
                     </div>
                     <div className="d-flex align-items-center gap-2">
                       <a
-                        href={`${API_BASE}/assets/cvs/${cv.cvs}`}
+                        href={cvHref}
                         target="_blank"
                         rel="noreferrer"
                         className="btn btn-sm btn-outline-success"
@@ -736,7 +739,8 @@ const CandidateResume = () => {
                       </button>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

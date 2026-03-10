@@ -11,7 +11,9 @@ namespace JobSearch.Application.DTOs.EmployerProfile
     public record GetEmployerProfileDto
     (
         string Name,
-        string Profile,
+        string PublicId,
+        string SecureUrl,
+        string ImageName,
         string Bio,
         IEnumerable<string> Links,
         bool IsBlocked,

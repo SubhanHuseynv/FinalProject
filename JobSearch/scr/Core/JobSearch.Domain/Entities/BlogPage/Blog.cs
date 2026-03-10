@@ -8,6 +8,8 @@ namespace JobSearch.Domain.Entities.BlogPage
     {
         public string MainContent { get; set; }
         public string Link { get; set; }
+        public string? VideoUrl { get; set; }
+        public string? VideoName { get; set; }
         //relations
         public Category Category { get; set; }
         public long CategoryId { get; set; }

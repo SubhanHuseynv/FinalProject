@@ -12,7 +12,7 @@ namespace JobSearch.Application.Validators.CvValidators
     {
         public PostCVDtoValidator()
         {
-            RuleFor(c => c.CVs).NotEmpty().Must(e=>e.ContentType.Contains("pdf"));
+            RuleFor(c => c.CVs).NotEmpty();
             RuleFor(c => c.ResumeId).NotEmpty().GreaterThan(0);
         }
     }

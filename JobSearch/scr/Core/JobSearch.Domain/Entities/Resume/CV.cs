@@ -9,8 +9,10 @@ namespace JobSearch.Domain.Entities.Resume
 {
     public class CV:BaseAccountable
     {
-        public string CVs { get; set; }
+        public string FileName { get; set; }
+        public string BlobName { get; set; }
         public bool IsPrimary { get; set; }
+        public string Url { get; set; }
 
         //relations
         public long ResumeId { get; set; }

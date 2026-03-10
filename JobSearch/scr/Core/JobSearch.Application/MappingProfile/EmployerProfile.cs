@@ -14,7 +14,7 @@ namespace JobSearch.Application.MappingProfile
         public EmployerProfile()
         {
             CreateMap<EmployerUser, GetEmployerItemDto>()
-                .ForCtorParam(nameof(GetEmployerItemDto.Profile),opt=>opt.MapFrom(e=>e.AppUser.Profile))
+                .ForCtorParam(nameof(GetEmployerItemDto.SecureUrl),opt=>opt.MapFrom(e=>e.AppUser.SecureUrl))
                 .ForCtorParam(nameof(GetEmployerItemDto.Name),opt=>opt.MapFrom(e=>e.AppUser.Name))
                 .ForCtorParam(nameof(GetEmployerItemDto.CityName), opt => opt.MapFrom(e => e.City.Name))
                 .ForCtorParam(nameof(GetEmployerItemDto.CountryName), opt => opt.MapFrom(e => e.City.Country.Name))
@@ -22,7 +22,7 @@ namespace JobSearch.Application.MappingProfile
 
             CreateMap<EmployerUser, GetEmployerDto>()
                 .ForCtorParam(nameof(GetEmployerDto.Name), opt => opt.MapFrom(e => e.AppUser.Name))
-                .ForCtorParam(nameof(GetEmployerDto.Profile), opt => opt.MapFrom(e => e.AppUser.Profile))
+                .ForCtorParam(nameof(GetEmployerDto.SecureUrl), opt => opt.MapFrom(e => e.AppUser.SecureUrl))
                 .ForCtorParam(nameof(GetEmployerDto.Email), opt => opt.MapFrom(e => e.AppUser.Email))
                 .ForCtorParam(nameof(GetEmployerDto.Links), opt => opt.MapFrom(e => e.AppUser.Links))
                 .ForCtorParam(nameof(GetEmployerDto.CityName), opt => opt.MapFrom(e => e.City.Name))

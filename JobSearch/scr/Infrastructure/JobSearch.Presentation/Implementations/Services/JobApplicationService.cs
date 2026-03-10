@@ -102,7 +102,7 @@ namespace JobSearch.Persistence.Implementations.Services
                     x.Job.Name,
                     x.Candidate.AppUser.Name,
                     x.Candidate.AppUser.Surname,
-                    x.Candidate.AppUser.Profile,
+                    x.Candidate.AppUser.SecureUrl,
                     x.Candidate.Headline,
                     x.Candidate.MinExpectedSalary,
                     x.Candidate.MaxExpectedSalary,

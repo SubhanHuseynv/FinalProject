@@ -16,7 +16,6 @@ namespace JobSearch.Application.Validators.CategoryValidators
                 .NotEmpty()
                 .MinimumLength(2)
                 .MaximumLength(100);
-
             RuleFor(c => c.Image)
                 .NotEmpty();
         }

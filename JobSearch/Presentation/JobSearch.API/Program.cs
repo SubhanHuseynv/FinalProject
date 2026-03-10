@@ -40,7 +40,7 @@ builder.Services.AddSwaggerGen(opt =>
 
 
 builder.Services
-     .AddApplicationServices()
+     .AddApplicationServices(builder.Configuration)
     .AddPersistenceServices(builder.Configuration)
     .AddInfrastructureServices(builder.Configuration);
 
@@ -80,7 +80,7 @@ using (var scope = app.Services.CreateAsyncScope())
     await app.UseDbContextInitializer(scope);
 }
 
-app.UseMiddleware<GlobalExceptionMiddleware>();
+//app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseHttpsRedirection();
 

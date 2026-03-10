@@ -9,7 +9,7 @@ namespace JobSearch.Application.DTOs.BlogPage.Blog
 {
     public record GetBlogItemDto(long Id,
         string Name,
-        string Image,
+        string ImageSecureUrl,
         string MainContent,
         string CreatedBy,
         GetCategoryInBlogDto GetCategory,

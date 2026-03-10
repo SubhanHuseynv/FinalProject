@@ -11,6 +11,8 @@ namespace JobSearch.Domain.Entities
     {
         public ICollection<Job> Jobs {  get; set; }
         public string Image { get; set; }
+        public string SecureUrl { get; set; }
+        public string PublicId { get; set; }
 
 
     }

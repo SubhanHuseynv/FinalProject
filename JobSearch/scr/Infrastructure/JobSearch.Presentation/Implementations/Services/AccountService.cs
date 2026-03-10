@@ -32,7 +32,7 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly IResumeRepository _resumeRepository;
         private readonly ITokenService _tokenService;
         private readonly IEmailService _emailService;
-        private readonly IWebHostEnvironment _env;
+        private readonly ICloudinaryFileService _fileService;
         private readonly IHttpContextAccessor _httpContext;
         private readonly IConfiguration _configuration;
         
@@ -49,7 +49,7 @@ namespace JobSearch.Persistence.Implementations.Services
             IResumeRepository resumeRepository,
             ITokenService tokenService,
             IEmailService emailService,
-            IWebHostEnvironment env,
+            ICloudinaryFileService fileService,
             IHttpContextAccessor httpContext,
             IConfiguration configuration
             )
@@ -62,7 +62,7 @@ namespace JobSearch.Persistence.Implementations.Services
             _resumeRepository = resumeRepository;
             _tokenService = tokenService;
             _emailService = emailService;
-            _env = env;
+            _fileService = fileService;
             _httpContext = httpContext;
             _configuration = configuration;
         }
@@ -100,7 +100,11 @@ namespace JobSearch.Persistence.Implementations.Services
 
             if (userDto.Profile is not null)
             {
-                user.Profile = await userDto.Profile.CreateFileAsync(_env.WebRootPath, "assets", "images", "profile");
+                var uploadImage = await _fileService.AddImageAsync(userDto.Profile);
+                user.Profile = uploadImage.FileName;
+                user.SecureUrl = uploadImage.SecureUrl;
+                user.PublicId = uploadImage.PublicId;
+
                 await _userManager.UpdateAsync(user);
             }
 
@@ -166,7 +170,11 @@ namespace JobSearch.Persistence.Implementations.Services
 
             if(userDto.Profile is not null)
             {
-                user.Profile = await userDto.Profile.CreateFileAsync(_env.WebRootPath, "assets", "images", "profile");
+                var uploadImage = await _fileService.AddImageAsync(userDto.Profile);
+                user.PublicId = uploadImage.PublicId;
+                user.SecureUrl = uploadImage.SecureUrl;
+                user.Profile =uploadImage.FileName;
+
                 await _userManager.UpdateAsync(user);
             }
 

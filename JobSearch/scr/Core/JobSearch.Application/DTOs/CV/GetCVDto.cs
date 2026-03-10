@@ -7,5 +7,7 @@ using System.Threading.Tasks;
 namespace JobSearch.Application.DTOs.CV
 {
     public record GetCVDto
-    (string CVs);
+    (
+        string Url
+    );
 }

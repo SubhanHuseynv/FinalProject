@@ -3,8 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { authFetch } from '../api/api';
 import { getProfileIdsFromToken, isAuthenticated } from '../api/authService';
 
+import { getProfileImageUrl } from '../utils/mediaUrls';
+
 const API_BASE = 'http://localhost:5183';
-const CANDIDATE_IMAGE_BASE = `${API_BASE}/assets/images/profile/`;
 
 // Backend CandidateSort: Newest=1, HighSalary=2, LowSalary=3
 const SORT_NEWEST = 1;
@@ -297,12 +298,7 @@ const CandidatesV1 = () => {
     return '';
   };
 
-  const getImageUrl = (profile) => {
-    if (profile) {
-      return profile.startsWith('http') ? profile : `${CANDIDATE_IMAGE_BASE}${profile}`;
-    }
-    return '/images/candidates/img_01.jpg';
-  };
+  const getCandidateImageUrl = (c) => getProfileImageUrl(c?.secureUrl ?? c?.profile ?? c?.profileUrl, '/images/candidates/img_01.jpg');
 
   const totalPages = Math.ceil(totalCandidates / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage + 1;
@@ -543,7 +539,7 @@ const CandidatesV1 = () => {
                             <div className="cadidate-avatar candidate-avatar-elegant position-relative d-block m-auto flex-shrink-0">
                               <Link to={`/candidates/${candidate.id}`} className="candidate-avatar-link d-inline-block">
                                 <img 
-                                  src={getImageUrl(candidate.profile)} 
+                                  src={getCandidateImageUrl(candidate)} 
                                   alt={`${candidate.name} ${candidate.surname}`} 
                                   className="candidate-avatar-img"
                                   onError={(e) => { e.target.src = '/images/candidates/img_01.jpg'; }}

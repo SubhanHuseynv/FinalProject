@@ -8,5 +8,6 @@ namespace JobSearch.Application.Interfaces.Services
         Task<GetEmployerProfileDto> GetProfileAsync(long id);
         Task UpdateProfileAsync(long id, PutEmployerProfileDto userDto);
         Task UploadImageAsync(long id, UploadImageDto imageDto);
+        Task DeleteImageAsync(long id, string ImageName);
     }
 }

@@ -20,7 +20,7 @@ namespace JobSearch.Persistence.Implementations.Services
         private readonly ICityRepository _cityRepository;
         private readonly ISkillRepository _skillRepository;
         private readonly UserManager<AppUser> _userManager;
-        private readonly IWebHostEnvironment _env;
+        private readonly ICloudinaryFileService _fileService;
 
         public CandidateProfileService(
             ICandidateRepository repository,
@@ -28,14 +28,14 @@ namespace JobSearch.Persistence.Implementations.Services
             ICityRepository cityRepository,
             ISkillRepository skillRepository,
             UserManager<AppUser> userManager,
-            IWebHostEnvironment env)
+            ICloudinaryFileService fileService)
         {
             _repository = repository;
             _mapper = mapper;
             _cityRepository = cityRepository;
             _skillRepository = skillRepository;
             _userManager = userManager;
-            _env = env;
+            _fileService = fileService;
         }
         public async Task<GetCandidateProfileDto> GetProfileAsync(long id)
         {
@@ -90,27 +90,44 @@ namespace JobSearch.Persistence.Implementations.Services
 
         public async Task UploadImageAsync(long id, UploadImageDto imageDto)
         {
-            if (imageDto.image is null)
-                throw new Exception("Image is required");
-
             if (!imageDto.image.FileValidateType("image/"))
                 throw new Exception("File type is invalid");
+
             if (!imageDto.image.FileValidateSize(3, FileSize.MB))
                 throw new Exception("File size is invalid");
 
+            if (imageDto.image is null) throw new Exception("Image is required");
+
             CandidateUser candidate = await _repository.GetByIdAsync(id, includes: [nameof(CandidateUser.AppUser)]);
-            if (candidate is null)
-                throw new Exception("User not found");
+            if (candidate is null) throw new Exception("User not found");
 
-            if (candidate.AppUser.Profile != "avatar2.png" && !string.IsNullOrWhiteSpace(candidate.AppUser.Profile))
-            {
-                candidate.AppUser.Profile.DeleteFile(_env.WebRootPath, "assets", "images", "profile");
-            }
+            if (candidate.AppUser.Profile != "avatar2.png" && !string.IsNullOrWhiteSpace(candidate.AppUser.PublicId) && candidate.AppUser.PublicId is not null)
+                await _fileService.DeleteImageAsync(candidate.AppUser.PublicId);
 
-            candidate.AppUser.Profile = await imageDto.image.CreateFileAsync(_env.WebRootPath, "assets", "images", "profile");
+            var uploadImage = await _fileService.AddImageAsync(imageDto.image);
+            candidate.AppUser.PublicId = uploadImage.PublicId;
+            candidate.AppUser.SecureUrl = uploadImage.SecureUrl;
+            candidate.AppUser.Profile = uploadImage.FileName;
 
             _repository.Update(candidate);
             await _repository.SaveChangesAsync();
+        }
+
+        public async Task DeleteImageAsync(long id, string ImageName)
+        {
+            CandidateUser user = await _repository.GetByIdAsync(id, includes: [nameof(CandidateUser.AppUser)]);
+            if (user is null) throw new Exception("User not found");
+
+            if (user.AppUser.Profile != "avatar2.png" && user.AppUser.Profile == ImageName)
+            {
+                await _fileService.DeleteImageAsync(user.AppUser.PublicId);
+                user.AppUser.PublicId = "avatar2_ezokxr";
+                user.AppUser.Profile = "avatar2.png";
+                user.AppUser.SecureUrl = "https://res.cloudinary.com/dbdrhqqkr/image/upload/v1772914662/avatar2_ezokxr.png";
+
+                _repository.Update(user);
+                await _repository.SaveChangesAsync();
+            }
         }
 
     }

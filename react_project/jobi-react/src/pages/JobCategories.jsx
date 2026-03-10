@@ -1,7 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-
 const BASE_URL = "http://localhost:5183";
+
+const getCategoryImageUrl = (item) => {
+  const url = item?.secureUrl ?? item?.SecureUrl ?? item?.image;
+  if (!url) return null;
+  if (String(url).startsWith('http')) return url;
+  return `${BASE_URL}/assets/images/jobCategories/${url}`;
+};
 
 const getCategoryStyle = (name) => {
   const lowerName = name.toLowerCase();
@@ -171,9 +177,9 @@ const JobCategories = () => {
                             className="icon-wrap d-flex align-items-center justify-content-center rounded-circle m-auto mb-3 tran3s overflow-hidden"
                             style={{ width: '64px', height: '64px', backgroundColor: item.style.bg }}
                           >
-                            {item.image ? (
+                            {getCategoryImageUrl(item) ? (
                               <img
-                                src={`${BASE_URL}/assets/images/jobCategories/${item.image}`}
+                                src={getCategoryImageUrl(item)}
                                 alt={item.name}
                                 className="category-card-img"
                                 style={{
@@ -194,7 +200,7 @@ const JobCategories = () => {
                               style={{
                                 color: item.style.color,
                                 fontSize: '1.5rem',
-                                display: item.image ? 'none' : 'block',
+                                display: getCategoryImageUrl(item) ? 'none' : 'block',
                               }}
                             />
                           </div>

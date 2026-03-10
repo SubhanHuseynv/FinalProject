@@ -39,5 +39,12 @@ namespace JobSearch.API.Controllers
             await _service.UploadImageAsync(id, imageDto);
             return NoContent();
         }
+
+        [HttpDelete("{id}/deleteImage")]
+        public async Task<IActionResult> DeleteImage(long id,string ImageName)
+        {
+            await _service.DeleteImageAsync(id,ImageName);
+            return NoContent();
+        }
     }
 }

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace JobSearch.Application.DTOs.UserManager
 {
     public record GetUserDto(
-        string Profile,
+        string SecureUrl,
         string Name,
         string? Surname,
         string Email,

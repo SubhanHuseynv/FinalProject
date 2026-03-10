@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { isAuthenticated } from '../api/authService';
+import { getProfileImageUrl } from '../utils/mediaUrls';
 
 const API_BASE = 'http://localhost:5183';
-const EMPLOYER_IMAGE_BASE = `${API_BASE}/assets/images/profile/`;
 
 // Backend EmployerSort: Newest=1, JobCount=2
 const SORT_NEWEST = 1;
@@ -54,11 +54,7 @@ const CompanyV2 = () => {
     }
   };
 
-  const getImageUrl = (profile) => {
-    if (profile && profile.startsWith('http')) return profile;
-    if (profile) return `${EMPLOYER_IMAGE_BASE}${profile}`;
-    return '/images/logo/media_29.png';
-  };
+  const getEmployerImageUrl = (profile) => getProfileImageUrl(profile, '/images/logo/media_29.png');
 
   const formatLocation = (cityName, countryName) => {
     if (cityName && countryName) return `${cityName}, ${countryName}`;
@@ -306,7 +302,7 @@ const CompanyV2 = () => {
                     <div className="row">
                       {companies.map((company) => {
                         const id = company.id ?? company.Id;
-                        const profile = company.profile ?? company.Profile;
+                        const profile = company.secureUrl ?? company.profile ?? company.Profile;
                         const name = company.name ?? company.Name ?? 'Company';
                         const cityName = company.cityName ?? company.CityName;
                         const countryName = company.countryName ?? company.CountryName;
@@ -319,7 +315,7 @@ const CompanyV2 = () => {
                                 <div className="cadidate-avatar candidate-avatar-elegant position-relative d-block m-auto flex-shrink-0">
                                   <Link to={`/companies/${id}`} className="candidate-avatar-link d-inline-block">
                                     <img
-                                      src={getImageUrl(profile)}
+                                      src={getEmployerImageUrl(profile)}
                                       alt={name}
                                       className="candidate-avatar-img"
                                       onError={(e) => { e.target.src = '/images/logo/media_29.png'; }}

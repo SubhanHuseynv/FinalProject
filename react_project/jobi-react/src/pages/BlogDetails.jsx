@@ -164,19 +164,29 @@ const BlogDetails = () => {
                     <div className="blog-pubish-date" style={{ fontSize: '18px', color: '#6b7280' }}>{new Date(blog.createdAt).toDateString()} · By <span style={{ color: '#059669' }}>{blog.createdBy}</span></div>
                     <h2 className="blog-heading" style={{ fontSize: '28px', fontWeight: 700, color: '#111827', marginTop: '8px' }}>{blog.name}</h2>
                     {(() => {
-                      const mainImg = blog.mainImage || blog.MainImage;
-                      const additionalImgs = blog.images || blog.Images || [];
+                      const images = blog.images || blog.Images || [];
+                      const mainImgObj = images.find((i) => i.isPrimary) || images[0];
+                      const getImgSrc = (img) => {
+                        if (!img) return null;
+                        const url = typeof img === 'object' ? (img.secureUrl ?? img.SecureUrl ?? img.imageName ?? img.ImageName) : img;
+                        if (!url) return null;
+                        if (String(url).startsWith('http')) return url;
+                        return `${API_BASE}/assets/images/blog/${url}`;
+                      };
+                      const mainImg = getImgSrc(mainImgObj) || getImgSrc(blog.mainImage ?? blog.MainImage) || '/images/blog/blog_img_32.jpg';
+                      const additionalImgs = mainImgObj ? images.filter((i) => i !== mainImgObj) : images.slice(1);
+                      const videoUrl = blog.videoUrl ?? blog.VideoUrl;
                       return (
                         <>
                     <div className="blog-main-image img-meta mb-15 rounded-3 overflow-hidden d-flex justify-content-center">
-                      <img src={mainImg ? `${API_BASE}/assets/images/blog/${mainImg}` : "/images/blog/blog_img_32.jpg"} alt={blog.name || 'Blog'} className="lazy-img blog-image" onError={(e) => { e.target.src = '/images/blog/blog_img_32.jpg'; }} />
+                      <img src={mainImg} alt={blog.name || 'Blog'} className="lazy-img blog-image" onError={(e) => { e.target.src = '/images/blog/blog_img_32.jpg'; }} />
                     </div>
                     {additionalImgs.length > 0 && (
                       <div className="additional-images mb-4">
                         <h4 className="mb-3" style={{ fontSize: '1.1rem', fontWeight: 600, color: '#0f766e' }}>Additional images</h4>
                         <div className="blog-additional-image position-relative rounded-3 overflow-hidden d-flex justify-content-center">
                           <img
-                            src={`${API_BASE}/assets/images/blog/${additionalImgs[additionalImgIndex]}`}
+                            src={getImgSrc(additionalImgs[additionalImgIndex]) || '/images/blog/blog_img_32.jpg'}
                             alt={`${blog.name || 'Blog'} - ${additionalImgIndex + 1}`}
                             className="lazy-img blog-image"
                             onError={(e) => { e.target.src = '/images/blog/blog_img_32.jpg'; }}
@@ -207,6 +217,13 @@ const BlogDetails = () => {
                             </>
                           )}
                         </div>
+                      </div>
+                    )}
+                    {videoUrl && (
+                      <div className="blog-video mb-15 rounded-3 overflow-hidden" style={{ width: '100%', maxWidth: '560px', height: '315px', margin: '0 auto' }}>
+                        <video controls className="w-100 h-100" style={{ objectFit: 'contain' }} src={String(videoUrl).startsWith('http') ? videoUrl : `${API_BASE}/assets/videos/${videoUrl}`}>
+                          Your browser does not support the video tag.
+                        </video>
                       </div>
                     )}
                         </>
@@ -331,7 +348,11 @@ const BlogDetails = () => {
                       >
                         <div className="rounded-3 overflow-hidden flex-shrink-0" style={{ width: '80px', height: '80px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
                           <img
-                            src={item.image ? `${API_BASE}/assets/images/blog/${item.image}` : '/images/blog/blog_img_15.jpg'}
+                            src={(() => {
+                              const u = item.imageSecureUrl ?? item.image;
+                              if (!u) return '/images/blog/blog_img_15.jpg';
+                              return String(u).startsWith('http') ? u : `${API_BASE}/assets/images/blog/${u}`;
+                            })()}
                             alt={item.name || 'Blog'}
                             className="lazy-img w-100 h-100"
                             style={{ objectFit: 'cover', objectPosition: 'center' }}
