@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using JobSearch.Domain.Entities.BlogPage;
+using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,5 +25,6 @@ namespace JobSearch.Domain.Entities
         public string? RefreshToken { get; set; }
         public DateTime? RefreshTokenExpiredAt { get; set; }
 
+        public ICollection<Comment> Comments { get; set; }
     }
 }

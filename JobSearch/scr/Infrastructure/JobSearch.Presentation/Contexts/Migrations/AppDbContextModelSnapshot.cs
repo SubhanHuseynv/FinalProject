@@ -259,6 +259,52 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.ToTable("BlogCategories");
                 });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.Comment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("BlogId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("CommentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BlogId");
+
+                    b.HasIndex("CommentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Comments");
+                });
+
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.Tag", b =>
                 {
                     b.Property<long>("Id")
@@ -1113,6 +1159,31 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Navigation("Tag");
                 });
 
+            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.Comment", b =>
+                {
+                    b.HasOne("JobSearch.Domain.Entities.BlogPage.Blog", "Blog")
+                        .WithMany("Comments")
+                        .HasForeignKey("BlogId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JobSearch.Domain.Entities.BlogPage.Comment", "ReplyComment")
+                        .WithMany("Comments")
+                        .HasForeignKey("CommentId");
+
+                    b.HasOne("JobSearch.Domain.Entities.AppUser", "User")
+                        .WithMany("Comments")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Blog");
+
+                    b.Navigation("ReplyComment");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("JobSearch.Domain.Entities.CandidateJob", b =>
                 {
                     b.HasOne("JobSearch.Domain.Entities.CandidateUser", "Candidate")
@@ -1377,6 +1448,8 @@ namespace JobSearch.Persistence.Contexts.Migrations
                 {
                     b.Navigation("Candidate");
 
+                    b.Navigation("Comments");
+
                     b.Navigation("Employer");
                 });
 
@@ -1385,11 +1458,18 @@ namespace JobSearch.Persistence.Contexts.Migrations
                     b.Navigation("BlogImages");
 
                     b.Navigation("BlogTags");
+
+                    b.Navigation("Comments");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.Category", b =>
                 {
                     b.Navigation("Blogs");
+                });
+
+            modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.Comment", b =>
+                {
+                    b.Navigation("Comments");
                 });
 
             modelBuilder.Entity("JobSearch.Domain.Entities.BlogPage.Tag", b =>

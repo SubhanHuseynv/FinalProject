@@ -104,6 +104,14 @@ namespace JobSearch.Persistence.Implementations.Repository
             _dbset.Remove(entity);
         }
 
+        public void DeleteRange(IEnumerable<T> entities)
+        {
+            foreach(var entity in entities)
+            {
+                Delete(entity);
+            }
+        }
+
         public async Task SaveChangesAsync()
         {
             await _context.SaveChangesAsync();

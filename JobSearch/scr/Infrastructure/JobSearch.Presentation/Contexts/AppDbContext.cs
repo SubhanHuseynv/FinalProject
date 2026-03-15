@@ -1,32 +1,32 @@
 using JobSearch.Domain.Entities;
-using A = JobSearch.Domain.Entities.BlogPage;
 using JobSearch.Domain.Entities.common;
 using JobSearch.Persistence.Contexts.Common;
-using Microsoft.EntityFrameworkCore;
-using System.Reflection;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using System.Reflection;
+using System.Xml;
+using A = JobSearch.Domain.Entities.BlogPage;
 
 
 namespace JobSearch.Persistence.Contexts
 {
-    internal class AppDbContext:IdentityDbContext<AppUser>
+    internal class AppDbContext : IdentityDbContext<AppUser>
     {
-        public AppDbContext(DbContextOptions<AppDbContext> opt):base(opt){ }
+        public AppDbContext(DbContextOptions<AppDbContext> opt) : base(opt) { }
 
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-          var trackers=  ChangeTracker.Entries<BaseAccountable>();
-            foreach(var tracker in trackers)
+            var trackers = ChangeTracker.Entries<BaseAccountable>();
+            foreach (var tracker in trackers)
             {
                 switch (tracker.State)
                 {
-                     case EntityState.Added:
+                    case EntityState.Added:
                         tracker.Entity.CreatedAt = DateTime.UtcNow;
-                            break;
-                      case EntityState.Modified:
+                        break;
+                    case EntityState.Modified:
                         var result = tracker.OriginalValues.GetValue<bool>(nameof(Category.IsDeleted)) != tracker.CurrentValues.GetValue<bool>(nameof(Category.IsDeleted));
                         if (!result)
                             tracker.Entity.ModifiedAt = DateTime.UtcNow;
@@ -49,7 +49,7 @@ namespace JobSearch.Persistence.Contexts
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
             base.OnModelCreating(modelBuilder);
         }
-        
+
 
         public DbSet<Job> Jobs { get; set; }
         public DbSet<Category> Categories { get; set; }
@@ -68,6 +68,6 @@ namespace JobSearch.Persistence.Contexts
         public DbSet<CandidateSavedJob> CandidateSavedJobs { get; set; }
         public DbSet<EmployerCandidate> EmployerCandidates { get; set; }
 
-
+        public DbSet<A.Comment> Comments { get; set; }
     }
 }

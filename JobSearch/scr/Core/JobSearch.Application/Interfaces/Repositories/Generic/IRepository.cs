@@ -22,6 +22,7 @@ namespace JobSearch.Application.Interfaces.Repositories
         void Create(T entity);
         void Update(T entity);
         void Delete(T entity);
+        void DeleteRange(IEnumerable<T> entities);
         Task SaveChangesAsync();
         Task<bool> AnyAsync(Expression<Func<T, bool>> func);
 

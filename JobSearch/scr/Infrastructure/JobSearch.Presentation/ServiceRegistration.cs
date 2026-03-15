@@ -109,6 +109,9 @@ namespace JobSearch.Persistence
             services.AddScoped<IEmployerCandidateRepository, EmployerCandidateRepository>();
             services.AddScoped<ISavedCandidateService, SavedCandidateService>();
 
+            services.AddScoped<AA.ICommentRepository,A.CommentRepository>();
+            services.AddScoped<BB.ICommentService, B.CommentService>();
+
             return services;
         }
 
