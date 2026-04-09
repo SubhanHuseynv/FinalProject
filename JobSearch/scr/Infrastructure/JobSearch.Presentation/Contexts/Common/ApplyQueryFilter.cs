@@ -1,11 +1,7 @@
 ﻿using JobSearch.Domain.Entities;
+using A = JobSearch.Domain.Entities.BlogPage;
 using JobSearch.Domain.Entities.common;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace JobSearch.Persistence.Contexts.Common
 {
@@ -19,6 +15,7 @@ namespace JobSearch.Persistence.Contexts.Common
             builder.ApplyFilter<City>();
             builder.ApplyFilter<Country>();
             builder.ApplyFilterAppUser<AppUser>();
+            builder.ApplyFilter<A.Comment>();
 
         }
 

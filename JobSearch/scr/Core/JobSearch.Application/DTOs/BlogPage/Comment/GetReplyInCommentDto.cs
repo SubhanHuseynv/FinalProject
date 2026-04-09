@@ -14,6 +14,7 @@ namespace JobSearch.Application.DTOs.BlogPage.Comment
         string CreatedBy,
         string CreatedByName,
         string SecureUrl,
-        string Content
+        string Content,
+        int ReplyCount
         );
 }

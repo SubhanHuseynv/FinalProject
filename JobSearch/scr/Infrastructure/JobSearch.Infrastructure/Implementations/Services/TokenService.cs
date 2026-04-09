@@ -4,16 +4,13 @@ using JobSearch.Domain.Entities;
 using JobSearch.Domain.Enums;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace JobSearch.Infrastructure.Implementations.Services
-{ 
+{
     internal class TokenService : ITokenService
     {
         private readonly IConfiguration _configuration;
@@ -40,14 +37,13 @@ namespace JobSearch.Infrastructure.Implementations.Services
             if (roles.Contains(nameof(Roles.Candidate)))
             {
                 claims.Add(new Claim("CandidateId", user.Candidate.Id.ToString()));
-                    claims.Add(new Claim(ClaimTypes.Surname,user.Surname));
+                claims.Add(new Claim(ClaimTypes.Surname, user.Surname));
             }
 
-
-                foreach (string role in roles)
-                {
-                    claims.Add(new Claim(ClaimTypes.Role, role));
-                }
+            foreach (string role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
 
 
             JwtSecurityToken securityToken = new JwtSecurityToken(
@@ -63,7 +59,7 @@ namespace JobSearch.Infrastructure.Implementations.Services
 
                 );
 
-          
+
 
             return new TokenResponsesDto(
                 new JwtSecurityTokenHandler().WriteToken(securityToken), user.UserName,

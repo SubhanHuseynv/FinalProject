@@ -1,5 +1,4 @@
 using AutoMapper;
-using Azure.Core;
 using JobSearch.Application.DTOs.AppUser;
 using JobSearch.Application.DTOs.Email;
 using JobSearch.Application.DTOs.Password;
@@ -11,13 +10,10 @@ using JobSearch.Domain.Entities.Resume;
 using JobSearch.Domain.Enums;
 using JobSearch.Persistence.Utilities.Enums;
 using JobSearch.Persistence.Utilities.Extensions;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using System.Security.Claims;
 using System.Text;
 
 namespace JobSearch.Persistence.Implementations.Services
@@ -311,7 +307,7 @@ namespace JobSearch.Persistence.Implementations.Services
 
             user.LockoutEnd = null;
             TokenResponsesDto tokenResponses = await _createTokenResponse(user);
-
+            
             return tokenResponses;
         }
 

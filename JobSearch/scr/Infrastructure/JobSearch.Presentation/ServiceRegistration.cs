@@ -1,3 +1,5 @@
+using Hangfire;
+using Hangfire.Dashboard;
 using JobSearch.Application.Interfaces.Repositories;
 using JobSearch.Application.Interfaces.Services;
 using JobSearch.Domain.Entities;
@@ -10,7 +12,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using A =  JobSearch.Persistence.Implementations.Repositories.BlogPage;
+using A = JobSearch.Persistence.Implementations.Repositories.BlogPage;
 using AA = JobSearch.Application.Interfaces.Repositories.BlogPage;
 using B = JobSearch.Persistence.Implementations.Services.BlogPage;
 using BB = JobSearch.Application.Interfaces.Services.BlogPage;
@@ -20,10 +22,13 @@ namespace JobSearch.Persistence
 {
     public static class ServiceRegistration
     {
-        public static IServiceCollection AddPersistenceServices(this IServiceCollection services,IConfiguration config)
+        public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration config)
         {
-            services.AddDbContext<AppDbContext>(opt=>opt.UseSqlServer(config.GetConnectionString("default"),
-                x=>x.MigrationsAssembly("JobSearch.Persistence")));
+            services.AddDbContext<AppDbContext>(opt => opt.UseSqlServer(config.GetConnectionString("default"),
+                x => x.MigrationsAssembly("JobSearch.Persistence")));
+
+            services.AddHangfire(opt => opt.UseSqlServerStorage(config.GetConnectionString("default")));
+            services.AddHangfireServer();
 
             services.AddIdentity<AppUser, IdentityRole>(opt =>
             {
@@ -47,7 +52,7 @@ namespace JobSearch.Persistence
             services.AddScoped<ICategoryRepository, CategoryRepository>();
             services.AddScoped<ICategoryService, CategoryService>();
 
-            services.AddScoped<ISkillRepository,  SkillRepository>();
+            services.AddScoped<ISkillRepository, SkillRepository>();
             services.AddScoped<ISkillService, SkillService>();
 
             services.AddScoped<ICityRepository, CityRepository>();
@@ -105,19 +110,21 @@ namespace JobSearch.Persistence
             services.AddScoped<IJobApplicationService, JobApplicationService>();
             services.AddScoped<ICandidateSavedJobRepository, CandidateSavedJobRepository>();
             services.AddScoped<ISavedJobService, SavedJobService>();
-            
+
             services.AddScoped<IEmployerCandidateRepository, EmployerCandidateRepository>();
             services.AddScoped<ISavedCandidateService, SavedCandidateService>();
 
-            services.AddScoped<AA.ICommentRepository,A.CommentRepository>();
+            services.AddScoped<AA.ICommentRepository, A.CommentRepository>();
             services.AddScoped<BB.ICommentService, B.CommentService>();
+
+            services.AddScoped<IBackgroundCleanupService, BackgroundCleanupService>();
 
             return services;
         }
 
 
 
-        public static async Task<IApplicationBuilder> UseDbContextInitializer(this IApplicationBuilder app,IServiceScope scope)
+        public static async Task<IApplicationBuilder> UseDbContextInitializer(this IApplicationBuilder app, IServiceScope scope)
         {
             var initialize = scope.ServiceProvider.GetRequiredService<AppDbContextInitializer>();
             await initialize.InitializeDbContext();
@@ -125,7 +132,18 @@ namespace JobSearch.Persistence
             await initialize.InitializeAdmin();
 
             return app;
-        } 
+        }
+
+        public static IApplicationBuilder UseHangfire(this IApplicationBuilder app)
+        {
+            app.UseHangfireDashboard("/hangfire", new DashboardOptions
+            {
+                Authorization =new[] { new HangfireAdminAuthorization() }
+            });
+            RecurringJob.AddOrUpdate<IBackgroundCleanupService>("delete-job-execute", service => service.CleanupJob(), Cron.Minutely());
+
+            return app;
+        }
 
 
     }

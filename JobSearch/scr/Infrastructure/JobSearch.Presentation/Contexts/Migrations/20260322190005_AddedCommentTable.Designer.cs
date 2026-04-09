@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace JobSearch.Persistence.Contexts.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260314215500_AddedCommentTable")]
+    [Migration("20260322190005_AddedCommentTable")]
     partial class AddedCommentTable
     {
         /// <inheritdoc />

@@ -1,9 +1,12 @@
+using CloudinaryDotNet.Actions;
 using JobSearch.Application.DTOs.AppUser;
 using JobSearch.Application.DTOs.Email;
 using JobSearch.Application.DTOs.Password;
 using JobSearch.Application.DTOs.Token;
 using JobSearch.Application.Interfaces.Services;
+using JobSearch.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace JobSearch.API.Controllers
 {
@@ -35,13 +38,22 @@ namespace JobSearch.API.Controllers
         [HttpPost("Login")]
         public async Task<IActionResult> Login([FromForm] LoginDto userDto)
         {
-            return Ok(await _service.LoginAsync(userDto));
+            TokenResponsesDto responsesDto = await _service.LoginAsync(userDto);
+            Response.Cookies.Append("token", responsesDto.Token, new CookieOptions()
+            {
+                HttpOnly = true,
+                Secure = false,
+                SameSite = SameSiteMode.Lax,
+                Expires = responsesDto.Expires
+            });
+            return Ok(responsesDto);
         }
 
         [HttpPost("Logout")]
         public async Task<IActionResult> Logout(LogoutDto logout)
         {
             await _service.LogoutAsync(logout);
+            Response.Cookies.Delete("token");
             return NoContent();
         }
 

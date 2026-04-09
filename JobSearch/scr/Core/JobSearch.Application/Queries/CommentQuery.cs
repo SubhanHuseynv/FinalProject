@@ -8,6 +8,6 @@ namespace JobSearch.Application.Queries
 {
     public sealed record CommentQuery
     (
-        long BlogId = 0 
+        long BlogId = 0
         );
 }

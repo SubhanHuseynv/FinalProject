@@ -17,7 +17,7 @@ namespace JobSearch.Domain.Entities.BlogPage
         public string UserId { get; set; }
 
         public long? CommentId { get; set; }
-        public Comment ReplyComment { get; set; }
+        public Comment? ReplyComment { get; set; }
 
         public ICollection<Comment> Comments { get; set; }
     }

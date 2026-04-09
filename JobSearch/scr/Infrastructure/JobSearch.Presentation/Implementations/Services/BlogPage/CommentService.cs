@@ -30,17 +30,20 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
             _blogRepository = blogRepository;
             _mapper = mapper;
         }
-        public async Task<IReadOnlyList<GetCommentItemDto>> GetAllAsync(CommentQuery query)
+        public async Task<GetCommentsResponseDto> GetAllAsync(CommentQuery query)
         {
-            IReadOnlyList<Comment> comments = await _repository.GetAllAsync(filters: [c =>c.BlogId ==query.BlogId && c.CommentId == null], includes: [nameof(Comment.User), nameof(Comment.Comments)]);
-            return _mapper.Map<IReadOnlyList<GetCommentItemDto>>(comments);
+            IReadOnlyList<Comment> comments = await _repository.GetAllAsync(filters: [c =>c.BlogId ==query.BlogId], includes: [nameof(Comment.User), nameof(Comment.Comments)]);
+            return
+                new GetCommentsResponseDto(
+                    CommentCount: comments.Count(),
+                    Comments: _mapper.Map<IReadOnlyList<GetCommentItemDto>>(comments.Where(c => c.CommentId == null))
+                );
         }
 
         public async Task<GetCommentDto> GetByIdAsync(long id)
         {
             Comment comment = await _repository.GetByIdAsync(id, includes: [nameof(Comment.User), "Comments.User", "Comments.Comments", nameof(Comment.ReplyComment)]);
             if (comment is null) throw new Exception("Comment not found");
-
             return _mapper.Map<GetCommentDto>(comment);
         }
 
@@ -54,7 +57,7 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
 
             if (commentDto.CommentId is not null)
             {
-                bool commentResult = await _repository.AnyAsync(c => c.Id == commentDto.CommentId && c.CommentId == null);
+                bool commentResult = await _repository.AnyAsync(c => c.Id == commentDto.CommentId);
                 if (!commentResult) throw new Exception("Comment not found");
             }
             Comment comment = _mapper.Map<Comment>(commentDto);
@@ -78,14 +81,31 @@ namespace JobSearch.Persistence.Implementations.Services.BlogPage
 
         public async Task DeleteAsync(long id, string UserId, bool isAdmin)
         {
-            Comment comment = await _repository.GetByIdAsync(id, includes: ["Comments"]);
+            Comment comment = await _repository.GetByIdAsync(id);
             if (comment is null) throw new Exception("Comment not found");
 
             if (!isAdmin && comment.UserId != UserId)
                 throw new Exception("User is not accessable");
 
+            await _deleteRelatedComment(comment.Id);
             _repository.Delete(comment);
             await _repository.SaveChangesAsync();
+           
         }
+
+        private async Task _deleteRelatedComment(long commentId)
+        {
+           IEnumerable<Comment> comments =await _repository.GetAllAsync(filters: [c=>c.CommentId == commentId]);
+            if (comments.Any())
+            {
+                foreach (var comment in comments)
+                {
+                    await _deleteRelatedComment(comment.Id);
+                    _repository.Delete(comment);
+                }
+            }
+        }
+
+   
     }
 }

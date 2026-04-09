@@ -1,6 +1,6 @@
-using JobSearch.API.Middlewares;
+using Hangfire;
+using JobSearch.API.Extensions;
 using JobSearch.Application;
-using JobSearch.Application.Interfaces.Services;
 using JobSearch.Infrastructure;
 using JobSearch.Persistence;
 using Microsoft.OpenApi.Models;
@@ -45,9 +45,6 @@ builder.Services
     .AddInfrastructureServices(builder.Configuration);
 
 
-
-
-
 var allowedOrigins = builder.Configuration.GetSection("allowedOrigins").Get<string[]>()!;
 
 builder.Services.AddCors(options =>
@@ -55,9 +52,10 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowReact", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173") 
+            .WithOrigins("http://localhost:5173")
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
@@ -75,20 +73,23 @@ if (app.Environment.IsDevelopment())
 }
 
 
+
+
+
 using (var scope = app.Services.CreateAsyncScope())
 {
     await app.UseDbContextInitializer(scope);
 }
 
-//app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseGlobalExceptionHandler();
 
 app.UseHttpsRedirection();
 
-app.UseStaticFiles();
-
 app.UseCors("AllowReact");
 app.UseAuthentication();
-app.UseAuthorization();
+app.UseAuthorization(); 
+
+app.UseHangfire();
 
 app.MapControllers();
 

@@ -10,7 +10,7 @@ namespace JobSearch.Application.Interfaces.Services.BlogPage
 {
     public interface ICommentService
     {
-        Task<IReadOnlyList<GetCommentItemDto>> GetAllAsync(CommentQuery query);
+        Task<GetCommentsResponseDto> GetAllAsync(CommentQuery query);
         Task<GetCommentDto> GetByIdAsync(long id);
         Task CreateCommentAsync(PostCommentDto commentDto);
         Task PutAsync(long id, PutCommentDto commentDto, string UserId, bool isAdmin);
