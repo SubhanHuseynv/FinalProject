@@ -7,6 +7,16 @@ import { extractApiErrorMessage } from '../api/errorUtils';
 import { getProfileImageUrl } from '../utils/mediaUrls';
 
 const SORT_NEWEST_FIRST = 0;
+/** Hər parent comment üçün ilk göstərilən reply sayı; "Show more" ilə artır */
+const REPLIES_VISIBLE_STEP = 4;
+
+const getCommentVal = (obj, ...keys) => {
+  for (const k of keys) {
+    const v = obj?.[k];
+    if (v != null) return v;
+  }
+  return null;
+};
 
 const BlogDetails = () => {
   const { id } = useParams();
@@ -17,6 +27,8 @@ const BlogDetails = () => {
   const [loading, setLoading] = useState(true);
   const [additionalImgIndex, setAdditionalImgIndex] = useState(0);
   const [comments, setComments] = useState([]);
+  /** Backend GetCommentsResponseDto.CommentCount — bütün comment + reply (blog üzrə ümumi) */
+  const [blogCommentCount, setBlogCommentCount] = useState(0);
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [commentError, setCommentError] = useState('');
   const [newComment, setNewComment] = useState('');
@@ -26,6 +38,8 @@ const BlogDetails = () => {
   const [editingId, setEditingId] = useState(null);
   const [editContent, setEditContent] = useState('');
   const [expandedReplies, setExpandedReplies] = useState({});
+  /** parent comment id → bu thread-də göstərilən reply sayı (tam massiv expandedReplies-də) */
+  const [repliesVisibleCount, setRepliesVisibleCount] = useState({});
 
   useEffect(() => {
     const fetchData = async () => {
@@ -89,13 +103,27 @@ const BlogDetails = () => {
       const res = await fetch(`${API_BASE}/Comments?BlogId=${bid}`);
       if (res.ok) {
         const data = await res.json();
-        const list = Array.isArray(data) ? data : (data?.items ?? data?.Items ?? []);
-        setComments(Array.isArray(list) ? list : []);
+        let list = [];
+        let total = null;
+        if (Array.isArray(data)) {
+          list = data;
+        } else if (data && typeof data === 'object') {
+          list = data.comments ?? data.Comments ?? data.items ?? data.Items ?? [];
+          const rawCount = data.commentCount ?? data.CommentCount;
+          if (rawCount != null && Number.isFinite(Number(rawCount))) {
+            total = Number(rawCount);
+          }
+        }
+        const safeList = Array.isArray(list) ? list : [];
+        setComments(safeList);
+        setBlogCommentCount(total != null ? total : safeList.length);
       } else {
         setComments([]);
+        setBlogCommentCount(0);
       }
     } catch {
       setComments([]);
+      setBlogCommentCount(0);
       setCommentError('Failed to load comments.');
     } finally {
       setCommentsLoading(false);
@@ -120,6 +148,35 @@ const BlogDetails = () => {
     }
   };
 
+  /** Açıq thread-ləri sıfırlamadan GET /Comments/{id} ilə yenilə; reply-də parent avtomatik açıq qalır */
+  const refreshReplyThreads = async (prevExpanded, optionalParentCommentId = null) => {
+    const ids = new Set(Object.keys(prevExpanded));
+    if (optionalParentCommentId != null && optionalParentCommentId !== '') {
+      ids.add(String(optionalParentCommentId));
+    }
+    if (ids.size === 0) {
+      setExpandedReplies({});
+      return;
+    }
+    const next = {};
+    await Promise.all(
+      [...ids].map(async (cidKey) => {
+        const idForUrl = Number(cidKey);
+        if (!Number.isFinite(idForUrl)) return;
+        try {
+          const res = await fetch(`${API_BASE}/Comments/${idForUrl}`);
+          if (res.ok) {
+            const full = await res.json();
+            next[cidKey] = full.replies ?? full.Replies ?? [];
+          }
+        } catch {
+          /* silinmiş / xəta — branch atlanır */
+        }
+      })
+    );
+    setExpandedReplies(next);
+  };
+
   const postComment = async (content, commentId = null) => {
     const userId = getUserId();
     if (!userId) {
@@ -132,6 +189,7 @@ const BlogDetails = () => {
     }
     setSubmitting(true);
     setCommentError('');
+    const expandedSnapshot = { ...expandedReplies };
     try {
       const form = new FormData();
       form.append('Content', content.trim());
@@ -149,8 +207,8 @@ const BlogDetails = () => {
       setNewComment('');
       setReplyToId(null);
       setReplyContent('');
-      setExpandedReplies({});
       await fetchComments();
+      await refreshReplyThreads(expandedSnapshot, commentId ?? null);
     } catch (err) {
       setCommentError(err instanceof Error ? err.message : 'Failed to post comment.');
     } finally {
@@ -162,6 +220,7 @@ const BlogDetails = () => {
     if (!content?.trim()) return;
     setSubmitting(true);
     setCommentError('');
+    const expandedSnapshot = { ...expandedReplies };
     try {
       const res = await authFetch(`/Comments/${commentId}`, {
         method: 'PUT',
@@ -174,8 +233,8 @@ const BlogDetails = () => {
       }
       setEditingId(null);
       setEditContent('');
-      setExpandedReplies({});
       await fetchComments();
+      await refreshReplyThreads(expandedSnapshot, null);
     } catch (err) {
       setCommentError(err instanceof Error ? err.message : 'Failed to update comment.');
     } finally {
@@ -187,6 +246,7 @@ const BlogDetails = () => {
     if (!window.confirm('Delete this comment?')) return;
     setSubmitting(true);
     setCommentError('');
+    const expandedSnapshot = { ...expandedReplies };
     try {
       const res = await authFetch(`/Comments/${commentId}`, { method: 'DELETE' });
       if (!res.ok) {
@@ -194,12 +254,8 @@ const BlogDetails = () => {
         throw new Error(extractApiErrorMessage(errText, 'Failed to delete comment', res.status));
       }
       setEditingId(null);
-      setExpandedReplies((prev) => {
-        const next = { ...prev };
-        delete next[commentId];
-        return next;
-      });
       await fetchComments();
+      await refreshReplyThreads(expandedSnapshot, null);
     } catch (err) {
       setCommentError(err instanceof Error ? err.message : 'Failed to delete comment.');
     } finally {
@@ -207,23 +263,226 @@ const BlogDetails = () => {
     }
   };
 
-  const totalCommentCount = comments.reduce((acc, c) => {
-    const rc = c.replyCount ?? c.ReplyCount ?? 0;
-    return acc + 1 + rc;
-  }, 0);
-
   const formatDate = (d) => {
     if (!d) return '';
     const dt = typeof d === 'string' ? new Date(d) : d;
     return dt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
-  const getVal = (obj, ...keys) => {
-    for (const k of keys) {
-      const v = obj?.[k];
-      if (v != null) return v;
-    }
-    return null;
+  const getVal = (obj, ...keys) => getCommentVal(obj, ...keys);
+
+  /** Ana və daxili comment-lərə reply; nested “View replies” ilə eyni API */
+  const renderCommentThread = (item, depth = 0) => {
+    const cId = getVal(item, 'id', 'Id');
+    const cContent = getVal(item, 'content', 'Content');
+    const cCreatedAt = getVal(item, 'createdAt', 'CreatedAt');
+    const cCreatedByName = getVal(item, 'createdByName', 'CreatedByName');
+    const cCreatedBy = getVal(item, 'createdBy', 'CreatedBy');
+    const cUserId = getVal(item, 'userId', 'UserId');
+    const cSecureUrl = getVal(item, 'secureUrl', 'SecureUrl');
+    const replyCount = item.replyCount ?? item.ReplyCount ?? 0;
+    const hasReplies = replyCount > 0;
+    const replies = expandedReplies[cId] ?? null;
+    const isEditing = editingId === cId;
+    const canEditDelete = authState && (getUserId() === cUserId || isUserAdmin());
+    const isRoot = depth === 0;
+    const avatarSize = isRoot ? 50 : Math.max(34, 40 - depth * 2);
+    const defaultAvatar = isRoot ? '/images/blog/avatar_01.jpg' : '/images/blog/avatar_02.jpg';
+
+    return (
+      <div key={`${cId}-${depth}`} className={`comment d-flex ${isRoot ? 'mb-4' : 'mb-3'}`}>
+        <img
+          src={getProfileImageUrl(cSecureUrl, defaultAvatar)}
+          alt=""
+          className="lazy-img rounded-circle flex-shrink-0"
+          style={{ width: `${avatarSize}px`, height: `${avatarSize}px`, objectFit: 'cover' }}
+          onError={(e) => {
+            e.target.src = defaultAvatar;
+          }}
+        />
+        <div className="comment-text flex-grow-1 ms-2 ms-md-3" style={!isRoot ? { paddingLeft: '4px' } : undefined}>
+          <div className="name fw-500 tx-dark" style={{ fontSize: isRoot ? undefined : '14px' }}>
+            {cCreatedByName || cCreatedBy || 'Anonymous'}
+          </div>
+          {cCreatedBy && cCreatedByName && (
+            <div className="text-muted" style={{ fontSize: isRoot ? '12px' : '11px', marginTop: '2px' }}>
+              @{cCreatedBy}
+            </div>
+          )}
+          <div className="date" style={{ fontSize: isRoot ? '13px' : '12px', color: '#6b7280', marginTop: '4px' }}>
+            {formatDate(cCreatedAt)}
+          </div>
+          {isEditing ? (
+            <div className="mt-2">
+              <textarea
+                value={editContent}
+                onChange={(e) => setEditContent(e.target.value)}
+                rows={isRoot ? 3 : 2}
+                className="form-control mb-2"
+                style={{ borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.2)' }}
+                placeholder="Edit comment..."
+              />
+              <div className="d-flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-sm btn-success"
+                  onClick={() => updateComment(cId, editContent)}
+                  disabled={submitting || !editContent?.trim()}
+                >
+                  Save
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary"
+                  onClick={() => {
+                    setEditingId(null);
+                    setEditContent('');
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className={isRoot ? 'mb-2' : 'mb-1'} style={{ fontSize: isRoot ? '15px' : '14px' }}>
+                {cContent}
+              </p>
+              <div className="d-flex gap-3 align-items-center flex-wrap">
+                {authState && (
+                  <button
+                    type="button"
+                    className="reply-btn fw-500 tran3s border-0 bg-transparent p-0"
+                    style={{ color: '#059669', fontSize: isRoot ? '14px' : '13px' }}
+                    onClick={() => {
+                      setReplyToId(replyToId === cId ? null : cId);
+                      setReplyContent('');
+                    }}
+                  >
+                    Reply
+                  </button>
+                )}
+                {canEditDelete && (
+                  <>
+                    <button
+                      type="button"
+                      className="border-0 bg-transparent p-0"
+                      style={{ color: '#6b7280', fontSize: isRoot ? '14px' : '13px' }}
+                      onClick={() => {
+                        setEditingId(cId);
+                        setEditContent(cContent);
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="border-0 bg-transparent p-0"
+                      style={{ color: '#dc2626', fontSize: isRoot ? '14px' : '13px' }}
+                      onClick={() => deleteComment(cId)}
+                    >
+                      Delete
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+          {replyToId === cId && (
+            <div className="mt-3 ps-3 border-start" style={{ borderColor: 'rgba(16, 185, 129, 0.3)' }}>
+              <textarea
+                value={replyContent}
+                onChange={(e) => setReplyContent(e.target.value)}
+                rows={2}
+                className="form-control mb-2"
+                style={{ borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.2)' }}
+                placeholder="Write a reply..."
+              />
+              <div className="d-flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-sm btn-success"
+                  onClick={() => postComment(replyContent, cId)}
+                  disabled={submitting || !replyContent?.trim()}
+                >
+                  Reply
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary"
+                  onClick={() => {
+                    setReplyToId(null);
+                    setReplyContent('');
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+          {hasReplies && (
+            <div className="mt-3" style={{ marginLeft: isRoot ? '12px' : '8px' }}>
+              {replies === null ? (
+                <button type="button" className="btn btn-sm btn-outline-success" onClick={() => loadReplies(cId)}>
+                  View replies
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-secondary mb-2"
+                    onClick={() => {
+                      setExpandedReplies((prev) => {
+                        const next = { ...prev };
+                        delete next[cId];
+                        return next;
+                      });
+                      setRepliesVisibleCount((prev) => {
+                        const next = { ...prev };
+                        delete next[cId];
+                        return next;
+                      });
+                    }}
+                  >
+                    Hide replies
+                  </button>
+                  {(() => {
+                    const parentKey = String(cId);
+                    const totalLoaded = Array.isArray(replies) ? replies.length : 0;
+                    const visible =
+                      repliesVisibleCount[parentKey] != null
+                        ? Math.min(repliesVisibleCount[parentKey], totalLoaded)
+                        : Math.min(REPLIES_VISIBLE_STEP, totalLoaded);
+                    const slice = Array.isArray(replies) ? replies.slice(0, visible) : [];
+                    const canShowMore = totalLoaded > visible;
+                    return (
+                  <div className="border-start ps-3 mt-2" style={{ borderColor: 'rgba(16, 185, 129, 0.25)' }}>
+                    {slice.map((child) => renderCommentThread(child, depth + 1))}
+                    {canShowMore && (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-link text-success text-decoration-none p-0 mt-2 d-block"
+                        style={{ fontSize: '13px' }}
+                        onClick={() =>
+                          setRepliesVisibleCount((prev) => ({
+                            ...prev,
+                            [parentKey]: visible + REPLIES_VISIBLE_STEP,
+                          }))
+                        }
+                      >
+                        Show more
+                      </button>
+                    )}
+                  </div>
+                    );
+                  })()}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
   };
 
   if (loading) {
@@ -441,7 +700,7 @@ const BlogDetails = () => {
 
                   <div className="blog-comment-area">
                     <h3 className="blog-inner-title pb-15" style={{ fontSize: '1.25rem', fontWeight: 600, color: '#0f766e' }}>
-                      {totalCommentCount} Comment{totalCommentCount !== 1 ? 's' : ''}
+                      {blogCommentCount} Comment{blogCommentCount !== 1 ? 's' : ''}
                     </h3>
                     {commentError && (
                       <div className="alert alert-danger py-2 mb-3" style={{ fontSize: '14px' }} role="alert">
@@ -458,128 +717,7 @@ const BlogDetails = () => {
                     ) : comments.length === 0 ? (
                       <p className="text-muted mb-0" style={{ fontSize: '15px' }}>No comments yet. Be the first to comment!</p>
                     ) : (
-                      comments.map((c) => {
-                        const cId = getVal(c, 'id', 'Id');
-                        const cContent = getVal(c, 'content', 'Content');
-                        const cCreatedAt = getVal(c, 'createdAt', 'CreatedAt');
-                        const cCreatedByName = getVal(c, 'createdByName', 'CreatedByName');
-                        const cCreatedBy = getVal(c, 'createdBy', 'CreatedBy');
-                        const cUserId = getVal(c, 'userId', 'UserId');
-                        const cSecureUrl = getVal(c, 'secureUrl', 'SecureUrl');
-                        const replyCount = c.replyCount ?? c.ReplyCount ?? 0;
-                        const replies = expandedReplies[cId] ?? null;
-                        const isEditing = editingId === cId;
-                        const canEditDelete = authState && (getUserId() === cUserId || isUserAdmin());
-                        return (
-                          <div key={cId} className="comment d-flex mb-4">
-                            <img src={getProfileImageUrl(cSecureUrl, '/images/blog/avatar_01.jpg')} alt="" className="lazy-img user-avatar rounded-circle flex-shrink-0" style={{ width: '50px', height: '50px', objectFit: 'cover' }} onError={(e) => { e.target.src = '/images/blog/avatar_01.jpg'; }} />
-                            <div className="comment-text flex-grow-1 ms-3">
-                              <div className="name fw-500 tx-dark">{cCreatedByName || cCreatedBy || 'Anonymous'}</div>
-                              {cCreatedBy && cCreatedByName && <div className="text-muted" style={{ fontSize: '12px', marginTop: '2px' }}>@{cCreatedBy}</div>}
-                              <div className="date" style={{ fontSize: '13px', color: '#6b7280', marginTop: '4px' }}>{formatDate(cCreatedAt)}</div>
-                              {isEditing ? (
-                                <div className="mt-2">
-                                  <textarea
-                                    value={editContent}
-                                    onChange={(e) => setEditContent(e.target.value)}
-                                    rows={3}
-                                    className="form-control mb-2"
-                                    style={{ borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.2)' }}
-                                    placeholder="Edit comment..."
-                                  />
-                                  <div className="d-flex gap-2">
-                                    <button type="button" className="btn btn-sm btn-success" onClick={() => updateComment(cId, editContent)} disabled={submitting || !editContent?.trim()}>Save</button>
-                                    <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { setEditingId(null); setEditContent(''); }}>Cancel</button>
-                                  </div>
-                                </div>
-                              ) : (
-                                <>
-                                  <p className="mb-2" style={{ fontSize: '15px' }}>{cContent}</p>
-                                  <div className="d-flex gap-3 align-items-center flex-wrap">
-                                    {authState && (
-                                      <button type="button" className="reply-btn fw-500 tran3s border-0 bg-transparent p-0" style={{ color: '#059669', fontSize: '14px' }} onClick={() => { setReplyToId(replyToId === cId ? null : cId); setReplyContent(''); }}>
-                                        Reply
-                                      </button>
-                                    )}
-                                    {canEditDelete && (
-                                      <>
-                                        <button type="button" className="border-0 bg-transparent p-0" style={{ color: '#6b7280', fontSize: '14px' }} onClick={() => { setEditingId(cId); setEditContent(cContent); }}>Edit</button>
-                                        <button type="button" className="border-0 bg-transparent p-0" style={{ color: '#dc2626', fontSize: '14px' }} onClick={() => deleteComment(cId)}>Delete</button>
-                                      </>
-                                    )}
-                                  </div>
-                                </>
-                              )}
-                              {replyToId === cId && (
-                                <div className="mt-3 ps-3 border-start" style={{ borderColor: 'rgba(16, 185, 129, 0.3)' }}>
-                                  <textarea
-                                    value={replyContent}
-                                    onChange={(e) => setReplyContent(e.target.value)}
-                                    rows={2}
-                                    className="form-control mb-2"
-                                    style={{ borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.2)' }}
-                                    placeholder="Write a reply..."
-                                  />
-                                  <div className="d-flex gap-2">
-                                    <button type="button" className="btn btn-sm btn-success" onClick={() => postComment(replyContent, cId)} disabled={submitting || !replyContent?.trim()}>Reply</button>
-                                    <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { setReplyToId(null); setReplyContent(''); }}>Cancel</button>
-                                  </div>
-                                </div>
-                              )}
-                              {replyCount > 0 && (
-                                <div className="mt-3 ms-3">
-                                  {replies === null ? (
-                                    <button type="button" className="btn btn-sm btn-outline-success" onClick={() => loadReplies(cId)}>
-                                      View {replyCount} repl{replyCount === 1 ? 'y' : 'ies'}
-                                    </button>
-                                  ) : (
-                                    replies.map((r) => {
-                                      const rId = getVal(r, 'id', 'Id');
-                                      const rContent = getVal(r, 'content', 'Content');
-                                      const rCreatedAt = getVal(r, 'createdAt', 'CreatedAt');
-                                      const rCreatedByName = getVal(r, 'createdByName', 'CreatedByName');
-                                      const rCreatedBy = getVal(r, 'createdBy', 'CreatedBy');
-                                      const rUserId = getVal(r, 'userId', 'UserId');
-                                      const rSecureUrl = getVal(r, 'secureUrl', 'SecureUrl');
-                                      const isReplyEditing = editingId === rId;
-                                      const canEditDeleteReply = authState && (getUserId() === rUserId || isUserAdmin());
-                                      return (
-                                        <div key={rId} className="comment d-flex mb-3">
-                                          <img src={getProfileImageUrl(rSecureUrl, '/images/blog/avatar_02.jpg')} alt="" className="lazy-img rounded-circle flex-shrink-0" style={{ width: '40px', height: '40px', objectFit: 'cover' }} onError={(e) => { e.target.src = '/images/blog/avatar_02.jpg'; }} />
-                                          <div className="comment-text flex-grow-1 ms-2">
-                                            <div className="name fw-500 tx-dark" style={{ fontSize: '14px' }}>{rCreatedByName || rCreatedBy || 'Anonymous'}</div>
-                                            {rCreatedBy && rCreatedByName && <div className="text-muted" style={{ fontSize: '11px', marginTop: '2px' }}>@{rCreatedBy}</div>}
-                                            <div className="date" style={{ fontSize: '12px', color: '#6b7280', marginTop: '4px' }}>{formatDate(rCreatedAt)}</div>
-                                            {isReplyEditing ? (
-                                              <div className="mt-2">
-                                                <textarea value={editContent} onChange={(e) => setEditContent(e.target.value)} rows={2} className="form-control mb-2" style={{ borderRadius: '10px', border: '1px solid rgba(16, 185, 129, 0.2)' }} />
-                                                <div className="d-flex gap-2">
-                                                  <button type="button" className="btn btn-sm btn-success" onClick={() => updateComment(rId, editContent)} disabled={submitting || !editContent?.trim()}>Save</button>
-                                                  <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { setEditingId(null); setEditContent(''); }}>Cancel</button>
-                                                </div>
-                                              </div>
-                                            ) : (
-                                              <>
-                                                <p className="mb-1" style={{ fontSize: '14px' }}>{rContent}</p>
-                                                {canEditDeleteReply && (
-                                                  <div className="d-flex gap-2">
-                                                    <button type="button" className="border-0 bg-transparent p-0" style={{ color: '#6b7280', fontSize: '13px' }} onClick={() => { setEditingId(rId); setEditContent(rContent); }}>Edit</button>
-                                                    <button type="button" className="border-0 bg-transparent p-0" style={{ color: '#dc2626', fontSize: '13px' }} onClick={() => deleteComment(rId)}>Delete</button>
-                                                  </div>
-                                                )}
-                                              </>
-                                            )}
-                                          </div>
-                                        </div>
-                                      );
-                                    })
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })
+                      comments.map((c) => renderCommentThread(c, 0))
                     )}
                   </div>
 

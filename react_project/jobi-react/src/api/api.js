@@ -7,7 +7,7 @@ export async function authFetch(url, options = {}, config = {}) {
   const doRequest = (t) => {
     const headers = { ...options.headers };
     if (t) headers['Authorization'] = `Bearer ${t}`;
-    return fetch(url.startsWith('http') ? url : `${API_BASE}${url}`, { ...options, headers });
+    return fetch(url.startsWith('http') ? url : `${API_BASE}${url}`, { ...options, headers, credentials: 'include' });
   };
 
   let res = await doRequest(token);

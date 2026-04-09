@@ -221,6 +221,7 @@ export async function logout() {
       await fetch(`${API_BASE}/Auth/Logout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ refreshToken: refresh }),
       });
     } catch {
@@ -234,6 +235,7 @@ export async function refreshToken() {
   if (!refresh) throw new Error('No refresh token');
   const res = await fetch(`${API_BASE}/Auth/Refresh?refreshToken=${encodeURIComponent(refresh)}`, {
     method: 'POST',
+    credentials: 'include',
   });
   if (!res.ok) {
     const errText = await res.text();
@@ -256,6 +258,7 @@ export async function login(usernameOrEmail, password) {
   const res = await fetch(`${API_BASE}/Auth/Login`, {
     method: 'POST',
     body: form,
+    credentials: 'include',
   });
   if (!res.ok) {
     const err = await res.text();

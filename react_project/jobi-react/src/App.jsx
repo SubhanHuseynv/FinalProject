@@ -61,6 +61,26 @@ function AdminRedirect() {
   );
 }
 
+function HangfireRedirect() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!isAuthenticated()) {
+      navigate('/', { state: { openLoginModal: true }, replace: true });
+      return;
+    }
+    if (!isUserAdmin()) {
+      navigate('/', { replace: true });
+      return;
+    }
+    window.location.href = `${API_BASE.replace(/\/$/, '')}/hangfire`;
+  }, [navigate]);
+  return (
+    <div className="d-flex align-items-center justify-content-center min-vh-100">
+      <p className="mb-0">Hangfire Dashboard-a yönləndirilir...</p>
+    </div>
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -80,6 +100,7 @@ function App() {
           <Route path="confirm-email" element={<EmailConfirmation />} />
           <Route path="forgot-password" element={<ForgotPassword />} />
           <Route path="admin" element={<AdminRedirect />} />
+          <Route path="hangfire" element={<HangfireRedirect />} />
           <Route path="job-grid-v3" element={<Navigate to="/jobs" replace />} />
           <Route path="job-list-v1" element={<Navigate to="/jobs" replace />} />
           <Route path="job-details-v1/:id" element={<RedirectToJob />} />
