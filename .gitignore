@@ -412,3 +412,4 @@ $RECYCLE.BIN/
 
 # Production secrets (serverdə doldurulur, git-ə düşməməlidir)
 appsettings.Production.json
+deploy/
