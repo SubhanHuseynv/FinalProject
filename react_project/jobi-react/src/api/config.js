@@ -1,2 +1,4 @@
-// API ünvanı build zamanı VITE_API_URL env dəyişənindən gəlir (Vercel/Netlify-da təyin edin).
-export const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5183').replace(/\/+$/, '');
+// Lokalda birbaşa API-yə, canlıda isə Vercel proxy-si (/api → jobi.runasp.net) üzərindən gedir.
+// VITE_API_URL təyin olunsa, onu istifadə edir.
+const fallback = import.meta.env.PROD ? '/api' : 'http://localhost:5183';
+export const API_BASE = (import.meta.env.VITE_API_URL || fallback).replace(/\/+$/, '');
