@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-const BASE_URL = "http://localhost:5183";
+import { API_BASE as BASE_URL } from "../api/config";
 
 const getCategoryImageUrl = (item) => {
   const url = item?.secureUrl ?? item?.SecureUrl ?? item?.image;

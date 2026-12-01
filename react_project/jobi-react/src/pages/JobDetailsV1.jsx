@@ -6,7 +6,7 @@ import { extractApiErrorMessage } from '../api/errorUtils';
 
 import { getProfileImageUrl } from '../utils/mediaUrls';
 
-const BASE_URL = "http://localhost:5183";
+import { API_BASE as BASE_URL } from "../api/config";
 
 const JobDetailsV1 = () => {
   const { id } = useParams();

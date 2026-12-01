@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "http://jobi.runasp.net/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

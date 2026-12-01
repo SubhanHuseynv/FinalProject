@@ -92,7 +92,7 @@ const BlogV1 = () => {
         selectedTags.forEach(id => params.append('TagIds', id));
         if (searchTerm) params.append('Keyword', searchTerm);
 
-        console.log(`Fetching blogs: http://localhost:5183/Blogs?${params.toString()}`);
+        console.log(`Fetching blogs: ${API_BASE}/Blogs?${params.toString()}`);
 
         const res = await fetch(`${API_BASE}/Blogs?${params.toString()}`);
         if (!res.ok) throw new Error(`Failed to fetch blogs: ${res.status}`);

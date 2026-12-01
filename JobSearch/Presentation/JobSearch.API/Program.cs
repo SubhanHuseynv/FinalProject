@@ -45,14 +45,18 @@ builder.Services
     .AddInfrastructureServices(builder.Configuration);
 
 
-var allowedOrigins = builder.Configuration.GetSection("allowedOrigins").Get<string[]>()!;
+// Canlıda allowedOrigins__0=https://app.vercel.app kimi env dəyişəni ilə təyin olunur.
+var allowedOrigins = (builder.Configuration.GetSection("allowedOrigins").Get<string[]>() ?? [])
+    .Select(o => o.TrimEnd('/'))
+    .Where(o => !string.IsNullOrWhiteSpace(o))
+    .ToArray();
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReact", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
