@@ -4,7 +4,7 @@ import { isAuthenticated } from '../api/authService';
 
 import { getProfileImageUrl } from '../utils/mediaUrls';
 
-const API_BASE = 'http://localhost:5183';
+import { API_BASE } from '../api/config';
 const CV_BASE = `${API_BASE}/assets/cvs/`;
 
 const CandidateProfileV1 = () => {

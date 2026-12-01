@@ -5,7 +5,7 @@ import { getProfileIdsFromToken, isAuthenticated } from '../api/authService';
 
 import { getProfileImageUrl } from '../utils/mediaUrls';
 
-const API_BASE = 'http://localhost:5183';
+import { API_BASE } from '../api/config';
 
 // Backend CandidateSort: Newest=1, HighSalary=2, LowSalary=3
 const SORT_NEWEST = 1;

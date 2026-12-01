@@ -409,3 +409,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Production secrets (serverdə doldurulur, git-ə düşməməlidir)
+appsettings.Production.json

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { isAuthenticated } from '../api/authService';
 import { getProfileImageUrl } from '../utils/mediaUrls';
 
-const API_BASE = 'http://localhost:5183';
+import { API_BASE } from '../api/config';
 
 // Backend EmployerSort: Newest=1, JobCount=2
 const SORT_NEWEST = 1;

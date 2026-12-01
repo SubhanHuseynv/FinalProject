@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { isAuthenticated } from '../api/authService';
 import { getProfileImageUrl } from '../utils/mediaUrls';
 
-const API_BASE = 'http://localhost:5183';
+import { API_BASE } from '../api/config';
 
 const CompanyDetails = () => {
   const { id } = useParams();
