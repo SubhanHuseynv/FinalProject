@@ -66,20 +66,6 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger(c => c.RouteTemplate = "admin/swagger/{documentName}/swagger.json");
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/admin/swagger/v1/swagger.json", "JobSearch API v1");
-        c.RoutePrefix = "admin";
-    });
-}
-
-
-
-
-
 using (var scope = app.Services.CreateAsyncScope())
 {
     await app.UseDbContextInitializer(scope);
@@ -91,7 +77,46 @@ app.UseHttpsRedirection();
 
 app.UseCors("AllowReact");
 app.UseAuthentication();
-app.UseAuthorization(); 
+app.UseAuthorization();
+
+// Admin panel (Swagger) hər mühitdə açıqdır, amma Development xaricində yalnız Admin roluna icazə verilir.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments("/admin"), branch => branch.Use(async (ctx, next) =>
+    {
+        if (ctx.User.Identity?.IsAuthenticated != true)
+        {
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await ctx.Response.WriteAsync("Admin panel: please log in as Admin first.");
+            return;
+        }
+        if (!ctx.User.IsInRole("Admin"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await ctx.Response.WriteAsync("Admin panel: Admin role required.");
+            return;
+        }
+        await next();
+    }));
+}
+
+// Swagger.BasePath: frontend proxy-si (/api) arxasında "Try it out" sorğularının düzgün ünvana getməsi üçün.
+var swaggerBasePath = app.Configuration["Swagger:BasePath"] ?? "";
+app.UseSwagger(c =>
+{
+    c.RouteTemplate = "admin/swagger/{documentName}/swagger.json";
+    if (!string.IsNullOrEmpty(swaggerBasePath))
+    {
+        c.PreSerializeFilters.Add((doc, _) =>
+            doc.Servers = new List<OpenApiServer> { new() { Url = swaggerBasePath } });
+    }
+});
+app.UseSwaggerUI(c =>
+{
+    // Nisbi yol: həm birbaşa (/admin), həm də proxy (/api/admin) arxasında işləyir.
+    c.SwaggerEndpoint("swagger/v1/swagger.json", "JobSearch API v1");
+    c.RoutePrefix = "admin";
+});
 
 app.UseHangfire();
 
