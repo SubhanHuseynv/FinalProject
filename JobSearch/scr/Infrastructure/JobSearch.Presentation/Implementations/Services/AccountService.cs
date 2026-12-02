@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using JobSearch.Application.DTOs.AppUser;
 using JobSearch.Application.DTOs.Email;
 using JobSearch.Application.DTOs.Password;
@@ -83,6 +83,17 @@ namespace JobSearch.Persistence.Implementations.Services
                 Bio = userDto.Bio
             };
            
+
+            // Şəkli istifadəçi yaradılmazdan ƏVVƏL yüklə: yükləmə alınmasa, yarımçıq hesab qalmasın.
+            if (userDto.Profile is not null)
+            {
+                var uploadImage = await _fileService.AddImageAsync(userDto.Profile);
+                user.Profile = uploadImage.FileName;
+                user.SecureUrl = uploadImage.SecureUrl;
+                user.PublicId = uploadImage.PublicId;
+            }
+
+            await RemoveAbandonedRegistrationAsync(userDto.Email, userDto.Username);
             IdentityResult result = await _userManager.CreateAsync(user, userDto.Password);
             if (!result.Succeeded)
             {
@@ -94,15 +105,6 @@ namespace JobSearch.Persistence.Implementations.Services
                 throw new Exception(sb.ToString());
             }
 
-            if (userDto.Profile is not null)
-            {
-                var uploadImage = await _fileService.AddImageAsync(userDto.Profile);
-                user.Profile = uploadImage.FileName;
-                user.SecureUrl = uploadImage.SecureUrl;
-                user.PublicId = uploadImage.PublicId;
-
-                await _userManager.UpdateAsync(user);
-            }
 
             CandidateUser candidate = new CandidateUser
             {
@@ -127,7 +129,14 @@ namespace JobSearch.Persistence.Implementations.Services
             var request = _httpContext.HttpContext.Request;
             var link = BuildEmailConfirmationLink(user.Id, token, request);
 
-            await _emailService.SendEmailAsync(user.Email, "Email Confirmation", link);
+            try
+            {
+                await _emailService.SendEmailAsync(user.Email, "Email Confirmation", link);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Account was created, but the confirmation email could not be sent ({ex.Message}). Please use 'resend confirmation email' later.", ex);
+            }
 
         }
 
@@ -153,6 +162,17 @@ namespace JobSearch.Persistence.Implementations.Services
                 Bio = userDto.Bio
             };
 
+
+            // Şəkli istifadəçi yaradılmazdan ƏVVƏL yüklə: yükləmə alınmasa, yarımçıq hesab qalmasın.
+            if (userDto.Profile is not null)
+            {
+                var uploadImage = await _fileService.AddImageAsync(userDto.Profile);
+                user.Profile = uploadImage.FileName;
+                user.SecureUrl = uploadImage.SecureUrl;
+                user.PublicId = uploadImage.PublicId;
+            }
+
+            await RemoveAbandonedRegistrationAsync(userDto.Email, userDto.Username);
             IdentityResult result = await _userManager.CreateAsync(user, userDto.Password);
             if (!result.Succeeded)
             {
@@ -164,15 +184,6 @@ namespace JobSearch.Persistence.Implementations.Services
                 throw new Exception(sb.ToString());
             }
 
-            if(userDto.Profile is not null)
-            {
-                var uploadImage = await _fileService.AddImageAsync(userDto.Profile);
-                user.PublicId = uploadImage.PublicId;
-                user.SecureUrl = uploadImage.SecureUrl;
-                user.Profile =uploadImage.FileName;
-
-                await _userManager.UpdateAsync(user);
-            }
 
             EmployerUser employer = new EmployerUser
             {
@@ -191,7 +202,14 @@ namespace JobSearch.Persistence.Implementations.Services
             var request = _httpContext.HttpContext.Request;
             var link = BuildEmailConfirmationLink(user.Id, token, request);
 
-            await _emailService.SendEmailAsync(user.Email, "Email Confirmation", link);
+            try
+            {
+                await _emailService.SendEmailAsync(user.Email, "Email Confirmation", link);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Account was created, but the confirmation email could not be sent ({ex.Message}). Please use 'resend confirmation email' later.", ex);
+            }
 
         }
 
@@ -350,6 +368,19 @@ namespace JobSearch.Persistence.Implementations.Services
             user.RefreshTokenExpiredAt = tokenResponses.RefreshExpireTime;
             await _userManager.UpdateAsync(user);
             return tokenResponses;
+        }
+
+        // Əvvəlki uğursuz qeydiyyatdan qalan hesab: email təsdiqlənməyib və heç bir rolu yoxdur.
+        // Belə hesab istifadəçinin yenidən qeydiyyatdan keçməsinə mane olur, ona görə silinir.
+        private async Task RemoveAbandonedRegistrationAsync(string email, string username)
+        {
+            var existing = await _userManager.Users
+                .FirstOrDefaultAsync(u => u.Email == email || u.UserName == username);
+            if (existing is null || existing.EmailConfirmed)
+                return;
+            if ((await _userManager.GetRolesAsync(existing)).Count > 0)
+                return;
+            await _userManager.DeleteAsync(existing);
         }
 
         private string BuildEmailConfirmationLink(string userId, string token, HttpRequest request)

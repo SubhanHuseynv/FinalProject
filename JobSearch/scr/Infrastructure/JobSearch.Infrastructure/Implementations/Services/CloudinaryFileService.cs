@@ -45,6 +45,11 @@ namespace JobSearch.Infrastructure.Implementations.Services
                 result = await _cloudinary.UploadAsync(uploadParams);
             }
 
+            if (result.Error is not null || result.SecureUrl is null)
+                // Detal (Cloudinary cavabı) yalnız logda görünür, istifadəçiyə ümumi mesaj gedir.
+                throw new Exception("Image upload failed. Please try again later or register without a photo.",
+                    new Exception(result.Error?.Message ?? "Unknown Cloudinary error"));
+
             return new CloudinaryFileDto(result.PublicId, result.SecureUrl.ToString(), FileName);
         }
 
