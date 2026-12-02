@@ -1,4 +1,4 @@
-using FluentValidation;
+﻿using FluentValidation;
 using JobSearch.Application.DTOs.UserProfile;
 using JobSearch.Application.Validators.UserManagerValidators;
 using System;
@@ -14,7 +14,7 @@ namespace JobSearch.Application.Validators.ProfileValidators
         public PutUserProfileValidator()
         {
             When(u => !string.IsNullOrEmpty(u.Name), () =>
-                RuleFor(c => c.Name).MinimumLength(3).Matches("^[a-zA-Z]+$"));
+                RuleFor(c => c.Name).MinimumLength(3).Matches(@"^\p{L}[\p{L}\s\-]*$").WithMessage("{PropertyName} may contain only letters."));
             
             When(u => !string.IsNullOrEmpty(u.Username), () =>
                 RuleFor(c => c.Username).MinimumLength(3));

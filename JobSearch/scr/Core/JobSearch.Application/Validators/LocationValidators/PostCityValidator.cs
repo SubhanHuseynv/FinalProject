@@ -14,7 +14,7 @@ namespace JobSearch.Application.Validators.LocationValidators
         {
             RuleFor(c => c.Name)
                 .NotEmpty()
-                .Matches("^[A-Za-z]*$")
+                .Matches(@"^[\p{L}\s\-]*$")
                 .WithMessage("City name must contain signs")
                 .MaximumLength(100);
 

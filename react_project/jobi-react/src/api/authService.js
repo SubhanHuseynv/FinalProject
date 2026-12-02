@@ -41,7 +41,10 @@ function normalizeAuthMessage(rawMessage, status, context) {
     if (msg.includes('file size is invalid')) {
       return 'File is too large. Please upload an image up to 3MB.';
     }
-    return 'Registration failed. Please check your information and try again.';
+    // Serverin konkret mesajını (məs. validasiya xətası) göstər, yoxdursa ümumi mətn.
+    return rawMessage && !/^(Request|Registration) failed$/.test(rawMessage)
+      ? `Registration failed: ${rawMessage}`
+      : 'Registration failed. Please check your information and try again.';
   }
 
   return rawMessage || 'Request failed.';
